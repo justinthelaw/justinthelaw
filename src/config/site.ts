@@ -35,7 +35,7 @@ export const SITE_CONFIG = {
   // Resume Configuration
   // For Google Drive: Use the file ID from the shareable link
   // Example: https://drive.google.com/file/d/[FILE_ID]/view
-  resumeFileId: "1oFI8htHE1E4CmQvlcmJWY7jsznqt90Pi",
+  resumeFileId: "1oS0i3EAPcJneMEWrbeBHFbRRpK8R_nkw",
   resumeProvider: "google-drive" as const,
 
   // Social Links
