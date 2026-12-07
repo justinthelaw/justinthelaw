@@ -15,4 +15,4 @@ cover letter, browser-local LLM trained on my resume, and browser-game arcade.
 
 ## Portfolio demo
 
-https://github.com/user-attachments/assets/4c6bbb96-1ed3-41a1-a48d-fb722cebd5a3
+https://github.com/user-attachments/assets/3706118f-f6d4-44e5-aeff-6898b52ec285
