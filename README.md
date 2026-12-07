@@ -12,3 +12,7 @@
 cover letter, browser-local LLM trained on my resume, and browser-game arcade.
 
 👋 [Connect on LinkedIn](https://www.linkedin.com/in/justinwingchunglaw/)
+
+## Portfolio demo
+
+https://github.com/user-attachments/assets/5405bf0b-ef5c-4c18-a60e-0d6a0b1c9ac5
