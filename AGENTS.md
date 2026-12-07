@@ -66,6 +66,6 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## PR validation
 
-- Watch required CI on the latest PR commit. Diagnose and fix failures; rerun checks until green. Never bypass or weaken a check to get a pass.
+- Watch CI on the latest PR commit and fix root causes until green. Retry only likely transient failures, with a reasonable limit. Reduce runtime and flakiness without dropping meaningful behavioral coverage. Do not skip or weaken checks.
 - Run Codex Code Review on the latest commit. Fix valid P0/P1 findings and rerun review until none remain. For an invalid finding, reply with the evidence and rationale, then resolve the thread.
 - After authorization to merge, use a signed squash commit on `main`. PR commits may be unsigned; verify the squash signature and post-merge CI.
