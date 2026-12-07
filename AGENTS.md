@@ -6,7 +6,7 @@ Use package manifests and lockfiles for exact dependency versions.
 
 ## Boundaries
 
-- Preserve unrelated work. Use signed commits; merging, deploying, and changing
+- Preserve unrelated work. Merging, deploying, and changing
   issue/PR metadata require explicit authorization.
 - The website is a static export: no API routes, server actions,
   `getServerSideProps`, or other server-only features.
@@ -63,3 +63,9 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## PR validation
+
+- Watch required CI on the latest PR commit. Diagnose and fix failures; rerun checks until green. Never bypass or weaken a check to get a pass.
+- Run Codex Code Review on the latest commit. Fix valid P0/P1 findings and rerun review until none remain. For an invalid finding, reply with the evidence and rationale, then resolve the thread.
+- After authorization to merge, use a signed squash commit on `main`. PR commits may be unsigned; verify the squash signature and post-merge CI.
