@@ -1,5 +1,7 @@
 # Website tooling instructions
 
+Use the [repository documentation style](../AGENTS.md#documentation-style).
+
 Run these Node.js tools from the repository root. They support static builds;
 do not add application server behavior or execute game source.
 

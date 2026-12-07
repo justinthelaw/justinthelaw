@@ -1,11 +1,11 @@
 # Roux's Adventure
 
-Follow [BLUE-OPENING.md](plan/BLUE-OPENING.md): start directly at the authored
-Roux menu, then personality test, partner creation, awakening and three Tiny
-Woods floors through Caterpie's reunion/reward. The 2026-10-13 owner brief
-supersedes original boot/title fidelity: optional Normal/Ground Roux, a playful
-quiz route, brown/cream branding, canine/Ground moves and Pickup. Town, team formation, later dungeons and the
-former 3D campaign are excluded. PR #397 is merged.
+Use the [repository documentation style](../../AGENTS.md#documentation-style).
+
+- Follow [BLUE-OPENING.md](plan/BLUE-OPENING.md): start directly at the authored Roux menu, then personality test, partner creation, awakening and three Tiny Woods floors through Caterpie's reunion/reward.
+- The 2026-10-13 owner brief supersedes original boot/title fidelity: optional Normal/Ground Roux, a playful quiz route, brown/cream branding, canine/Ground moves and Pickup.
+- Town, team formation, later dungeons and the former 3D campaign are excluded.
+- PR #397 is merged.
 
 - `index.html` selects `src/blue/`: two 256x192 Canvas 2D displays, local assets
   and relative URLs. Preserve Pages iframe/control integration.
@@ -37,5 +37,5 @@ former 3D campaign are excluded. PR #397 is merged.
   unrelated weather/move expansion stays outside this task.
 - Keep cleanup recoverable; the [pruning history](plan/BLUE-PRUNING.md) records
   the former campaign. Obsolete plans/validators are not current gates.
-- Use signed commits and preserve unrelated work. Root repository instructions
+- Preserve unrelated work and follow the root [PR validation](../../AGENTS.md#pr-validation) rules. Root repository instructions
   govern publication authorization; historical PR authority is not ongoing.

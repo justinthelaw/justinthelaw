@@ -1,5 +1,7 @@
 # Public asset instructions
 
+Use the [repository documentation style](../AGENTS.md#documentation-style).
+
 Files here are copied into the static website. Reference local assets through
 the configured base path; keep game runtime assets under their game's declared
 distribution instead.

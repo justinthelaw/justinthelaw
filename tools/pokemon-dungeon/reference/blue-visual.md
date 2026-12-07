@@ -21,14 +21,10 @@ rechecked by the exporter; static matches do not establish animation.
 | ss01 actors | Dungeon brightness: Pikachu pose 18, 314 opaque pixels at(128,108); Charmander237 |
 | ss01 HUD/marker | 256 fixed-palette HUD pixels, 50 exposed marker pixels; dynamic palette-index 8 brightness excluded |
 
-Reports: sprite-pixel-corroboration.json, dungeon-sprite-pixel-corroboration.json,
-portrait-pixel-corroboration.json, ui-pixel-corroboration.json. Larger sprite
-comparisons do not certify every pose/species. Supporting sources:
-[Blue manual](https://www.nintendo.com/eu/media/downloads/games_8/emanuals/nintendo_ds_21/Manual_NintendoDS_PokemonMysteryDungeonBlueRescueTeam_EN.pdf)
-pp14-15/24-25; [DS title](https://www.mobygames.com/game/24322/pokemon-mystery-dungeon-blue-rescue-team/screenshots/nintendo-ds/287133/);
-[later-dungeon capture](https://www.mobygames.com/game/24322/pokemon-mystery-dungeon-blue-rescue-team/screenshots/nintendo-ds/287134/)
-(no Tiny Woods layout proof). [Opening video](https://www.youtube.com/watch?v=PsqaxW-COlM)
-retrieval hit a sign-in/bot challenge; it supplies no compared frames/timing.
+- Reports: sprite-pixel-corroboration.json, dungeon-sprite-pixel-corroboration.json, portrait-pixel-corroboration.json, ui-pixel-corroboration.json.
+- Larger sprite comparisons do not certify every pose/species.
+- Supporting sources: [Blue manual](https://www.nintendo.com/eu/media/downloads/games_8/emanuals/nintendo_ds_21/Manual_NintendoDS_PokemonMysteryDungeonBlueRescueTeam_EN.pdf) pp14-15/24-25; [DS title](https://www.mobygames.com/game/24322/pokemon-mystery-dungeon-blue-rescue-team/screenshots/nintendo-ds/287133/); [later-dungeon capture](https://www.mobygames.com/game/24322/pokemon-mystery-dungeon-blue-rescue-team/screenshots/nintendo-ds/287134/) (no Tiny Woods layout proof).
+- [Opening video](https://www.youtube.com/watch?v=PsqaxW-COlM) retrieval hit a sign-in/bot challenge; it supplies no compared frames/timing.
 
 ## Pixel and layout contract
 
@@ -43,51 +39,44 @@ retrieval hit a sign-in/bot challenge; it supplies no compared frames/timing.
 
 ## Opening and field staging
 
-Comparative pin:
-[pret/pmd-red@013475aa04f5be3191e5527c186d9bfceae7cae0](https://github.com/pret/pmd-red/tree/013475aa04f5be3191e5527c186d9bfceae7cae0).
-[DEMO_03](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/src/data/ground/ground_event_data.h)
-orders post-office interior t01p04/group5, exterior t01p03/group29, aerial
-town s03/group1, title s02/group3. Current scene clocks, title boundaries and boot prefix are owned by
-[opening choreography](blue-opening-choreography.md) and
-[boot-card evidence](blue-boot-cards.md). Skip selects the settled title.
-Comparative GBA music timing is not DS proof; background music is absent.
+- Comparative pin: [pret/pmd-red@013475aa04f5be3191e5527c186d9bfceae7cae0](https://github.com/pret/pmd-red/tree/013475aa04f5be3191e5527c186d9bfceae7cae0).
+- [DEMO_03](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/src/data/ground/ground_event_data.h) orders post-office interior t01p04/group5, exterior t01p03/group29, aerial town s03/group1, title s02/group3.
+- Current scene clocks, title boundaries and boot prefix are owned by [opening choreography](blue-opening-choreography.md) and [boot-card evidence](blue-boot-cards.md).
+- Skip selects the settled title.
+- Comparative GBA music timing is not DS proof; background music is absent.
 
-Native Titleop1/2 supply large Pelipper/letter; small carrier uses the ground
-script animation. Full source records live in art/blue/native-scenery and
-native-scenery-metadata.json; runtime keeps terrain/aura fields.
-Entry/reunion follow [d01p01](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/src/data/ground/ground_data_d01p01_station.h):
-hero/partner(113,116)/(145,116), Butterfree(129,92), eight approach segments/four
-30-frame worried turns. [d01p02](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/src/data/ground/ground_data_d01p02_station.h)
-has north-facing Caterpie as rescuers enter below. Reward/departure are visual
-state. Combined beats, paraphrases, browser pacing and reconstructed reactions
-do not establish exact commercial script/frame parity.
+- Native Titleop1/2 supply large Pelipper/letter; small carrier uses the ground script animation.
+- Full source records live in art/blue/native-scenery and native-scenery-metadata.json; runtime keeps terrain/aura fields.
+- Entry/reunion follow [d01p01](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/src/data/ground/ground_data_d01p01_station.h): hero/partner(113,116)/(145,116), Butterfree(129,92), eight approach segments/four 30-frame worried turns.
+- [d01p02](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/src/data/ground/ground_data_d01p02_station.h) has north-facing Caterpie as rescuers enter below.
+- Reward/departure are visual state.
+- Combined beats, paraphrases, browser pacing and reconstructed reactions do not establish exact commercial script/frame parity.
 
 ## Assets, memory and provenance
 
-art/blue/export.mjs builds 23 species atlases, 89 selected portraits, two title
-ornaments and synchronous UI data. Native fragments/palettes/AX tables are pinned
-offline; all 213 portrait sources retain URL/time/hash. No Explorers substitution
-is silent. Field/dungeon palettes occupy atlas halves; dungeon conversion is
-floor(sourceChannel*31/256) before DS expansion, corroborated against ss01.
+- art/blue/export.mjs builds 23 species atlases, 89 selected portraits, two title ornaments and synchronous UI data.
+- Native fragments/palettes/AX tables are pinned offline; all 213 portrait sources retain URL/time/hash.
+- No Explorers substitution is silent.
+- Field/dungeon palettes occupy atlas halves; dungeon conversion is floor(sourceChannel*31/256) before DS expansion, corroborated against ss01.
 
-Loader steady state: at most 12 species/8 MiB decoded; transitions can briefly hold
-all 23/11,657,216 bytes. Largest atlas 929,792 bytes; largest 12 fit the steady cap.
-Scoped trimming retained 19,232 of29,589 animation rows, saving 199,380 JSON bytes
-without changing PNGs/retained poses/attachments/clips. Removed motions are not
-claimed globally unused. Portrait atlas 320x480 uses 614,400 decoded bytes
-; current encoded sizes belong to the generated manifest. Omitted emotions save
-768,000 decoded bytes. Text tint cache 16; bounded UI caches/ImageBitmaps have disposal hooks.
+- Loader steady state: at most 12 species/8 MiB decoded; transitions can briefly hold all 23/11,657,216 bytes.
+- Largest atlas 929,792 bytes; largest 12 fit the steady cap.
+- Scoped trimming retained 19,232 of29,589 animation rows, saving 199,380 JSON bytes without changing PNGs/retained poses/attachments/clips.
+- Removed motions are not claimed globally unused.
+- Portrait atlas 320x480 uses 614,400 decoded bytes ; current encoded sizes belong to the generated manifest.
+- Omitted emotions save 768,000 decoded bytes.
+- Text tint cache 16; bounded UI caches/ImageBitmaps have disposal hooks.
 
-Run the native exporter or its non-mutating check with repository-pinned Node24:
+- Run the native exporter or its non-mutating check with repository-pinned Node24:
 
 - node tools/pokemon-dungeon/art/blue/export.mjs
 - node tools/pokemon-dungeon/art/blue/export.mjs --check
 
-Checks parse/hash tables/images and compare selected pixels without game imports.
-Node 26 zlib produces different PNG bytes. NOTICE/manifests retain attribution;
-public availability is not a reuse grant. No ROM/commercial narrative/music or
-runtime CDN/font/image dependency is added. Four former scene paintings remain
-recoverable but outside distribution.
+- Checks parse/hash tables/images and compare selected pixels without game imports.
+- Node 26 zlib produces different PNG bytes.
+- NOTICE/manifests retain attribution; public availability is not a reuse grant.
+- No ROM/commercial narrative/music or runtime CDN/font/image dependency is added.
+- Four former scene paintings remain recoverable but outside distribution.
 
 ## Menus, team screen and camera
 
@@ -103,36 +92,32 @@ recoverable but outside distribution.
 | Dungeon menus | dungeon_main.c/dungeon_vram.c/dungeon_menu_moves.c: five choices; four 12 px move slots/notched header/PP localx106. B cancels without Back row. Set glyph0x8741/enabled star0x8742. |
 | No-Toolbox Team | dungeon_menu_team.c:14 content tiles/no header/firsty0/height3 tiles. Leader starx9/names+8/heartx89. Yellow names/hearts; glyphs0x874A-D compare q=floor(maxHP/4), q/2q/3q. Negative/guest IDs alone get red (dungeon_misc.c:sub_806A538). |
 
-Team selection changes camera after four frames, discovers surroundings, keeps
-chosen camera in member submenus and returns on cancel. Initial selection is
-teammate ahead, otherwise leader. Replacement/Help/focus loss cancel pending
-confirmation; no gameplay turn/RNG advances.
+- Team selection changes camera after four frames, discovers surroundings, keeps
+  chosen camera in member submenus and returns on cancel. Initial selection is
+  teammate ahead, otherwise leader. Replacement/Help/focus loss cancel pending
+  confirmation; no gameplay turn/RNG advances.
 
-Far-Off Pals LOOK/SELF uses action/target receipts; line focus follows travel.
-Manual p28 proves LOOK's purpose; timing is comparative. Changed automatic targets
-drain effects, count toward 60-frame threshold, then wait four frames and snap;
-unchanged targets do not wait. Input return resets counter before forced wait/
-blink reset. Fresh/unprepared floors start 99, restored prepared boundaries 0,
-without replayed upkeep. Camera age is unsaved. Discoveries deduplicate at most
-1792 tiles, guarded by floor/transition; Help/blur/loading freeze time.
-Preferences v3 add LOOK/SELF, preserving v1/v2. Level-up/summary focus, conditional
-message waits and exact Blue phase remain qualified.
+- Far-Off Pals LOOK/SELF uses action/target receipts; line focus follows travel.
+- Manual p28 proves LOOK's purpose; timing is comparative.
+- Changed automatic targets drain effects, count toward 60-frame threshold, then wait four frames and snap; unchanged targets do not wait.
+- Input return resets counter before forced wait/ blink reset.
+- Fresh/unprepared floors start 99, restored prepared boundaries 0, without replayed upkeep.
+- Camera age is unsaved.
+- Discoveries deduplicate at most 1792 tiles, guarded by floor/transition; Help/blur/loading freeze time.
+- Preferences v3 add LOOK/SELF, preserving v1/v2.
+- Level-up/summary focus, conditional message waits and exact Blue phase remain qualified.
 
-All floors have visibilityRange0/trapDensity0: no world dimming, not full minimap
-knowledge ([tilemap](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/src/dungeon_tilemap.c)).
-Enemy dots use camera member room+border/two-tile corridor; known items remain.
-Camera member supplies HUD, nonleader cyan HP/second digit bank.
-[DiscoverMinimap](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/src/dungeon_map_access.c)
-runs for leader movement/actual camera changes, not automatic partner union.
-Old over-revealed tiles stay. AI sight has separate owners; refresh jitter never
-uses gameplay RNG.
+- All floors have visibilityRange0/trapDensity0: no world dimming, not full minimap knowledge ([tilemap](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/src/dungeon_tilemap.c)).
+- Enemy dots use camera member room+border/two-tile corridor; known items remain.
+- Camera member supplies HUD, nonleader cyan HP/second digit bank.
+- [DiscoverMinimap](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/src/dungeon_map_access.c) runs for leader movement/actual camera changes, not automatic partner union.
+- Old over-revealed tiles stay.
+- AI sight has separate owners; refresh jitter never uses gameplay RNG.
 
-Naming uses native glyphs/rounded frames/underline/arrows/caret. Manual p15 and
-[footage1:37](https://www.youtube.com/watch?v=RrglH3dOqrg&t=97s) corroborate
-outer(32,16,192,56)/(8,88,240,88), not every border pixel. Interior keys remain
-comparative; editor owns source adjacency/60 px width. Live dungeon log224x40:
-three 11 px rows plus scroll buffer, one pixel/frame for 11 frames, menu pause,
-24-line queue,240-frame expiry; saved log independent.
+- Naming uses native glyphs/rounded frames/underline/arrows/caret.
+- Manual p15 and [footage1:37](https://www.youtube.com/watch?v=RrglH3dOqrg&t=97s) corroborate outer(32,16,192,56)/(8,88,240,88), not every border pixel.
+- Interior keys remain comparative; editor owns source adjacency/60 px width.
+- Live dungeon log224x40: three 11 px rows plus scroll buffer, one pixel/frame for 11 frames, menu pause, 24-line queue,240-frame expiry; saved log independent.
 
 ## Blue display modes and SELECT map
 
@@ -147,11 +132,12 @@ preferences and adventure saves are separate.
 | D/E/F | Message Log | Off/Clear/Shaded respectively |
 | G | Map and Team | Off |
 
-SELECT keeps upper mode; A/D temporarily Clear, B/C/E/F retain variant, G ignores.
-After ten frames A toggles all monster markers; B/SELECT restores flags and waits
-two frames before input. Help/hidden/focus loss pause it. Mask0x1E hides world/
-objects over black; HUD/map remain. Entry clears live text, not saved log.
-No turn/RNG/discovery occurs.
+- SELECT keeps upper mode; A/D temporarily Clear, B/C/E/F retain variant, G ignores.
+- After ten frames A toggles all monster markers; B/SELECT restores flags and waits two frames before input.
+- Help/hidden/focus loss pause it.
+- Mask0x1E hides world/ objects over black; HUD/map remain.
+- Entry clears live text, not saved log.
+- No turn/RNG/discovery occurs.
 
 [zmappat.inc](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/data/dungeon/zmappat.inc)
 supplies 192 masks of 4x4: shaded checker/clear transparent interior/upper window
@@ -162,12 +148,11 @@ markers. Retail capture verifies 60 opaque pixels across five markers
 resets at prepared ordinary input only; SELECT freezes it/use steady marker;
 reduced motion keeps it visible.
 
-Manual's half-size Map-and-Team footer maps to(16,128,224,64), two rows of yellow
-name/full Level/current-maxHP, blank below; no Belly/Money row. Approximate
-columnsx28/96/160 and HP padding are inferred, not pixel proofs. Original 128x96
-map-blue-manual.png and map-footer-evidence.json retain hash/PDF limits.
-DS stubs in unk_ds_only_feature.c/sprite.c cannot resolve details. Male blue frame
-is observed; female palette/upper backdrop remain open.
+- Manual's half-size Map-and-Team footer maps to(16,128,224,64), two rows of yellow name/full Level/current-maxHP, blank below; no Belly/Money row.
+- Approximate columnsx28/96/160 and HP padding are inferred, not pixel proofs.
+- Original 128x96 map-blue-manual.png and map-footer-evidence.json retain hash/PDF limits.
+- DS stubs in unk_ds_only_feature.c/sprite.c cannot resolve details.
+- Male blue frame is observed; female palette/upper backdrop remain open.
 
 ## Remaining visual acceptance
 

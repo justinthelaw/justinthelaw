@@ -1,5 +1,7 @@
 # Browser games
 
+Use the [repository documentation style](../AGENTS.md#documentation-style).
+
 - Each game owns its runtime, framework/language lint, types and distribution.
   Root ESLint and TypeScript exclude game builds without relaxing source quality.
 - Keep browser assets local and URLs relative. The website exports selected

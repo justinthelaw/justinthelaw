@@ -1,11 +1,9 @@
 # Original Blue company cards
 
-The opening uses The Pokémon Company, North American Nintendo, CHUNSOFT/website
-and North American/European copyright cards. Firmware/health-warning screens
-are excluded. `art/blue/native-scenery/boot-sources.json` pins original bytes,
-URLs, dimensions, hashes and video observations; four captures and three
-comparative data files remain under `native-scenery/boot/`.
-Attribution is not a reuse grant; the exporter reads no ROM.
+- The opening uses The Pokémon Company, North American Nintendo, CHUNSOFT/website and North American/European copyright cards.
+- Firmware/health-warning screens are excluded.
+- `art/blue/native-scenery/boot-sources.json` pins original bytes, URLs, dimensions, hashes and video observations; four captures and three comparative data files remain under `native-scenery/boot/`.
+- Attribution is not a reuse grant; the exporter reads no ROM.
 
 ## Pixel evidence
 

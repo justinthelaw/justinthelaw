@@ -10,8 +10,9 @@ See [Customization](CUSTOMIZATION.md) for configuration fields.
 flowchart TD
   export["Static export: out/"] --> pages["Pages-router UI"]
   pages --> profile["GitHubProfile"]
+  description["Configured portfolio description"] --> profile
   fallback["Configured bio fallback"] --> profile
-  profile -->|Hydration refresh| github["GitHub REST API"]
+  profile -->|Refresh only without a portfolio description| github["GitHub REST API"]
   pages --> resume["Google Drive resume iframe"]
   pages --> chat["Client-only chat"]
   pages --> arcade["Arcade cards"]
@@ -25,10 +26,10 @@ flowchart TD
   arcade -->|Play| player["Same-origin game iframe"]
 ```
 
-The profile renders its configured fallback until a successful hydration fetch.
-Chat history lives in the in-memory Zustand store. Downloaded model files run
-through Transformers.js in `src/services/ai/worker.ts`; there is no inference
-server or browser-side training.
+- The profile renders its configured fallback until a successful hydration fetch.
+  Chat history lives in the in-memory Zustand store. Downloaded model files run
+  through Transformers.js in `src/services/ai/worker.ts`; there is no inference
+  server or browser-side training.
 
 ## Chat generation
 
@@ -52,9 +53,9 @@ sequenceDiagram
   Service-->>UI: Finalize answer in history
 ```
 
-Canonical facts and identity come from `src/config/public-profile.json`.
-`models.ts` controls context/dtype settings; `prompts.ts` controls messages and
-generation parameters. Automatic model loading tries `int8`, then `uint8`.
+- Canonical facts and identity come from `src/config/public-profile.json`.
+  `models.ts` controls context/dtype settings; `prompts.ts` controls messages and
+  generation parameters. Automatic model loading tries `int8`, then `uint8`.
 
 ## Arcade boundary
 
@@ -70,18 +71,18 @@ generation parameters. Automatic model loading tries `int8`, then `uint8`.
 | Focused iframe | Native desktop keyboard input |
 | `games/<game>/` | Game simulation and its declared static distribution |
 
-Cards remain mounted behind the player. The bridge preserves typing protection,
-key ownership, cancellation, and focus across loads. Website tests use inert
-HTML/key recorders; they do not execute game source or prove gameplay fidelity.
-See [website instructions](../src/AGENTS.md#input-bridge) for the input contract.
+- Cards remain mounted behind the player.
+- The bridge preserves typing protection, key ownership, cancellation, and focus across loads.
+- Website tests use inert HTML/key recorders; they do not execute game source or prove gameplay fidelity.
+- See [website instructions](../src/AGENTS.md#input-bridge) for the input contract.
 
-The host publishes overlay visibility on the iframe root as
-`data-arcade-controls-visible="true"` or `"false"` and dispatches
-`arcade-controls-visibility` on the child window with `{ visible: boolean }`
-detail. Games can read the attribute at startup and listen for later changes;
-the host republishes on iframe loads. The website's shared test fixture
-intercepts every `/games/` URL with inert HTML by default; input tests override
-it with key recorders.
+- The host publishes overlay visibility on the iframe root as
+  `data-arcade-controls-visible="true"` or `"false"` and dispatches
+  `arcade-controls-visibility` on the child window with `{ visible: boolean }`
+  detail. Games can read the attribute at startup and listen for later changes;
+  the host republishes on iframe loads. The website's shared test fixture
+  intercepts every `/games/` URL with inert HTML by default; input tests override
+  it with key recorders.
 
 ## Static build and deployment
 
@@ -99,10 +100,10 @@ flowchart TD
   manual --> pages
 ```
 
-Production paths derive from the configured repository; user/organization site
-repositories use the domain root. `trailingSlash: true` exports routes such as
-`out/arcade/index.html`. Preview serves an existing build and infers its prefix.
-Publishing requires authorization; building alone does not deploy.
+- Production paths derive from the configured repository; user/organization site repositories use the domain root.
+- `trailingSlash: true` exports routes such as `out/arcade/index.html`.
+- Preview serves an existing build and infers its prefix.
+- Publishing requires authorization; building alone does not deploy.
 
 ## Local model pipeline
 
@@ -124,7 +125,7 @@ flowchart TD
   publish --> config["Browser model configuration"]
 ```
 
-The pipeline binds evaluation to dataset, prompts, generation/scoring contracts,
-model representation, and digests. Export verifies lineage; quantization binds
-to the floating-point input; browser artifacts reject external tensor data.
-Use [llm/AGENTS.md](../llm/AGENTS.md) for commands and the complete promotion gate.
+- The pipeline binds evaluation to dataset, prompts, generation/scoring contracts,
+  model representation, and digests. Export verifies lineage; quantization binds
+  to the floating-point input; browser artifacts reject external tensor data.
+  Use [llm/AGENTS.md](../llm/AGENTS.md) for commands and the complete promotion gate.

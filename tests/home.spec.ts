@@ -168,10 +168,10 @@ test.describe('Homepage E2E Tests', () => {
 
     const bioElement = page.getByTestId("github-bio");
     await expect(bioElement).toBeVisible();
-    await expect(bioElement).toHaveText(SITE_CONFIG.githubBioFallback);
+    await expect(bioElement).toHaveText(SITE_CONFIG.profileDescription);
   });
 
-  test("should refresh the configured profile description from GitHub", async ({
+  test("should retain the portfolio description when the GitHub bio differs", async ({
     page,
   }) => {
     const liveBio = "Live GitHub profile description";
@@ -187,7 +187,9 @@ test.describe('Homepage E2E Tests', () => {
     );
     await page.goto("/");
 
-    await expect(page.getByTestId("github-bio")).toHaveText(liveBio);
+    await expect(page.getByTestId("github-bio")).toHaveText(
+      SITE_CONFIG.profileDescription,
+    );
   });
 
   test("should expose canonical and social share metadata", async ({ page }) => {

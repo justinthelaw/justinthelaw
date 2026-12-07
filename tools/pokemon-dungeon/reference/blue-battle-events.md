@@ -5,12 +5,10 @@ The presentation compiler consumes committed action, movement, target, damage,
 status, faint and pickup facts. It never infers decisions from final HP/text,
 reruns targeting/RNG or serializes presentation evidence.
 
-Walking groups close at `flushQueuedMovement`. Pickup receipts wait for their
-movement group; an actor snapshot waits only for that actor's queued walk.
-Comparative owners are `dungeon_entity_movement.c:DisplayActions_Async` and
-`dungeon_monster_house.c:TryWakeSleepingWildPokemon` at
-`013475aa04f5be3191e5527c186d9bfceae7cae0`.
-See [wild-slot/wake ownership](blue-wild-spawns.md).
+- Walking groups close at `flushQueuedMovement`.
+- Pickup receipts wait for their movement group; an actor snapshot waits only for that actor's queued walk.
+- Comparative owners are `dungeon_entity_movement.c:DisplayActions_Async` and `dungeon_monster_house.c:TryWakeSleepingWildPokemon` at `013475aa04f5be3191e5527c186d9bfceae7cae0`.
+- See [wild-slot/wake ownership](blue-wild-spawns.md).
 
 ## Capacity and sequencing
 
@@ -37,12 +35,12 @@ HP loss, fainting, Bide, EXP and RNG remain separately owned. Healing displays
 the actual capped restoration. False Swipe retains nominal damage and its
 survival message before the hit wait.
 
-Zero damage records attacker/target evidence, emits its existing message once,
-then uses the native target-team sound when both actors display or a 30-frame
-wait otherwise (`dungeon_damage.c:313-329`). It creates no damage number,
-MISS, hit reaction or HP patch.
+- Zero damage records attacker/target evidence, emits its existing message once,
+  then uses the native target-team sound when both actors display or a 30-frame
+  wait otherwise (`dungeon_damage.c:313-329`). It creates no damage number,
+  MISS, hit reaction or HP patch.
 
-Historical AST evidence froze 78 producer functions under
-`.work/blue-producer-baseline-20261011-0114/`; after removing instrumentation
-only, their semantics matched. That proof preceded separate numerical fixes
-and does not establish Blue binary/timing parity or manual acceptance.
+- Historical AST evidence froze 78 producer functions under
+  `.work/blue-producer-baseline-20261011-0114/`; after removing instrumentation
+  only, their semantics matched. That proof preceded separate numerical fixes
+  and does not establish Blue binary/timing parity or manual acceptance.

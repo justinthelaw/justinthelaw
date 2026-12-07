@@ -6,12 +6,10 @@ roles), eight battle PSG cues and 28 PCM cues over 20 buffers (494,812 decoded
 Float32 bytes). Counts come from the current JSON literals in `src/blue/audio-bank.js`,
 `audio-menu-data.js` and `audio-pcm-data.js`, without importing game modules.
 
-All native control/sample evidence is comparative
-[`pret/pmd-red@013475aa04f5be3191e5527c186d9bfceae7cae0`](https://github.com/pret/pmd-red/tree/013475aa04f5be3191e5527c186d9bfceae7cae0).
-Blue bank identity, clock, phase, resampling, native channel competition,
-integer mixing/reverb and listening acceptance remain unverified. The browser
-PCM player is dry; header reverb zero preserves native global state rather than
-requesting a dry reset. Public source availability is not a reuse grant.
+- All native control/sample evidence is comparative [`pret/pmd-red@013475aa04f5be3191e5527c186d9bfceae7cae0`](https://github.com/pret/pmd-red/tree/013475aa04f5be3191e5527c186d9bfceae7cae0).
+- Blue bank identity, clock, phase, resampling, native channel competition, integer mixing/reverb and listening acceptance remain unverified.
+- The browser PCM player is dry; header reverb zero preserves native global state rather than requesting a dry reset.
+- Public source availability is not a reuse grant.
 
 [The immutable full evidence record](https://github.com/justinthelaw/justinthelaw/blob/b5796bc4a0088f2fbee3939023511cb32304572e/tools/pokemon-dungeon/reference/blue-audio.md)
 preserves dated admissions, superseded byte/count checkpoints, source URLs,
@@ -29,27 +27,25 @@ contracts and exceptions follow; historical counts are not current inventory.
 | `audio/blue-menu-effects.json`, `blue-battle-effects.json` | Pinned PSG source facts; `export-blue-menu-effects.mjs --source-root PATH --check` verifies source bytes and finite tuples. |
 | `audio/blue-pcm-effects.json` | Pinned full sample literals and control facts; `node scripts/export-blue-pcm-effects.mjs --check`, optionally `--source-root PATH`, verifies the generated data/source bytes. |
 
-Run exporters from `tools/pokemon-dungeon`. They parse data without importing or
-executing game/native code or rendering audio. Acorn is an offline dependency
-for locating authored JSON token spans; no parser ships in the game.
+- Run exporters from `tools/pokemon-dungeon`. They parse data without importing or
+  executing game/native code or rendering audio. Acorn is an offline dependency
+  for locating authored JSON token spans; no parser ships in the game.
 
-Only trusted native iframe input activates audio. Synthetic host controls cannot
-unlock it. Hidden/removed pages, application backgrounding and focus outside the
-game or same-origin controls suspend it. A brief host-control focus can retain an
-already running activation silently; a full pause requires another trusted
-input. Retired resume promises cannot silence newer activations. Mute, pause,
-visibility loss, denial, epoch replacement and disposal stop voices, including
-detached tails. Recognized overload consumes a request without authored fallback
-or replay. Buffers are created after activation and reused per context.
-See [autoplay](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay)
-and [scheduling guidance](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices).
+- Only trusted native iframe input activates audio.
+- Synthetic host controls cannot unlock it.
+- Hidden/removed pages, application backgrounding and focus outside the game or same-origin controls suspend it.
+- A brief host-control focus can retain an already running activation silently; a full pause requires another trusted input.
+- Retired resume promises cannot silence newer activations.
+- Mute, pause, visibility loss, denial, epoch replacement and disposal stop voices, including detached tails.
+- Recognized overload consumes a request without authored fallback or replay.
+- Buffers are created after activation and reused per context.
+- See [autoplay](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay) and [scheduling guidance](https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices).
 
-Fresh admitted effect handles request sound once at their first source update,
-before drawing; carry, redraw, saved statuses and Continue do not recreate them.
-Explicit finish consumes pending receipts silently. Artwork retirement does not
-stop an independent finite sound. App batches publish messages before their audio
-loop, and stalled/reduced-motion delivery can collapse source timestamps into one
-audio time. Source ordering and quotas do not guarantee physical audibility.
+- Fresh admitted effect handles request sound once at their first source update, before drawing; carry, redraw, saved statuses and Continue do not recreate them.
+- Explicit finish consumes pending receipts silently.
+- Artwork retirement does not stop an independent finite sound.
+- App batches publish messages before their audio loop, and stalled/reduced-motion delivery can collapse source timestamps into one audio time.
+- Source ordering and quotas do not guarantee physical audibility.
 
 ## Request bounds
 
@@ -74,13 +70,11 @@ These bound requests/allocations, not simultaneously sounding sources. The share
 | Guarded target failure | 55 | Eleven attackers, at most five passes each |
 | Other private effects | 4 | Includes healing/heart/miss receipts |
 
-Direct semantic attack sounds use their existing path. The four-other limit can
-suppress a later healing 606 after four visible misses; absent delivery cannot
-interrupt an earlier Synthesis 809. A saved Cubone Bone Rush/Whiffer state is a
-static counterexample, not a naturally acquired party or played seed. Solar
-Beam's ordinary pacing clears detached 605 tails before 784; a synthetic collapse
-to six frames or less can request 16 group-5 sources and reject 784. Neither case
-is hidden with a synthetic stop or increased capacity.
+- Direct semantic attack sounds use their existing path.
+- The four-other limit can suppress a later healing 606 after four visible misses; absent delivery cannot interrupt an earlier Synthesis 809.
+- A saved Cubone Bone Rush/Whiffer state is a static counterexample, not a naturally acquired party or played seed.
+- Solar Beam's ordinary pacing clears detached 605 tails before 784; a synthetic collapse to six frames or less can request 16 group-5 sources and reject 784.
+- Neither case is hidden with a synthetic stop or increased capacity.
 
 ## PSG sequences
 
@@ -101,19 +95,16 @@ suffixes create no browser timer or input wait.
 | 362 Eevee/Skitty Tail Whip | Voice77, type9, 50% pulse, tempo140. `[start,gate,divisor,envelope]`: `[0,4,88,9]`, `[4,3,78,9]`, `[7,3,88,7]`, `[10,3,78,7]`, `[13,4,88,2]`, `[17,3,78,2]`; FINE20. |
 | 906 physical Defense down | Voice64, type9, 25% pulse, tempo140; explicit fifteen-note exception, gates at most two frames, audible end18/FINE26. The 22-tick effect399 outlasts it under ordinary pacing. |
 
-The pinned PWM initialization sets SOUNDBIAS high bits to `0x40`; `CgbSound`
-rounds fixed square registers as `(register + 1) & 0x7fe`. Bank027 voices60/64
-are type `0x09`; voice61 is ordinary `0x01`, so its odd divisors stay intact.
-SE2 priority checking is disabled: new requests replace pending notes regardless
-of song priority. Short gates for 330/331/362 cannot reach their decay counter7,
-even with an extra c15 step; no persistent envelope phase is invented.
+- The pinned PWM initialization sets SOUNDBIAS high bits to `0x40`; `CgbSound` rounds fixed square registers as `(register + 1) & 0x7fe`.
+- Bank027 voices60/64 are type `0x09`; voice61 is ordinary `0x01`, so its odd divisors stay intact.
+- SE2 priority checking is disabled: new requests replace pending notes regardless of song priority.
+- Short gates for 330/331/362 cannot reach their decay counter7, even with an extra c15 step; no persistent envelope phase is invented.
 
-Accuracy1 uses leader-attacker 342, otherwise343, gated by attacker visibility;
-its message precedes independent target-visible MISS. Accuracy2 requires both
-actors displayed and orders MISS, message, target-team sound. Raw zero uses a
-separate receipt: message, then sound only when both display; otherwise a 30-frame
-wait. It produces no number, MISS, HP patch or hit reaction. Source:
-[`dungeon_damage.c:313`](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/src/dungeon_damage.c#L313).
+- Accuracy1 uses leader-attacker 342, otherwise343, gated by attacker visibility; its message precedes independent target-visible MISS.
+- Accuracy2 requires both actors displayed and orders MISS, message, target-team sound.
+- Raw zero uses a separate receipt: message, then sound only when both display; otherwise a 30-frame wait.
+- It produces no number, MISS, HP patch or hit reaction.
+- Source: [`dungeon_damage.c:313`](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/src/dungeon_damage.c#L313).
 
 ## PCM sequences and joins
 
@@ -149,22 +140,18 @@ structure names (`gMPlayTable[6]` is named `gMPlayInfo_SE5`).
 | 708 / 099 | [Protect](blue-protect.md); guarded342/343 failures use the separate request bound above. |
 | 776 / 125 | [Safeguard](blue-safeguard.md); visible cast owns one356 and one effect-owned PCM request independent of recipients. |
 
-Pickup selection follows [leader](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/src/dungeon_items.c#L145)
-and [other actor](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/src/dungeon_ai_items.c#L429)
-owners without actor-visibility gates: team held item330, non-team pickup331,
-team Poké332. Failed/full slots emit none. Walking defers receipt to completed
-walk before its message/snapshot. `berryResult` retains authored eating/thrown
-berry feedback; that is not native eating/throwing audio.
+- Pickup selection follows [leader](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/src/dungeon_items.c#L145) and [other actor](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/src/dungeon_ai_items.c#L429) owners without actor-visibility gates: team held item330, non-team pickup331, team Poké332.
+- Failed/full slots emit none.
+- Walking defers receipt to completed walk before its message/snapshot.
+- `berryResult` retains authored eating/thrown berry feedback; that is not native eating/throwing audio.
 
-Direct351 also serves reviewed Scratch (Meowth/Psyduck/Totodile/Torchic),
-Bulbasaur Vine Whip and universal Struggle. Direct356 serves
-Squirtle/Pikachu/Psyduck/Cubone Tail Whip and Eevee Sand-Attack; Eevee/Skitty use
-362. These immutable cast receipts precede the first actor frame. Source STOP997
-skips a direct request. Unreviewed casts retain authored fallback; Bide release
-does not inherit351. Regular attack source owners are `effect_data.c:819`,
-`sub_800E790`, `sub_8040DA0`; throw spin uses displayed `sub_80421C0`/`sub_8042768`
-before eight two-frame turns. Defense399 covers the fifteen reviewed
-Leer/Tail Whip/Screech species-level rows, including minimum-stat attempts.
+- Direct351 also serves reviewed Scratch (Meowth/Psyduck/Totodile/Torchic), Bulbasaur Vine Whip and universal Struggle.
+- Direct356 serves Squirtle/Pikachu/Psyduck/Cubone Tail Whip and Eevee Sand-Attack; Eevee/Skitty use 362.
+- These immutable cast receipts precede the first actor frame.
+- Source STOP997 skips a direct request.
+- Unreviewed casts retain authored fallback; Bide release does not inherit351.
+- Regular attack source owners are `effect_data.c:819`, `sub_800E790`, `sub_8040DA0`; throw spin uses displayed `sub_80421C0`/`sub_8042768` before eight two-frame turns.
+- Defense399 covers the fifteen reviewed Leer/Tail Whip/Screech species-level rows, including minimum-stat attempts.
 
 ## Arithmetic corrections and evidence limits
 
@@ -175,12 +162,12 @@ frames6/11/16, modulation121/-128/-120 yields rates28114/11438/11778 Hz. First-n
 nominal consumption1927.82 exceeds wave108's1842 samples; natural ending governs.
 Later notes consume about1697.51/1693.79. Exact exhaustion phase remains open.
 
-For605, native MODT1 applies `x = (x * (modM + 128)) >>> 7` before stereo
-truncation. Its nine tremolo ticks have volume60-265; final stores across all
-modes remain byte-safe (left29-179/right0-132), products7740-34020. Only this cue
-admits the new offline mode; runtime tuple/player semantics are unchanged.
+- For605, native MODT1 applies `x = (x * (modM + 128)) >>> 7` before stereo
+  truncation. Its nine tremolo ticks have volume60-265; final stores across all
+  modes remain byte-safe (left29-179/right0-132), products7740-34020. Only this cue
+  admits the new offline mode; runtime tuple/player semantics are unchanged.
 
-Selected payload hashes (SHA-256):
+- Selected payload hashes (SHA-256):
 
 | Wave | Hash |
 | --- | --- |
@@ -189,35 +176,24 @@ Selected payload hashes (SHA-256):
 | 117 | `cd38d082062d42fd4f62db0d87ef4beddadf09863f28cc4a8a4d1375007a4ceb` |
 | 115 | `4f6c757d523f300594272c401c574213884f1dfdd27d090171a92bc8fe53150c` |
 
-SE3 impact607-610 and throw333/336/607/609 remain gaps. Red's persistent
-driver/envelope phase is not Blue proof. [Treevis121's extraction attribution](https://archive.vg-resource.com/post-495364.html)
-and [current listing](https://sounds.spriters-resource.com/ds_dsi/pokemonmysterydungeonbluerescueteam/asset/395434/)
-name WAVs without a native ID/clock map; HTTP403/browser verification prevented
-archive access. No challenge was bypassed or audio acquired. Water Gun859/860,
-common620, Bubble627/901 and other held cues need separate lifetime review;
-860 includes a silent infinite loop. Static data checks are not an audition.
+- SE3 impact607-610 and throw333/336/607/609 remain gaps.
+- Red's persistent driver/envelope phase is not Blue proof.
+- [Treevis121's extraction attribution](https://archive.vg-resource.com/post-495364.html) and [current listing](https://sounds.spriters-resource.com/ds_dsi/pokemonmysterydungeonbluerescueteam/asset/395434/) name WAVs without a native ID/clock map; HTTP403/browser verification prevented archive access.
+- No challenge was bypassed or audio acquired.
+- Water Gun859/860, common620, Bubble627/901 and other held cues need separate lifetime review; 860 includes a silent infinite loop.
+- Static data checks are not an audition.
 
 ## Retired music evidence
 
-On 2026-10-11, eleven authored themes/629 notes and music-only `air`, `bass`,
-`pulse` patches were removed. The transport has no music gain, cue position,
-lookahead timer or loop scheduler. Scene boundaries remain silent. The former
-mixed-score restore paths/hashes are recorded in ignored
-`.work/blue-parity-20261011/stat-audio/music-retirement-ledger.md`.
-Shadowed menu/heal/miss/money bodies, unrequested step/status/floor/hunger/spark
-roles and the uncalled `setVolumes` wrapper were also removed; live authored
-attack/impact/berry feedback remains qualified.
+- On 2026-10-11, eleven authored themes/629 notes and music-only `air`, `bass`, `pulse` patches were removed.
+- The transport has no music gain, cue position, lookahead timer or loop scheduler.
+- Scene boundaries remain silent.
+- The former mixed-score restore paths/hashes are recorded in ignored `.work/blue-parity-20261011/stat-audio/music-retirement-ledger.md`.
+- Shadowed menu/heal/miss/money bodies, unrequested step/status/floor/hunger/spark roles and the uncalled `setVolumes` wrapper were also removed; live authored attack/impact/berry feedback remains qualified.
 
-The [Blue soundtrack catalog](https://www.zophar.net/music/nintendo-ds-2sf/pokemon-mystery-dungeon-blue-rescue-team)
-was role research, not a download or redistribution grant. Original track IDs,
-scene mappings and timing calculations remain in the immutable evidence record.
-Pinned [entrance/reunion](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/src/data/ground/ground_data_d01p01_station.h),
-[clearing](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/src/data/ground/ground_data_d01p02_station.h),
-[sound names](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/src/sound_names.c)
-and [music roles](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/include/constants/bg_music.h)
-establish comparative requests: partner fade60, dungeon fade30, Caterpie jump457.
-`DEMO_03` preserves `MUS_INTRO` across its three scenes (`src/music.c`), then
-`src/ground_script.c` opcodeE0 waits before title group3 starts `MUS_TITLE_SCREEN`.
-Separate group2's `MUS_OPENING_TITLE` is not selected by DEMO03/04. Sequence040's
-876 waits/tempo controls give18.891713 nominal seconds, about19 under the GBA
-driver; the retained 19-second cinematic remains an approximation, not DS timing.
+- The [Blue soundtrack catalog](https://www.zophar.net/music/nintendo-ds-2sf/pokemon-mystery-dungeon-blue-rescue-team) was role research, not a download or redistribution grant.
+- Original track IDs, scene mappings and timing calculations remain in the immutable evidence record.
+- Pinned [entrance/reunion](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/src/data/ground/ground_data_d01p01_station.h), [clearing](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/src/data/ground/ground_data_d01p02_station.h), [sound names](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/src/sound_names.c) and [music roles](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/include/constants/bg_music.h) establish comparative requests: partner fade60, dungeon fade30, Caterpie jump457.
+- `DEMO_03` preserves `MUS_INTRO` across its three scenes (`src/music.c`), then `src/ground_script.c` opcodeE0 waits before title group3 starts `MUS_TITLE_SCREEN`.
+- Separate group2's `MUS_OPENING_TITLE` is not selected by DEMO03/04.
+- Sequence040's 876 waits/tempo controls give18.891713 nominal seconds, about19 under the GBA driver; the retained 19-second cinematic remains an approximation, not DS timing.

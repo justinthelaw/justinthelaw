@@ -7,6 +7,14 @@
 
 import publicProfileSections from "./public-profile.json" with { type: "json" };
 
+const presentation = publicProfileSections.find(
+  (section) => section.id === "identity",
+)?.presentation;
+if (!presentation?.description.trim() || !presentation.seoDescription.trim()) {
+  throw new Error("public-profile.json requires identity.presentation metadata");
+}
+const profileDescription = presentation.description;
+
 /**
  * Personal Information
  */
@@ -15,8 +23,8 @@ export const SITE_CONFIG = {
   name: "Justin",
   fullName: "Justin Law",
   githubUsername: "justinthelaw",
-  githubBioFallback:
-    "AI Deployment Engineer focused on secure software engineering and AI-powered developer tools.",
+  profileDescription,
+  githubBioFallback: profileDescription,
 
   // Repository Configuration (for GitHub Pages deployment)
   // Update these if you rename your repository or change ownership
@@ -51,8 +59,7 @@ export const SITE_CONFIG = {
   // SEO & Meta
   seo: {
     title: "Justin Law",
-    description:
-      "Justin Law's personal website showcasing AI deployment, secure software engineering, and AI-powered chat",
+    description: presentation.seoDescription,
     imageUrl: "https://avatars.githubusercontent.com/u/81255462?v=4",
   },
 } as const;

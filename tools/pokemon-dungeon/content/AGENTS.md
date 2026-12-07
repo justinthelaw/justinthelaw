@@ -1,5 +1,7 @@
 # Selected factual catalogs
 
+Use the [repository documentation style](../../../AGENTS.md#documentation-style).
+
 - `blue-source.json` retains selected source records and historical donor hashes.
   Its full hero growth/learnsets are required because retries preserve EXP.
 - `blue-onboarding/` keeps the complete quiz/partner evidence; only four playable

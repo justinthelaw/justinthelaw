@@ -1,5 +1,7 @@
 # Repository automation instructions
 
+Use the [repository documentation style](../AGENTS.md#documentation-style).
+
 | Workflow | Responsibility |
 | --- | --- |
 | `workflows/app.test.yml` | PR website build, lint, Playwright, preview artifacts |

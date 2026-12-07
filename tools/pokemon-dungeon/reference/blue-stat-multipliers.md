@@ -5,11 +5,11 @@ Screech in the Blue opening scope. The comparative source is pinned Red Rescue
 Team commit `013475aa04f5be3191e5527c186d9bfceae7cae0`. Blue binary identity and
 manual late-level acceptance remain unverified.
 
-The exact move tuple is checked against `data/move/move_data.json` at that
-revision (Git blob `19f186845d6c41afe1584feddbf4e278c57885f9`, SHA-256
-`fd5777d6514ed6fc5b2fb28c24e6e04654b4b1a17e157775e4d05c48b46131d8`). Charm's native `accuracy1`
-is 75 and `accuracy2` is 100; Screech's are 100 and 88. The exported opening
-record maps those fields to `accuracyBeforeEffect` and `accuracyAfterDamage`.
+- The exact move tuple is checked against `data/move/move_data.json` at that
+  revision (Git blob `19f186845d6c41afe1584feddbf4e278c57885f9`, SHA-256
+  `fd5777d6514ed6fc5b2fb28c24e6e04654b4b1a17e157775e4d05c48b46131d8`). Charm's native `accuracy1`
+  is 75 and `accuracy2` is 100; Screech's are 100 and 88. The exported opening
+  record maps those fields to `accuracyBeforeEffect` and `accuracyAfterDamage`.
 
 ## Native action and arithmetic owners
 
@@ -29,19 +29,16 @@ record maps those fields to `accuracyBeforeEffect` and `accuracyAfterDamage`.
   then converts each Q8 result to an integer. Physical and special select index
   zero and one respectively.
 
-The native drop guard runs before mutation. Both helpers call
-`IsProtectedFromStatDrops`, which checks Mist and then Clear Body/White Smoke;
-Charm additionally checks Twist Band and physical Hyper Cutter. The selected
-runtime has no Mist state or Twist Band item, and none of its 20 species has
-Clear Body, White Smoke, or Hyper Cutter. Those unreachable branches are not
-carried in the scoped handler. Any later roster, item, or Mist expansion must
-join this owner before reusing the admission.
+- The native drop guard runs before mutation.
+- Both helpers call `IsProtectedFromStatDrops`, which checks Mist and then Clear Body/White Smoke; Charm additionally checks Twist Band and physical Hyper Cutter.
+- The selected runtime has no Mist state or Twist Band item, and none of its 20 species has Clear Body, White Smoke, or Hyper Cutter.
+- Those unreachable branches are not carried in the scoped handler.
+- Any later roster, item, or Mist expansion must join this owner before reusing the admission.
 
-Physical multiplier-down presentation calls effects 404 (offense) and 399
-(defense), both present in the shipped battle bank. Charm's move route also
-uses shipped preparation effect 15. Screech requests travel effect 52, now
-present in the selected battle banks. Source-backed admission does not establish
-manual casting or exact Blue presentation; see [battle visuals](blue-battle-visuals.md).
+- Physical multiplier-down presentation calls effects 404 (offense) and 399 (defense), both present in the shipped battle bank.
+- Charm's move route also uses shipped preparation effect 15.
+- Screech requests travel effect 52, now present in the selected battle banks.
+- Source-backed admission does not establish manual casting or exact Blue presentation; see [battle visuals](blue-battle-visuals.md).
 
 ## Psych Up and persistence
 
@@ -51,20 +48,17 @@ stages, offensive multipliers, and defensive multipliers. The scoped actor has
 six corresponding stage keys; the mechanics copy now also includes all four Q8
 multiplier slots, defaulting an absent historical slot to neutral 256.
 
-New actors store all four Q8 values at 256. Dungeon-floor entry resets them to
-256 with the other volatile stat modifications. Save validation accepts either
-all four bounded integer slots or none. Thus historical opening saves remain
-valid and neutral without a version bump or forced rewrite; partially shaped or
-out-of-range multiplier payloads are rejected.
+- New actors store all four Q8 values at 256.
+- Dungeon-floor entry resets them to 256 with the other volatile stat modifications.
+- Save validation accepts either all four bounded integer slots or none.
+- Thus historical opening saves remain valid and neutral without a version bump or forced rewrite; partially shaped or out-of-range multiplier payloads are rejected.
 
-An old valid save can already contain a late learned Charm or Screech and use
-it before any floor transition. That target initially has none of the four
-fields. The handler therefore captures the pre-effect actor first, then lazily
-initializes all four live slots to 256 before changing the selected physical
-slot. Its next save has a coherent four-field shape. Psych Up independently
-writes all four slots, so every current multiplier mutation owner either starts
-from a complete new actor or performs a complete historical-save upgrade.
+- An old valid save can already contain a late learned Charm or Screech and use it before any floor transition.
+- That target initially has none of the four fields.
+- The handler therefore captures the pre-effect actor first, then lazily initializes all four live slots to 256 before changing the selected physical slot.
+- Its next save has a coherent four-field shape.
+- Psych Up independently writes all four slots, so every current multiplier mutation owner either starts from a complete new actor or performs a complete historical-save upgrade.
 
-No timer, callback, RNG draw, target scan, or scheduler rule is added. Static
-syntax, lint, types, JSON facts, and source inspection qualify this change; D05
-prohibits importing game modules or automated playthroughs.
+- No timer, callback, RNG draw, target scan, or scheduler rule is added. Static
+  syntax, lint, types, JSON facts, and source inspection qualify this change; D05
+  prohibits importing game modules or automated playthroughs.

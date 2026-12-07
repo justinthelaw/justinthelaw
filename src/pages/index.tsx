@@ -107,7 +107,7 @@ export default function Home(): React.ReactElement {
           >
             {SITE_CONFIG.fullName}
           </h1>
-          <GitHubProfile />
+          <GitHubProfile description={SITE_CONFIG.profileDescription} />
         </header>
 
         <main className="relative z-10 flex min-h-0 items-center justify-center overflow-hidden">

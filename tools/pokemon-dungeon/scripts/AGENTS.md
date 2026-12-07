@@ -1,5 +1,7 @@
 # Exporters and static gates
 
+Use the [repository documentation style](../../../AGENTS.md#documentation-style).
+
 - `export-blue-*.mjs` projects selected facts, onboarding, effects and distribution.
   Art generation lives in `../art/blue/`.
 - `check-source.mjs` parses/lints source and local imports.
