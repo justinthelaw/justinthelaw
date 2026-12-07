@@ -11,10 +11,10 @@ Blue binary/RNG/full-AI equivalence remains unverified.
 | Sunkern | 191 | 1 | 5% |
 | Wurmple | 290 | 1 | 5% |
 
-These are `monster_data.json` `chanceAsleep` values selected by
-`pokemon.c:GetChanceAsleep`; raw JSON SHA-256:
-`024f8d2b42582e4d017e3d408b1229b369396d9321ab11c1b7737d19b52bce2e`.
-Only these wild records project the field. Tiny Woods random movement chance is zero.
+- These are `monster_data.json` `chanceAsleep` values selected by
+  `pokemon.c:GetChanceAsleep`; raw JSON SHA-256:
+  `024f8d2b42582e4d017e3d408b1229b369396d9321ab11c1b7737d19b52bce2e`.
+  Only these wild records project the field. Tiny Woods random movement chance is zero.
 
 ## Spawn and slot order
 
@@ -41,18 +41,15 @@ Only these wild records project the field. Tiny Woods random movement chance is 
 to living teammates, including blocked diagonals, before tile interactions
 (`:241`; `dungeon_monster_house.c:34-75`). No Sneak Scarf/Racket Band is admitted.
 
-A transient WeakSet records actual movement. Walking/waiting do not flush it;
-accepted attack/item actions, admitted residual/Bide boundaries and the completed
-base beat do. A walking-only turn therefore wakes foes after blocked opportunities;
-an earlier non-walk flush can wake them before a later opportunity.
+- A transient WeakSet records actual movement. Walking/waiting do not flush it;
+  accepted attack/item actions, admitted residual/Bide boundaries and the completed
+  base beat do. A walking-only turn therefore wakes foes after blocked opportunities;
+  an earlier non-walk flush can wake them before a later opportunity.
 
-Targeted moves wake sentinel sleep before accuracy 1
-(`dungeon_move.c:189`, `move_orb_effects_5.c:541-555`), including Bide/Bonemerang.
-Successful berry impacts wake; distant misses do not
-(`dungeon_projectile_throw.c:184-190,359-365`).
-Covet transfer runs the held-item wake pass
-(`move_orb_actions_4.c:434-435`, `dungeon_misc.c:1468-1492`).
-Ordinary timed sleep is unaffected; sentinel sleepers emit no repeated block message.
+- Targeted moves wake sentinel sleep before accuracy 1 (`dungeon_move.c:189`, `move_orb_effects_5.c:541-555`), including Bide/Bonemerang.
+- Successful berry impacts wake; distant misses do not (`dungeon_projectile_throw.c:184-190,359-365`).
+- Covet transfer runs the held-item wake pass (`move_orb_actions_4.c:434-435`, `dungeon_misc.c:1468-1492`).
+- Ordinary timed sleep is unaffected; sentinel sleepers emit no repeated block message.
 
 ## Save boundary
 

@@ -24,15 +24,15 @@ keeps the native 100-tick maximum wait.
 
 ## Psych Up
 
-Psyduck learns it at level 31 and is hero-only. `move_orb_actions_2.c:198`
-copies stages and multipliers. Runtime copies all six stages and all four
-Q8 offensive/defensive slots, defaulting absent historical slots to 256.
-See [Charm/Screech and persistence](blue-stat-multipliers.md).
+- Psyduck learns it at level 31 and is hero-only.
+- `move_orb_actions_2.c:198` copies stages and multipliers.
+- Runtime copies all six stages and all four Q8 offensive/defensive slots, defaulting absent historical slots to 256.
+- See [Charm/Screech and persistence](blue-stat-multipliers.md).
 
-The comparison in `move_checks.c`, called by `dungeon_ai_attack.c:671`,
-belongs to AI Status Checker, not a human-cast rejection rule.
-The ordinary target route owns effect 205 once before the copy:
-`efob058`, 23 frames / 35 ticks. Do not add a duplicate generic effect.
+- The comparison in `move_checks.c`, called by `dungeon_ai_attack.c:671`,
+  belongs to AI Status Checker, not a human-cast rejection rule.
+  The ordinary target route owns effect 205 once before the copy:
+  `efob058`, 23 frames / 35 ticks. Do not add a duplicate generic effect.
 
 ## Media limits
 
@@ -41,6 +41,6 @@ Sounds 613 and 756 are not implemented by these admissions. Sequence 756's
 timing; raising a voice limit alone is insufficient.
 Current unsupported-move totals belong in [move coverage](blue-move-coverage.md).
 
-The [immutable admission record](https://github.com/justinthelaw/justinthelaw/blob/b5796bc4a0088f2fbee3939023511cb32304572e/tools/pokemon-dungeon/reference/blue-stat-moves.md)
-retains prior pixel/archive preservation counts and the ignored
-`.work/blue-parity-20261011/{stat-review,stat-art,stat-audio}/` evidence pointers.
+- The [immutable admission record](https://github.com/justinthelaw/justinthelaw/blob/b5796bc4a0088f2fbee3939023511cb32304572e/tools/pokemon-dungeon/reference/blue-stat-moves.md)
+  retains prior pixel/archive preservation counts and the ignored
+  `.work/blue-parity-20261011/{stat-review,stat-art,stat-audio}/` evidence pointers.

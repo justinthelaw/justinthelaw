@@ -1,5 +1,7 @@
 # Offline artwork
 
+Use the [repository documentation style](../../../AGENTS.md#documentation-style).
+
 - `blue/` owns source manifests/archives, bounded native decoders, exporters
   and pixel evidence; `pixel/raster.mjs` owns shared raster/PNG writing.
 - Preserve original URLs, lengths, SHA-256 values, palettes, crop coordinates

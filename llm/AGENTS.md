@@ -1,5 +1,7 @@
 # LLM Pipeline Instructions
 
+Use the [repository documentation style](../AGENTS.md#documentation-style).
+
 Local NVIDIA training and promotion for the browser's 1024-token Profile-QA
 model. See [root instructions](../AGENTS.md) and [system flow](../docs/DIAGRAMS.md).
 Generated datasets, checkpoints, weights, ONNX files, and reports stay ignored.
@@ -40,7 +42,7 @@ uv pip sync --python llm/.venv-export --require-hashes llm/requirements-export.l
 python -m pytest llm/tests
 ```
 
-After manifest changes, regenerate and commit both relevant hash locks:
+- After manifest changes, regenerate and commit both relevant hash locks:
 
 ```bash
 uv pip compile --python-version 3.14 --generate-hashes \
@@ -49,12 +51,10 @@ uv pip compile --python-version 3.14 --generate-hashes \
   --output-file llm/requirements-export.lock llm/requirements-export.txt
 ```
 
-Keep Accelerate >=1.15 to exclude PYSEC-2026-3804. CI checks lock consistency,
-recreates/audits both dependency graphs without exceptions, runs the full suite
-in training and native-export contracts in export. Lightweight tests cover data,
-schemas, splits, evidence, privacy, GPU checks, and lineage. Offline tiny-T5 tests
-verify numerical outputs, initial/cached decoding, dynamic shapes, cache names,
-quantization, and embedded weights; no downloaded model or GPU training is needed.
+- Keep Accelerate >=1.15 to exclude PYSEC-2026-3804.
+- CI checks lock consistency, recreates/audits both dependency graphs without exceptions, runs the full suite in training and native-export contracts in export.
+- Lightweight tests cover data, schemas, splits, evidence, privacy, GPU checks, and lineage.
+- Offline tiny-T5 tests verify numerical outputs, initial/cached decoding, dynamic shapes, cache names, quantization, and embedded weights; no downloaded model or GPU training is needed.
 
 ## Pipeline Commands
 
@@ -83,10 +83,10 @@ python -m llm.persona.prepare_hf_artifacts \
   --release-date YYYY-MM-DD
 ```
 
-For targeted continuation, pass `--adapter-model-id` to `llm.persona.train_lora`
-with a disjoint `--output-dir`; an example continuation uses `--max-steps 160`,
-`--learning-rate 7e-5`, and `--lr-scheduler-type constant_with_warmup`.
-Publishing requires explicit authorization; then use:
+- For targeted continuation, pass `--adapter-model-id` to `llm.persona.train_lora`
+  with a disjoint `--output-dir`; an example continuation uses `--max-steps 160`,
+  `--learning-rate 7e-5`, and `--lr-scheduler-type constant_with_warmup`.
+  Publishing requires explicit authorization; then use:
 
 ```bash
 python -m llm.persona.publish --repo-id justinthelaw/teapot-profile-qa-browser-1024 \

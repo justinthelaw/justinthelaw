@@ -5,8 +5,8 @@ for published original imagery. Blue press PNGs live once in
 `native-reference/`; comparison/crop records live in `native-scenery/`.
 Attribution is not a publisher reuse grant. No ROM is read/downloaded.
 
-From the authoring package, `node art/blue/native-scenery-export.mjs --check`
-checks bytes/pixels with pinned Node; it never executes game modules.
+- From the authoring package, `node art/blue/native-scenery-export.mjs --check`
+  checks bytes/pixels with pinned Node; it never executes game modules.
 
 | Asset | Source and exact transformation | Corroboration |
 | --- | --- | --- |
@@ -31,22 +31,20 @@ The bounded `native-ground-format.mjs` decodes BMA/BPC/BPL/AT4PX data.
 The entry map matches 155,520 independent pixels; Post Office matches 119,808
 RGB pixels, corroborating the decoder before its aerial-map use.
 
-Ground expansion is `c=channel>>3; (c<<3)|(c>>3)`. Dungeon brightness instead
-uses `c=floor(channel*31/256)`, then expansion, matching 28 tile colors
-([palette source](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/src/bg_palette_buffer.c)).
-Items use that rule without a direct Blue item-pixel comparison.
+- Ground expansion is `c=channel>>3; (c<<3)|(c>>3)`. Dungeon brightness instead
+  uses `c=floor(channel*31/256)`, then expansion, matching 28 tile colors
+  ([palette source](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/src/bg_palette_buffer.c)).
+  Items use that rule without a direct Blue item-pixel comparison.
 
-Display center (129,108), Tiny Woods camera (216,188), crop (87,80) yield actor
-anchors (113,116)/(145,116). Post Office origin (72,90) and its missing display
-column give full-display Pelipper anchors (101,92)/(157,92); each matches
-314 opaque pixels. Portrait coordinates do not receive the camera translation.
+- Display center (129,108), Tiny Woods camera (216,188), crop (87,80) yield actor
+  anchors (113,116)/(145,116). Post Office origin (72,90) and its missing display
+  column give full-display Pelipper anchors (101,92)/(157,92); each matches
+  314 opaque pixels. Portrait coordinates do not receive the camera translation.
 
-The independent [DTEF importer](https://github.com/RogueCollab/RogueEssence/blob/ee6811c27720c76abe5d2d6bf42d3ce5dd463b58/RogueEssence/Dev/DtefImportHelper.cs)
-uses four cardinal plus adjacent diagonal bits. Runtime instead uses the native
-CEX S, SE, E, NE, N, NW, W, SW lookup, with comparative 2:1:1 variant weighting
-([source](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/src/dungeon_map_access.c)).
-An isolated coordinate hash selects variants; cartridge cosmetic RNG order is
-not reproduced. The fixed ending uses variant 0.
+- The independent [DTEF importer](https://github.com/RogueCollab/RogueEssence/blob/ee6811c27720c76abe5d2d6bf42d3ce5dd463b58/RogueEssence/Dev/DtefImportHelper.cs) uses four cardinal plus adjacent diagonal bits.
+- Runtime instead uses the native CEX S, SE, E, NE, N, NW, W, SW lookup, with comparative 2:1:1 variant weighting ([source](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/src/dungeon_map_access.c)).
+- An isolated coordinate hash selects variants; cartridge cosmetic RNG order is not reproduced.
+- The fixed ending uses variant 0.
 
 ## Runtime and gaps
 
@@ -55,10 +53,10 @@ Current bytes/hashes belong to that manifest. It embeds aura palettes; one
 decoded source feeds a reusable 256x192 buffer updated only on pixel/palette
 changes. Reduced motion holds initial offsets/palette. All requests are local.
 
-The upper label window is (56,152,184,32); native white pixels start (121,163),
-with text drawn at (121,162) for glyph bearing. Blue/pink UI is independent.
+- The upper label window is (56,152,184,32); native white pixels start (121,163),
+  with text drawn at (121,162) for glyph bearing. Blue/pink UI is independent.
 
-Direct Blue comparisons remain incomplete for aerial margins, ending palette,
-item colors, exterior alignment, aura phase/timing, cut timing and title clouds.
-The map marker retains one observed phase. Pixel proofs establish their sampled
-regions, not full cinematic timing or device acceptance.
+- Direct Blue comparisons remain incomplete for aerial margins, ending palette,
+  item colors, exterior alignment, aura phase/timing, cut timing and title clouds.
+  The map marker retains one observed phase. Pixel proofs establish their sampled
+  regions, not full cinematic timing or device acceptance.

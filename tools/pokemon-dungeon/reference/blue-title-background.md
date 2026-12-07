@@ -1,11 +1,10 @@
 # Original Blue title ocean
 
-The lower 28 title rows scroll a 312x28 texture observed in published Blue
-captures. Logo/clouds above y164 retain one captured phase; their full moving
-field and alpha mask are unresolved. `native-scenery/title-sources.json` pins
-nine PNGs, URLs/hashes/crops/offsets. Seven extra PNGs are under `title/`;
-existing North American and [JRK/Moby](https://www.mobygames.com/game/24322/pokemon-mystery-dungeon-blue-rescue-team/screenshots/nintendo-ds/287133/)
-captures are reused. Commercial-image attribution is not a reuse license; no ROM is used.
+- The lower 28 title rows scroll a 312x28 texture observed in published Blue captures.
+- Logo/clouds above y164 retain one captured phase; their full moving field and alpha mask are unresolved.
+- `native-scenery/title-sources.json` pins nine PNGs, URLs/hashes/crops/offsets.
+- Seven extra PNGs are under `title/`; existing North American and [JRK/Moby](https://www.mobygames.com/game/24322/pokemon-mystery-dungeon-blue-rescue-team/screenshots/nintendo-ds/287133/) captures are reused.
+- Commercial-image attribution is not a reuse license; no ROM is used.
 
 ## Direct pixel proof
 
@@ -19,15 +18,15 @@ captures are reused. Commercial-image attribution is not a reuse license; no ROM
 | Korean | -181 |
 | Moby lower display, crop x1 | -185 (127 modulo 312) |
 
-Align at five-bit color precision and exclude German prompt rectangle
-`(87,164,90,2)`: without it, 146 pixels conflict. With it, all 8,736 texture
-pixels have four–nine observations: 64,080 comparisons, zero conflicts/gaps.
-After `(channel5<<3)|(channel5>>3)`, phase 127 matches every one of the
-7,140 Moby-derived pixels at `(1,164,255,28)`.
+- Align at five-bit color precision and exclude German prompt rectangle
+  `(87,164,90,2)`: without it, 146 pixels conflict. With it, all 8,736 texture
+  pixels have four–nine observations: 64,080 comparisons, zero conflicts/gaps.
+  After `(channel5<<3)|(channel5>>3)`, phase 127 matches every one of the
+  7,140 Moby-derived pixels at `(1,164,255,28)`.
 
-Runtime x0 uses phase 126 by extending the verified mapping. That column's
-colors are observed elsewhere, but Moby's black first column does not directly
-prove its placement. No new colors or painted edges are introduced.
+- Runtime x0 uses phase 126 by extending the verified mapping. That column's
+  colors are observed elsewhere, but Moby's black first column does not directly
+  prove its placement. No new colors or painted edges are introduced.
 
 ## Comparative timing
 
@@ -43,20 +42,20 @@ mechanism, not replacement Blue imagery:
 | [Background mode 3](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/src/ground_bg.c#L693) | Splits fixed/wrapped layers |
 | [Titlebg1](https://github.com/pret/pmd-red/blob/013475aa04f5be3191e5527c186d9bfceae7cae0/src/data/ornament/titlebg.h) | Red-only sunset ornament: 12 poses, six ticks each; excluded |
 
-Blue's observed repeat is 312, unlike Red's 288. Runtime moves the texture left
-at the comparative eight-tick rate, initially matching Moby; reduced motion
-holds it. Exact Blue speed/direction/entry phase/frame boundaries remain unverified.
+- Blue's observed repeat is 312, unlike Red's 288. Runtime moves the texture left
+  at the comparative eight-tick rate, initially matching Moby; reduced motion
+  holds it. Exact Blue speed/direction/entry phase/frame boundaries remain unverified.
 
 ## Upper-field gap
 
-Analysis covers 51,168 coordinates (312x164). Flattened captures agree at 8,019
-and conflict at 43,149. Outside conservative foreground rectangles, 16,384 agree
-and 34,784 remain unseen; 11,154 visible coordinates have multiple observations.
-Those masks are coverage bounds, not a recovered logo alpha matte.
+- Analysis covers 51,168 coordinates (312x164).
+- Flattened captures agree at 8,019 and conflict at 43,149.
+- Outside conservative foreground rectangles, 16,384 agree and 34,784 remain unseen; 11,154 visible coordinates have multiple observations.
+- Those masks are coverage bounds, not a recovered logo alpha matte.
 
-Texture `(74,40)` is a concrete unresolved witness: seven available samples
-land under logos and Korean/Moby do not expose it. Equal screen pixels also
-cannot distinguish white cloud from white logo. Filling nearby sky would be inference.
+- Texture `(74,40)` is a concrete unresolved witness: seven available samples
+  land under logos and Korean/Moby do not expose it. Equal screen pixels also
+  cannot distinguish white cloud from white logo. Filling nearby sky would be inference.
 
 `native-scenery/title-background-analysis.json` retains masks, histograms,
 witness colors and manifest hash; reproduce with

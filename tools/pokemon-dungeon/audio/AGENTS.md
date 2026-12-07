@@ -1,5 +1,7 @@
 # Effect audio inputs
 
+Use the [repository documentation style](../../../AGENTS.md#documentation-style).
+
 - These JSON catalogs feed offline exporters in `../scripts/`; generated
   `audio-*-data.js` and the authored bank belong to the game runtime.
 - Preserve source revisions/hashes, finite note/control facts, sample bounds,

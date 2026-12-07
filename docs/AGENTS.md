@@ -1,5 +1,7 @@
 # Documentation instructions
 
+Use the [repository documentation style](../AGENTS.md#documentation-style).
+
 Keep guides concise and anchored to current source behavior. Nested `AGENTS.md`
 files own engineering constraints; human guides explain setup, configuration,
 architecture, contribution, and support.

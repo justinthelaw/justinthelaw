@@ -37,22 +37,27 @@ Read the applicable nested instructions before editing that area.
 | Local training, evaluation, model publishing | [llm/AGENTS.md](llm/AGENTS.md) |
 | Human guides and evidence records | [docs/AGENTS.md](docs/AGENTS.md) |
 
-Roux's Adventure retains the personality test through Tiny Woods and Caterpie's
-rescue, starts directly at its authored menu and adds optional Normal/Ground Roux. Follow its [instructions](games/pokemon-dungeon-reimagined/AGENTS.md)
-and [opening plan](games/pokemon-dungeon-reimagined/plan/BLUE-OPENING.md).
-Retired full-campaign requirements and already merged branches are not active
-work; later-campaign resources stay outside the distribution.
+- Roux's Adventure retains the personality test through Tiny Woods and Caterpie's
+  rescue, starts directly at its authored menu and adds optional Normal/Ground Roux. Follow its [instructions](games/pokemon-dungeon-reimagined/AGENTS.md)
+  and [opening plan](games/pokemon-dungeon-reimagined/plan/BLUE-OPENING.md).
+  Retired full-campaign requirements and already merged branches are not active
+  work; later-campaign resources stay outside the distribution.
 
 ## Validation and documentation
 
-Run `npm run flight-check` after changes: clean, lint, static build, and
-Playwright. Also run checks required by affected nested instructions. Report
-the commands, outcomes, and any environmental blocker; never imply a skipped
-check passed. See [Contributing](docs/CONTRIBUTING.md) for hooks and review.
+- Run `npm run flight-check` after changes: clean, lint, static build, and Playwright.
+- Also run checks required by affected nested instructions.
+- Report the commands, outcomes, and any environmental blocker; never imply a skipped check passed.
+- See [Contributing](docs/CONTRIBUTING.md) for hooks and review.
 
-Keep instructions near the code they govern. Put human setup, configuration,
-and architecture guidance in `docs/`; use purpose-named documents for plans
-and evidence. Avoid duplicate README files and repeated implementation details.
+- Keep instructions near the code they govern. Put human setup, configuration,
+  and architecture guidance in `docs/`; use purpose-named documents for plans
+  and evidence. Avoid duplicate README files and repeated implementation details.
+
+## Documentation style
+
+- Put any prose introduction at the top of its section and limit it to 2–3 sentences. Prefer bullets for steps or facts, tables for comparisons, and Mermaid for flows or relationships.
+- Keep commands, test cases, and examples intact. Remove repetition, preserve useful detail, and use consistent, descriptive headings.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

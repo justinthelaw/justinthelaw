@@ -1,5 +1,7 @@
 # Website instructions
 
+Use the [repository documentation style](../AGENTS.md#documentation-style).
+
 The pages-router website uses React, TypeScript, Tailwind, Zustand, and
 Transformers.js. Root static-export and game-execution boundaries apply.
 
@@ -82,14 +84,13 @@ A/Z, B/X, Start/Enter, Select/Shift, and Menu/Escape. Desktop keys use native
 iframe focus. The touch-default overlay remains toggleable with targets at
 least 44px and releases held keys on hiding, interruption, navigation, or disposal.
 
-Typing surfaces suppress overlay input. Only focused, enabled, editable text
-inputs marked `data-game-controls-confirm="submit"` may receive A/Start.
-Movement, B, Select/Menu, readonly fields, other typing surfaces, and host
-typing remain protected. The game owns submission, validation, and scene guards.
+- Typing surfaces suppress overlay input.
+- Only focused, enabled, editable text inputs marked `data-game-controls-confirm="submit"` may receive A/Start.
+- Movement, B, Select/Menu, readonly fields, other typing surfaces, and host typing remain protected.
+- The game owns submission, validation, and scene guards.
 
-Restore the exact captured iframe document and recipient before delivery.
-Enter/Space control actions wait for host key release; interruption, navigation,
-or recipient changes cancel them. A release in the current child clears host
-ownership without replaying a cancelled action. First loads preserve deliberate
-overlay focus; later loads preserve host focus so held activation cannot reach
-a replacement game. Test with inert key-recording fixtures only.
+- Restore the exact captured iframe document and recipient before delivery.
+- Enter/Space control actions wait for host key release; interruption, navigation, or recipient changes cancel them.
+- A release in the current child clears host ownership without replaying a cancelled action.
+- First loads preserve deliberate overlay focus; later loads preserve host focus so held activation cannot reach a replacement game.
+- Test with inert key-recording fixtures only.

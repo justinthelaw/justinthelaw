@@ -1,5 +1,7 @@
 # Website test instructions
 
+Use the [repository documentation style](../AGENTS.md#documentation-style).
+
 Playwright tests exercise the static export, website services, and integration
 boundaries. They never execute game source or establish gameplay fidelity.
 

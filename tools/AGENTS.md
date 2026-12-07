@@ -1,5 +1,7 @@
 # Offline authoring tools
 
+Use the [repository documentation style](../AGENTS.md#documentation-style).
+
 - `pokemon-dungeon/` owns the Blue opening's exporters, static checkers,
   factual catalogs, source archives and provenance. Follow its
   [instructions](pokemon-dungeon/AGENTS.md).

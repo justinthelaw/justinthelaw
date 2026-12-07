@@ -1,5 +1,7 @@
 # Blue opening authoring
 
+Use the [repository documentation style](../../AGENTS.md#documentation-style).
+
 This package owns offline inputs and static checks for
 [`games/pokemon-dungeon-reimagined/`](../../games/pokemon-dungeon-reimagined/AGENTS.md).
 The scope ends after Tiny Woods and Caterpie's rescue; campaign/3D tooling is retired.
@@ -16,8 +18,8 @@ Use the repository's pinned Node/npm and install here with `npm ci --ignore-scri
 | `npm run blue:export` | Regenerate selected facts, characters, native art, effects and distribution |
 | `npm run blue:check` | Compare exports; validate provenance, geometry and budgets |
 
-Checks parse source; they never import/execute game or native modules or automate
-play. Manual browser/audio observations and website inert-fixture tests are separate.
+- Checks parse source; they never import/execute game or native modules or automate
+  play. Manual browser/audio observations and website inert-fixture tests are separate.
 
 ## Ownership
 
@@ -33,12 +35,13 @@ play. Manual browser/audio observations and website inert-fixture tests are sepa
 | `reference/` | Source decisions, implementation boundaries and fidelity gaps |
 | `.work/` | Ignored historical packets and previews; not a CI/runtime dependency |
 
-Preserve URLs, hashes, attribution and uncertainty. Red evidence needs Blue
-corroboration. Public artwork is not a reuse license; include no ROM.
-Background music is intentionally absent. Keep the 3 MiB distribution cap,
-per-image limits and 4 MiB decoded battle-effect bound.
+- Preserve URLs, hashes, attribution and uncertainty.
+- Red evidence needs Blue corroboration.
+- Public artwork is not a reuse license; include no ROM.
+- Background music is intentionally absent.
+- Keep the 3 MiB distribution cap, per-image limits and 4 MiB decoded battle-effect bound.
 
-Do not clear browser saves during cleanup. Retired code is recoverable at
-`882cdd14c25b7d79445a637f3dcd97d2c92f0c35`; the
-[pruning record](../../games/pokemon-dungeon-reimagined/plan/BLUE-PRUNING.md)
-distinguishes tracked history from machine-local Trash ledgers.
+- Do not clear browser saves during cleanup. Retired code is recoverable at
+  `882cdd14c25b7d79445a637f3dcd97d2c92f0c35`; the
+  [pruning record](../../games/pokemon-dungeon-reimagined/plan/BLUE-PRUNING.md)
+  distinguishes tracked history from machine-local Trash ledgers.

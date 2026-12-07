@@ -9,10 +9,10 @@ never accessed; prior opening slots remain read-only.
 | `pokemon.blue-rescue-opening.v2.handled` | Active/deleted ownership marker |
 | `pokemon.blue-rescue-opening.v1.0`, `.v1.1` | Read-only migration sources |
 
-Payload version 1 is readable without progress metadata. Version 2 requires
-exactly `playFrames`, `adventures` and `saveKind`; unknown extra progress keys
-make a checksum-valid payload unsupported. Promotion uses null time/count and
-unknown kind, preserving missing history rather than inferring it from EXP/turns.
+- Payload version 1 is readable without progress metadata. Version 2 requires
+  exactly `playFrames`, `adventures` and `saveKind`; unknown extra progress keys
+  make a checksum-valid payload unsupported. Promotion uses null time/count and
+  unknown kind, preserving missing history rather than inferring it from EXP/turns.
 
 ## Selection and writes
 
@@ -27,11 +27,11 @@ unknown kind, preserving missing history rather than inferring it from EXP/turns
    Even unchanged-payload no-ops check ownership. Saves alternate slots and
    advance the cached revision only after full readback verification.
 
-A checksum-valid but unsupported payload contributes only its opaque revision/
-slot. If it is at least as new as supported data, older recovery is blocked.
-Malformed, torn, oversized or checksum-invalid bytes supply no revision.
-Unknown non-null markers block ownership; explicit app confirmation controls
-replacement. Export parses the retained verified payload, not mutable live state.
+- A checksum-valid but unsupported payload contributes only its opaque revision/ slot.
+- If it is at least as new as supported data, older recovery is blocked.
+- Malformed, torn, oversized or checksum-invalid bytes supply no revision.
+- Unknown non-null markers block ownership; explicit app confirmation controls replacement.
+- Export parses the retained verified payload, not mutable live state.
 
 ## Deletion and replacement
 
@@ -39,10 +39,10 @@ Delete first writes/verifies the deleted marker, then removes only the two v2
 slots with a full receipt check after each removal. The marker prevents v1
 resurrection. Ambiguous/partial deletion performs no rollback and needs reload.
 
-Replacement after a deleted/unknown marker clears/verifies lingering v2 slots,
-publishes/verifies active ownership while empty, then writes the new payload.
-A null marker beside a valid slot remains a recoverable partial migration.
-Payload v2 and exact receipts also block stale cached v1 writers.
+- Replacement after a deleted/unknown marker clears/verifies lingering v2 slots,
+  publishes/verifies active ownership while empty, then writes the new payload.
+  A null marker beside a valid slot remains a recoverable partial migration.
+  Payload v2 and exact receipts also block stale cached v1 writers.
 
 ## Progress and Continue
 
@@ -60,8 +60,8 @@ Payload v2 and exact receipts also block stale cached v1 writers.
   at (139,156), value at (171,156), and an accessibility announcement. Time may
   advance behind the fixed menu snapshot. Missing legacy history stays Unknown.
 
-Card geometry follows comparative Red `load_screen.c`; exact Blue placement,
-pixels, wording and default-No identity remain qualified.
+- Card geometry follows comparative Red `load_screen.c`; exact Blue placement,
+  pixels, wording and default-No identity remain qualified.
 
 ## Evidence and limits
 

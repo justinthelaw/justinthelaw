@@ -1,5 +1,7 @@
 # Opening runtime
 
+Use the [repository documentation style](../../../../AGENTS.md#documentation-style).
+
 Follow the [game scope](../../AGENTS.md). This is JavaScript ES modules with
 JSDoc, two 256x192 Canvas 2D displays and local assets.
 

@@ -1,5 +1,7 @@
 # Evidence notes
 
+Use the [repository documentation style](../../../AGENTS.md#documentation-style).
+
 - Keep each note about one source/implementation boundary. State current behavior
   from source; label checkpoint observations and historical counts explicitly.
 - Preserve edition, revision, URLs, hashes, transformations and uncertainty.
