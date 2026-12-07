@@ -21,7 +21,7 @@ Run commands from the repository root:
 
 - Playwright uses a fresh production preview on port 3000.
 - Build before standalone `npm run test` and stop any competing server.
-- UI tests stub external profile, avatar, and resume requests; review screenshots still require a fresh live GitHub bio.
+- UI tests stub external profile, avatar, and resume requests. Review screenshots use the configured portfolio description or a live GitHub bio if enabled.
 - Disclose paused animations or stubbed resume iframes.
 
 - Games are validated statically using the isolated authoring package. Do not

@@ -57,9 +57,9 @@ Transformers.js. Root static-export and game-execution boundaries apply.
   through `tooltip`/`tooltipSide`. Keep independent accessible names, native
   disabled semantics, and focusable wrappers for disabled-button tooltips.
   Prompt-limit tooltips retain touch toggle and exact trimmed character counts.
-- Preserve the system sans-serif stack and GitHub bio hydration. Review captures
-  verify the rendered font and use a freshly fetched live GitHub bio, not the
-  fallback. Disclose paused animation or stubbed resume iframes in review evidence.
+- Preserve the system sans-serif stack and the configured portfolio description.
+  When a live GitHub bio is configured instead, verify its hydration and fallback.
+  Disclose paused animation or stubbed resume iframes in review evidence.
 
 ## Arcade layout and loading
 

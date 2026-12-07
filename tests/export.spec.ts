@@ -212,7 +212,7 @@ test("should export crawlable profile content and share metadata", async ({ page
   await page.setContent(exportHtml);
 
   await expect(page.getByTestId("github-bio")).toHaveText(
-    SITE_CONFIG.githubBioFallback,
+    SITE_CONFIG.profileDescription,
   );
   await expect(page.locator("h1")).toHaveText(SITE_CONFIG.fullName);
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(

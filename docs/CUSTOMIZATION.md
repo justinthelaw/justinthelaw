@@ -7,7 +7,7 @@ Use [Development](DEVELOPMENT.md) for setup and [Diagrams](DIAGRAMS.md) for flow
 
 | File | Controls |
 | --- | --- |
-| `src/config/site.ts` | Identity, GitHub bio fallback, resume, social links, SEO, repository URLs |
+| `src/config/site.ts` | Identity, portfolio description, GitHub bio fallback, resume, social links, SEO, repository URLs |
 | `src/config/public-profile.json` | Canonical chatbot identity, public facts, retrieval and evaluation metadata |
 | `src/config/models.ts` | Model ID, download size, context limit, dtype policy |
 | `src/config/prompts.ts` | Chat text, input limit, generation parameters |
@@ -17,7 +17,7 @@ Use [Development](DEVELOPMENT.md) for setup and [Diagrams](DIAGRAMS.md) for flow
 
 ## Identity, resume, and deployment
 
-In `SITE_CONFIG`, set `name`, `fullName`, `githubUsername`, `githubBioFallback`,
+In `SITE_CONFIG`, set `name`, `fullName`, `githubUsername`, `profileDescription`, `githubBioFallback`,
 `repository`, `seo`, `resumeFileId`, and `socialLinks`. Set matching public
 identity and facts in `src/config/public-profile.json`.
 
@@ -26,9 +26,10 @@ Project repositories use `/<repository>`; an `<owner>.github.io` repository
 uses the domain root. Development uses no base path. Do not hardcode either
 case in components or assets.
 
-- The exported GitHub bio uses `githubBioFallback`. Hydration fetches the live
-  bio and keeps the fallback on failure. Use a public absolute HTTPS `seo.imageUrl`
-  for the favicon and social previews.
+- The homepage uses `profileDescription`; link previews use `seo.description`.
+- Without a portfolio description, the profile component hydrates the live GitHub
+  bio and retains `githubBioFallback` if that request fails.
+- Use a public absolute HTTPS `seo.imageUrl` for the favicon and social previews.
 
 - Share the resume PDF through Google Drive as Anyone with the link, then copy
   the ID from `drive.google.com/file/d/[FILE_ID]/view` into `resumeFileId`.

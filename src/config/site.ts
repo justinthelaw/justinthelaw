@@ -7,6 +7,9 @@
 
 import publicProfileSections from "./public-profile.json" with { type: "json" };
 
+const profileDescription =
+  "I’m an applied AI engineer at OpenAI and a former U.S. Air Force and Space Force officer. I’ve built secure systems at Defense Unicorns, helped teams evaluate and deploy coding agents, and advised on AI for public benefit. Outside work, I make browser games, hike, run, and cook.";
+
 /**
  * Personal Information
  */
@@ -15,8 +18,8 @@ export const SITE_CONFIG = {
   name: "Justin",
   fullName: "Justin Law",
   githubUsername: "justinthelaw",
-  githubBioFallback:
-    "AI Deployment Engineer focused on secure software engineering and AI-powered developer tools.",
+  profileDescription,
+  githubBioFallback: profileDescription,
 
   // Repository Configuration (for GitHub Pages deployment)
   // Update these if you rename your repository or change ownership
@@ -52,7 +55,7 @@ export const SITE_CONFIG = {
   seo: {
     title: "Justin Law",
     description:
-      "Justin Law's personal website showcasing AI deployment, secure software engineering, and AI-powered chat",
+      "Applied AI engineer at OpenAI, Air Force and Space Force veteran, and builder of secure systems, public-benefit AI, and browser games.",
     imageUrl: "https://avatars.githubusercontent.com/u/81255462?v=4",
   },
 } as const;

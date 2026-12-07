@@ -10,8 +10,9 @@ See [Customization](CUSTOMIZATION.md) for configuration fields.
 flowchart TD
   export["Static export: out/"] --> pages["Pages-router UI"]
   pages --> profile["GitHubProfile"]
+  description["Configured portfolio description"] --> profile
   fallback["Configured bio fallback"] --> profile
-  profile -->|Hydration refresh| github["GitHub REST API"]
+  profile -->|Refresh only without a portfolio description| github["GitHub REST API"]
   pages --> resume["Google Drive resume iframe"]
   pages --> chat["Client-only chat"]
   pages --> arcade["Arcade cards"]
