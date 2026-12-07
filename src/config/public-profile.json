@@ -9,6 +9,10 @@
       "objectPronoun": "him",
       "possessivePronoun": "his"
     },
+    "presentation": {
+      "description": "I’m an applied AI engineer at OpenAI and a former U.S. Air Force and Space Force officer. I’ve built secure systems at Defense Unicorns, helped teams evaluate and deploy coding agents, and advised on AI for public benefit. Outside work, I make browser games, hike, run, and cook.",
+      "seoDescription": "Applied AI engineer at OpenAI, Air Force and Space Force veteran, and builder of secure systems, public-benefit AI, and browser games."
+    },
     "priority": 100,
     "alwaysInclude": true,
     "keywords": ["name", "identity", "location", "based", "who"],
@@ -37,13 +41,13 @@
     "facts": [
       {
         "id": "current_role_title",
-        "text": "At OpenAI, Justin is an AI Deployment Engineer.",
+        "text": "At OpenAI, Justin is an AI Deployment Engineer working in applied AI.",
         "keywords": ["openai", "ai deployment engineer"],
         "terms": ["AI Deployment Engineer", "OpenAI"]
       },
       {
         "id": "current_role_scope",
-        "text": "Justin focuses on enterprise Codex adoption across CLI, SDK, MCP, app-server, observability, Kubernetes, and full-stack workflows.",
+        "text": "Justin helps enterprise teams evaluate and deploy coding agents. He focuses on enterprise Codex adoption across CLI, SDK, MCP, app-server, observability, Kubernetes, and full-stack workflows.",
         "keywords": ["enterprise codex adoption", "cli", "sdk", "mcp"],
         "terms": ["enterprise Codex adoption", "CLI", "SDK", "MCP"]
       },
@@ -75,7 +79,7 @@
     "facts": [
       {
         "id": "experience_previous_role",
-        "text": "Previously, Justin was a Senior Software Engineer at Defense Unicorns, working across 40+ Kubernetes, AI/ML, and full-stack repos.",
+        "text": "Previously, Justin was a Senior Software Engineer at Defense Unicorns, working across 40+ Kubernetes, AI/ML, and full-stack repos and helping customers deploy secure software.",
         "keywords": ["senior software engineer", "defense unicorns", "40+"],
         "terms": ["Senior Software Engineer", "Defense Unicorns", "40+"],
         "termGroups": {
@@ -85,12 +89,18 @@
       },
       {
         "id": "experience_veteran",
-        "text": "Justin is a U.S. Air Force and Space Force veteran and one of the Space Force's first certified Supra Coders.",
+        "text": "Justin is a U.S. Air Force and Space Force veteran and one of the Space Force's first certified Supra Coders. He served as an officer.",
         "keywords": ["air force", "space force", "veteran", "supra coders"],
         "terms": ["Air Force", "Space Force", "Supra Coders"],
         "termGroups": {
           "serviceBranches": ["Air Force", "Space Force"]
         }
+      },
+      {
+        "id": "experience_public_benefit",
+        "text": "As an OpenAI Foundation volunteer advisor, Justin advises the University of Chicago Development Innovation Lab on software and workflows for AI-enabled weather forecasting.",
+        "keywords": ["public benefit", "volunteer", "weather forecasting"],
+        "terms": ["OpenAI Foundation", "Development Innovation Lab"]
       }
     ]
   },
@@ -266,7 +276,7 @@
     "facts": [
       {
         "id": "interests_personal",
-        "text": "Justin enjoys videogames, hiking, running, and cooking.",
+        "text": "Justin makes browser games and enjoys videogames, hiking, running, and cooking.",
         "keywords": ["videogames", "hiking", "running", "cooking", "hobbies"],
         "terms": ["videogames", "hiking", "running", "cooking"]
       }

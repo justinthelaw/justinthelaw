@@ -7,8 +7,13 @@
 
 import publicProfileSections from "./public-profile.json" with { type: "json" };
 
-const profileDescription =
-  "I’m an applied AI engineer at OpenAI and a former U.S. Air Force and Space Force officer. I’ve built secure systems at Defense Unicorns, helped teams evaluate and deploy coding agents, and advised on AI for public benefit. Outside work, I make browser games, hike, run, and cook.";
+const presentation = publicProfileSections.find(
+  (section) => section.id === "identity",
+)?.presentation;
+if (!presentation?.description.trim() || !presentation.seoDescription.trim()) {
+  throw new Error("public-profile.json requires identity.presentation metadata");
+}
+const profileDescription = presentation.description;
 
 /**
  * Personal Information
@@ -54,8 +59,7 @@ export const SITE_CONFIG = {
   // SEO & Meta
   seo: {
     title: "Justin Law",
-    description:
-      "Applied AI engineer at OpenAI, Air Force and Space Force veteran, and builder of secure systems, public-benefit AI, and browser games.",
+    description: presentation.seoDescription,
     imageUrl: "https://avatars.githubusercontent.com/u/81255462?v=4",
   },
 } as const;

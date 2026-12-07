@@ -26,7 +26,7 @@ Project repositories use `/<repository>`; an `<owner>.github.io` repository
 uses the domain root. Development uses no base path. Do not hardcode either
 case in components or assets.
 
-- The homepage uses `profileDescription`; link previews use `seo.description`.
+- Edit `identity.presentation` in `src/config/public-profile.json` for homepage text and the SEO description.
 - Without a portfolio description, the profile component hydrates the live GitHub
   bio and retains `githubBioFallback` if that request fails.
 - Use a public absolute HTTPS `seo.imageUrl` for the favicon and social previews.
