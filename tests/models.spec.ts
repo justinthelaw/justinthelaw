@@ -301,6 +301,30 @@ test.describe("Model prompt policy", () => {
     expect(estimateTokenCount(prompt)).toBeLessThanOrEqual(1024);
   });
 
+  test("fits the full question and relevant profile facts under the model's token cap", () => {
+    const question = "Where did Justin complete graduate CS studies?";
+    const encode = (text: string): number[] =>
+      [...(text.match(/\S+/g) ?? []).map(() => 1), 1];
+    const tokenizer = { model_max_length: 155, encode };
+    const prompt = generatePrompt(question, {}, tokenizer);
+
+    expect(encode(prompt).length).toBeLessThanOrEqual(tokenizer.model_max_length);
+    expect(prompt).toContain("Johns Hopkins");
+    expect(prompt).toContain("Georgia Tech");
+    expect(prompt.endsWith(`Question:\n${question}\n\nAnswer:`)).toBe(true);
+  });
+
+  test("does not send a partial question when it alone exceeds the model's token cap", () => {
+    const tokenizer = {
+      model_max_length: 120,
+      encode: (text: string): number[] => Array.from(text, () => 1),
+    };
+
+    expect(() => generatePrompt("a ".repeat(100), {}, tokenizer)).toThrow(
+      "The question exceeds the model's token limit",
+    );
+  });
+
   test("trims older history before exceeding the prompt budget", () => {
     const conversationTurns: ConversationTurn[] = Array.from(
       { length: 10 },

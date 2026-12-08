@@ -91,7 +91,8 @@ self.addEventListener("message", async (event: MessageEvent<WorkerRequest>) => {
       return;
     }
 
-    if (!loadedPipeline.generator.tokenizer) {
+    const tokenizer = loadedPipeline.generator.tokenizer;
+    if (!tokenizer) {
       self.postMessage({
         status: WorkerStatus.STREAM,
         response:
@@ -103,12 +104,12 @@ self.addEventListener("message", async (event: MessageEvent<WorkerRequest>) => {
 
     self.postMessage({ status: WorkerStatus.INITIATE });
 
-    const prompt = generatePrompt(cleanedInput, { conversationTurns });
     const generationParams = { ...GENERATION_PARAMS };
     let streamedText = "";
 
     try {
-      const streamer = new TextStreamer(loadedPipeline.generator.tokenizer, {
+      const prompt = generatePrompt(cleanedInput, { conversationTurns }, tokenizer);
+      const streamer = new TextStreamer(tokenizer, {
         skip_prompt: true,
         skip_special_tokens: true,
         callback_function: (text: string) => {
