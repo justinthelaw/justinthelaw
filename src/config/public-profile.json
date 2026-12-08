@@ -41,9 +41,9 @@
     "facts": [
       {
         "id": "current_role_title",
-        "text": "At OpenAI, Justin is an AI Deployment Engineer working in applied AI.",
-        "keywords": ["openai", "ai deployment engineer"],
-        "terms": ["AI Deployment Engineer", "OpenAI"]
+        "text": "Justin Law is an Applied AI Engineer at OpenAI.",
+        "keywords": ["openai", "applied ai engineer", "job title", "where does justin work"],
+        "terms": ["Applied AI Engineer", "OpenAI"]
       },
       {
         "id": "current_role_scope",
@@ -53,13 +53,19 @@
       },
       {
         "id": "current_role_scale",
-        "text": "He has led engagements across 11 organizations and about 33,000 users.",
-        "keywords": ["11 organizations", "33000 users", "33,000 users"],
-        "terms": ["11 organizations", "33,000 users"],
+        "text": "Justin leads technical work for 15 enterprise accounts. His Codex rollouts reached 150,000+ unique users directly.",
+        "keywords": ["enterprise accounts", "rollouts", "unique users", "how many users", "150,000"],
+        "terms": ["15 enterprise accounts", "150,000+ unique users"],
         "termGroups": {
-          "userScale": ["33,000 users"],
-          "engagementScale": ["11 organizations", "33,000 users"]
+          "userScale": ["150,000+ unique users"],
+          "engagementScale": ["15 enterprise accounts", "150,000+ unique users"]
         }
+      },
+      {
+        "id": "current_role_evals",
+        "text": "Justin built Codex evaluation harnesses with customers to compare task results and token use. He published a Python library that converts Codex logs and live telemetry into OpenInference traces.",
+        "keywords": ["evaluation harnesses", "token use", "python library", "codex logs", "live telemetry", "openinference traces"],
+        "terms": ["task results", "token use", "OpenInference traces"]
       }
     ]
   },
@@ -201,9 +207,9 @@
       },
       {
         "id": "education_graduate",
-        "text": "He completed graduate CS studies at Johns Hopkins and Georgia Tech.",
-        "keywords": ["graduate cs", "johns hopkins", "georgia tech"],
-        "terms": ["graduate CS", "Johns Hopkins", "Georgia Tech"],
+        "text": "Justin pursued graduate studies in computer science at Johns Hopkins University; he did not earn a master's degree there. He studied computer science at Georgia Tech but did not complete the program.",
+        "keywords": ["graduate cs", "johns hopkins", "georgia tech", "complete", "master", "master's"],
+        "terms": ["graduate studies", "Johns Hopkins", "Georgia Tech", "did not complete the program"],
         "termGroups": {
           "graduateInstitutions": ["Johns Hopkins", "Georgia Tech"]
         }

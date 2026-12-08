@@ -32,6 +32,11 @@ export interface PromptBudgetOptions {
   contextLimit?: number;
 }
 
+export interface PromptTokenizer {
+  readonly model_max_length: number;
+  encode(text: string): number[];
+}
+
 export interface PromptBudget {
   personalContext: string;
   isPersonalContextTrimmed: boolean;
@@ -430,11 +435,66 @@ export function getPromptBudget(
 }
 
 /**
+ * The inference pipeline truncates at the loaded tokenizer's limit. Fit the
+ * full question and answer marker first, then add whole sections and turns.
+ */
+export function buildTokenBoundedPrompt(
+  input: string,
+  options: PromptBudgetOptions,
+  tokenizer: PromptTokenizer,
+): { prompt: string; trimmedProfileCharacters: number } {
+  const question = cleanRawInput(input);
+  const limit = Math.min(
+    options.contextLimit ?? MODEL_CONTEXT_LIMIT,
+    tokenizer.model_max_length,
+  );
+  const turns = sanitizeConversationTurns(options.conversationTurns);
+  const ranked = rankProfileSections(
+    trimInputToBudget(question, MAX_RETRIEVAL_QUESTION_CHARACTERS).text,
+    turns,
+  );
+  const sections = ranked
+    .filter(({ section }) => section.alwaysInclude)
+    .map(({ section }) => section);
+  const selectedTurns: ConversationTurn[] = [];
+  const fits = (context: readonly ProfileSection[], history: readonly ConversationTurn[]) =>
+    tokenizer.encode(buildPrompt(getProfileContextText(context), question, history)).length <= limit;
+
+  if (!fits(sections, selectedTurns)) {
+    throw new RangeError("The question exceeds the model's token limit. Try a shorter question.");
+  }
+
+  const addSection = (section: ProfileSection) => {
+    if (!sections.includes(section) && fits([...sections, section], selectedTurns)) {
+      sections.push(section);
+    }
+  };
+
+  // Keep the strongest matched evidence ahead of optional history and context.
+  const bestMatch = ranked.find(({ section, score }) => !section.alwaysInclude && score >= 3);
+  if (bestMatch) addSection(bestMatch.section);
+
+  for (let index = turns.length - 1; index >= 0; index -= 1) {
+    if (fits(sections, [turns[index], ...selectedTurns])) {
+      selectedTurns.unshift(turns[index]);
+    }
+  }
+
+  for (const { section } of ranked) addSection(section);
+
+  const budget = getSelectedContextBudget(sections);
+  return {
+    prompt: buildPrompt(budget.text, question, selectedTurns),
+    trimmedProfileCharacters: budget.trimmedCharacters,
+  };
+}
+
+/**
  * Generate a prompt for Teapot-style context question answering.
  */
 export function generatePrompt(
   userInput: string,
-  options: PromptBudgetOptions = {}
+  options: PromptBudgetOptions = {},
 ): string {
   const contextLimit = options.contextLimit ?? MODEL_CONTEXT_LIMIT;
   const promptContext = buildPromptContext(userInput, options);
@@ -457,9 +517,13 @@ export function generatePrompt(
 /**
  * Sanitize user input.
  */
-export function cleanInput(
+export function getMessageInputBudget(
   input?: string,
-  maxCharacters: number = getInputCharacterLimit()
-): string {
-  return trimInputToBudget(cleanRawInput(input), maxCharacters).text;
+  maxCharacters: number = MAX_SINGLE_MESSAGE_LENGTH,
+): InputTrimResult {
+  return trimInputToBudget(cleanRawInput(input), maxCharacters);
+}
+
+export function cleanInput(input?: string, maxCharacters?: number): string {
+  return getMessageInputBudget(input, maxCharacters).text;
 }

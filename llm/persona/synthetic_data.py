@@ -248,13 +248,29 @@ FACT_QA: list[dict[str, object]] = [
         "task": "single_turn",
         "questions": _split_questions(
             [
-                "How many organizations has [[subject_short]] led engagements across?",
-                "What user scale is listed for [[subject_possessive]] engagements?",
+                "How many enterprise accounts does [[subject_short]] lead technical work for?",
+                "How many unique users did [[subject_possessive]] Codex rollouts reach directly?",
                 "What is the scale of [[subject_possessive]] current customer work?",
                 "How broad are [[subject_possessive]] OpenAI engagements?",
             ],
             "What engagement scale does the profile mention?",
-            "How many organizations and users are tied to [[subject_possessive]] engagements?",
+            "How many enterprise accounts and Codex rollout users does the profile report?",
+        ),
+    },
+    {
+        "id": "current-role-evals",
+        "section": "current_role",
+        "fact": "current_role_evals",
+        "task": "single_turn",
+        "questions": _split_questions(
+            [
+                "What did [[subject_short]] build for Codex evaluation and Python tracing?",
+                "How did [[subject_short]] help customers compare Codex performance and produce traces?",
+                "Describe the purpose of the Codex evaluation harnesses and the tracing library.",
+                "What do the Codex harnesses measure, and how is live telemetry turned into traces?",
+            ],
+            "Summarize [[subject_possessive]] customer evaluation harnesses and telemetry tooling.",
+            "What do [[subject_possessive]] Codex evaluation harnesses and Python library do?",
         ),
     },
     {
@@ -395,13 +411,13 @@ FACT_QA: list[dict[str, object]] = [
         "task": "education",
         "questions": _split_questions(
             [
-                "Where did [[subject_short]] complete graduate CS studies?",
+                "Where did [[subject_short]] pursue graduate CS studies?",
                 "Which graduate CS programs are listed for [[subject_short]]?",
                 "What graduate computer science education does [[subject_short]] have?",
-                "Name the schools in [[subject_possessive]] graduate CS background.",
+                "Which graduate CS programs did [[subject_short]] pursue, and did either lead to a degree?",
             ],
             "What graduate CS studies are public for [[subject_short]]?",
-            "Which institutions are named for [[subject_possessive]] graduate CS work?",
+            "What does the profile say about graduate studies and degree completion at Johns Hopkins and Georgia Tech?",
         ),
     },
     {
@@ -523,7 +539,7 @@ TARGETED_COMPLETENESS_QA: list[dict[str, object]] = [
             "education/education_graduate": "graduateInstitutions",
         },
         "questions": [
-            "What complete degree and graduate school answer should be given?",
+            "What undergraduate degree and graduate studies are listed?",
             "Which undergraduate degree plus graduate CS institutions are public?",
             "Name both [[subject_possessive]] RIT degree and the graduate CS schools.",
             "What education answer includes Mechanical Engineering, RIT, Johns Hopkins, and Georgia Tech?",

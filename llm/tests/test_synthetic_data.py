@@ -312,7 +312,7 @@ def test_followup_graduate_schools_scores_only_institutions(
         (
             "targeted-current-impact-projects-train-0",
             [
-                "33,000 users",
+                "150,000+ unique users",
                 "Codex packages",
                 "OpenInference",
                 "Kubernetes operator",
@@ -342,8 +342,8 @@ def test_followup_graduate_schools_scores_only_institutions(
         (
             "current-impact-and-projects-train-0",
             [
-                "11 organizations",
-                "33,000 users",
+                "15 enterprise accounts",
+                "150,000+ unique users",
                 "Codex packages",
                 "Kubernetes operator",
             ],

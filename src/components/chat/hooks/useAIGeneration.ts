@@ -24,6 +24,7 @@ export function useAIGeneration(): UseAIGenerationReturn {
     setIsGenerating: setIsGeneratingStore,
     updateCurrentResponse,
     addMessage,
+    setTrimmedProfileCharacters,
   } =
     useChatStore();
   const [isGenerating, setIsGenerating] = useState(false);
@@ -37,6 +38,7 @@ export function useAIGeneration(): UseAIGenerationReturn {
     const unsubscribe = aiService.subscribe((response: WorkerResponse) => {
       switch (response.status) {
         case WorkerStatus.INITIATE:
+          setTrimmedProfileCharacters(response.trimmedProfileCharacters ?? null);
           isGeneratingRef.current = true;
           setIsGenerating(true);
           setIsGeneratingStore(true);
@@ -93,7 +95,7 @@ export function useAIGeneration(): UseAIGenerationReturn {
         isGeneratingRef.current = false;
       }
     };
-  }, [setIsGeneratingStore, updateCurrentResponse, addMessage]);
+  }, [setIsGeneratingStore, updateCurrentResponse, addMessage, setTrimmedProfileCharacters]);
 
   const generate = useCallback((input: string) => {
     if (isGeneratingRef.current) return;

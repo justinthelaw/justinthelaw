@@ -18,6 +18,7 @@ import {
   createChatbotConfig,
 } from "../src/config/prompts";
 import {
+  buildTokenBoundedPrompt,
   cleanInput,
   estimateTokenCount,
   generatePrompt,
@@ -261,7 +262,7 @@ test.describe("Model prompt policy", () => {
 
   test("retrieves relevant education sections under a tight budget", () => {
     const budget = getPromptBudget(
-      "Where did Justin complete graduate CS studies?",
+      "What graduate CS studies did Justin pursue?",
       { contextLimit: 220 },
     );
 
@@ -299,6 +300,54 @@ test.describe("Model prompt policy", () => {
     expect(prompt).toContain("MRR by 15%");
     expect(budget.includedConversationTurns).toBe(2);
     expect(estimateTokenCount(prompt)).toBeLessThanOrEqual(1024);
+  });
+
+  test("fits the full question and relevant profile facts under the model's token cap", () => {
+    const question = "What graduate CS studies did Justin pursue?";
+    const encode = (text: string): number[] =>
+      [...(text.match(/\S+/g) ?? []).map(() => 1), 1];
+    const tokenizer = { model_max_length: 155, encode };
+    const { prompt, trimmedProfileCharacters } = buildTokenBoundedPrompt(question, {}, tokenizer);
+
+    expect(trimmedProfileCharacters).toBeGreaterThan(0);
+
+    expect(encode(prompt).length).toBeLessThanOrEqual(tokenizer.model_max_length);
+    expect(prompt).toContain("Johns Hopkins");
+    expect(prompt).toContain("Georgia Tech");
+    expect(prompt.endsWith(`Question:\n${question}\n\nAnswer:`)).toBe(true);
+  });
+
+  for (const [question, evidence] of [
+    ["What is Justin's current job title?", "Applied AI Engineer at OpenAI"],
+    ["How many enterprise accounts does Justin lead technical work for?", "15 enterprise accounts"],
+    ["How many users did the Codex rollouts reach?", "150,000+ unique users directly"],
+    ["What did Justin study at Johns Hopkins?", "pursued graduate studies in computer science at Johns Hopkins"],
+    ["Did Justin earn a master's degree at Johns Hopkins?", "did not earn a master's degree there"],
+    ["Did Justin complete his degree at Georgia Tech?", "did not complete the program"],
+    ["What do Justin's Codex evaluation harnesses compare?", "task results and token use"],
+    ["What does Justin's Python library do with Codex logs?", "OpenInference traces"],
+  ]) {
+    test(`retrieves current résumé evidence for: ${question}`, () => {
+      const tokenizer = {
+        model_max_length: 165,
+        encode: (text: string): number[] => (text.match(/\S+/g) ?? []).map(() => 1),
+      };
+      const { prompt } = buildTokenBoundedPrompt(question, {}, tokenizer);
+      expect(prompt).toContain(evidence);
+      expect(prompt).not.toMatch(/AI Deployment Engineer|33,000 users|11 organizations|earned an M\.S\./);
+      expect(tokenizer.encode(prompt).length).toBeLessThanOrEqual(tokenizer.model_max_length);
+    });
+  }
+
+  test("does not send a partial question when it alone exceeds the model's token cap", () => {
+    const tokenizer = {
+      model_max_length: 120,
+      encode: (text: string): number[] => Array.from(text, () => 1),
+    };
+
+    expect(() => buildTokenBoundedPrompt("a ".repeat(100), {}, tokenizer)).toThrow(
+      "The question exceeds the model's token limit",
+    );
   });
 
   test("trims older history before exceeding the prompt budget", () => {

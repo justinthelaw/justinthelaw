@@ -1,7 +1,6 @@
 import { test, expect, type Page } from "./fixtures";
 import {
   getPersonalContextBudget,
-  getPromptBudget,
 } from "../src/services/ai/contextProvider";
 import {
   CHATBOT_CONFIG,
@@ -9,6 +8,7 @@ import {
   PROFILE_SUBJECT,
   createGenerationStatusMessages,
 } from "../src/config";
+import { MAX_SINGLE_MESSAGE_LENGTH } from "../src/config/prompts";
 
 const HELD_LOADING_MESSAGE = "Downloading model... 83%";
 const HOLD_MODEL_LOADING_SESSION_KEY = "__holdModelLoading";
@@ -16,6 +16,7 @@ const SILENT_MODEL_LOADING_SESSION_KEY = "__silentModelLoading";
 const FAIL_MODEL_LOADING_SESSION_KEY = "__failModelLoading";
 const HOLD_GENERATION_SESSION_KEY = "__holdGeneration";
 const THROW_WORKER_SESSION_KEY = "__throwWorker";
+const PROFILE_TRIM_SESSION_KEY = "__profileTrimCharacters";
 
 test("generation status messages are playful and fork-friendly", () => {
   const possessiveShortName = PROFILE_SUBJECT.shortName.endsWith("s")
@@ -52,6 +53,7 @@ interface MockWorkerInitOptions {
   failModelLoadingSessionKey: string;
   holdGenerationSessionKey: string;
   throwWorkerSessionKey: string;
+  profileTrimSessionKey: string;
 }
 
 async function mockModelWorker(page: Page): Promise<void> {
@@ -70,6 +72,7 @@ async function mockModelWorker(page: Page): Promise<void> {
       message?: string;
       response?: string;
       error?: string;
+      trimmedProfileCharacters?: number;
     }
 
     class MockWorker {
@@ -140,7 +143,11 @@ async function mockModelWorker(page: Page): Promise<void> {
 
         if (message.action === "generate") {
           window.setTimeout(() => {
-            this.emit({ status: "initiate" });
+            const trim = window.sessionStorage.getItem(options.profileTrimSessionKey);
+            this.emit({
+              status: "initiate",
+              trimmedProfileCharacters: trim === null ? undefined : Number(trim),
+            });
             if (
               window.sessionStorage.getItem(options.holdGenerationSessionKey) ===
               "true"
@@ -181,6 +188,7 @@ async function mockModelWorker(page: Page): Promise<void> {
     failModelLoadingSessionKey: FAIL_MODEL_LOADING_SESSION_KEY,
     holdGenerationSessionKey: HOLD_GENERATION_SESSION_KEY,
     throwWorkerSessionKey: THROW_WORKER_SESSION_KEY,
+    profileTrimSessionKey: PROFILE_TRIM_SESSION_KEY,
   });
 }
 
@@ -449,8 +457,7 @@ test.describe("Chatbot UI Tests", () => {
   test("should wrap long uninterrupted user messages inside the chat bubble", async ({
     page,
   }) => {
-    const promptBudget = getPromptBudget();
-    const longMessage = "x".repeat(promptBudget.inputCharacterLimit);
+    const longMessage = "x".repeat(MAX_SINGLE_MESSAGE_LENGTH);
 
     await openChat(page);
     await page.getByTestId("chat-input").fill(longMessage);
@@ -491,17 +498,47 @@ test.describe("Chatbot UI Tests", () => {
     }
   });
 
+  test("uses the worker's actual profile trim warning and resets it on clear", async ({
+    page,
+  }) => {
+    await openChat(page);
+    await page.evaluate((key) => sessionStorage.setItem(key, "123"), PROFILE_TRIM_SESSION_KEY);
+    const input = page.getByTestId("chat-input");
+    await input.fill("Where did Justin go to school?");
+    await page.getByTestId("chat-send-button").click();
+    const warning = page.getByTestId("profile-trim-warning");
+    await expect(warning).toBeVisible();
+    await expect(warning).toHaveAttribute("aria-label", "Profile trimmed: 123 characters");
+
+    await expect(input).toBeEnabled();
+    await page.getByTestId("chat-clear-button").click();
+    await expect(warning).toHaveCount(0);
+  });
+
+  test("does not warn that recent history will shorten a valid question", async ({ page }) => {
+    await openChat(page);
+    const input = page.getByTestId("chat-input");
+    const send = page.getByTestId("chat-send-button");
+    for (let turn = 0; turn < 3; turn += 1) {
+      await input.fill(`Turn ${turn}: ${"background ".repeat(20)}`);
+      await send.click();
+      await expect(input).toBeEnabled();
+    }
+
+    await input.fill("What did Justin work on? " + "example ".repeat(145).trimEnd());
+    await expect(page.getByTestId("chat-input-limit-warning")).toHaveCount(0);
+  });
+
   test("should show input trim warning with exact overage", async ({
     page,
   }, testInfo) => {
-    const promptBudget = getPromptBudget();
     const overage = 9;
     const expectedMessage = `Message trimmed: ${overage} characters`;
 
     await openChat(page);
     await page
       .getByTestId("chat-input")
-      .fill("x".repeat(promptBudget.inputCharacterLimit + overage));
+      .fill("x".repeat(MAX_SINGLE_MESSAGE_LENGTH + overage));
 
     const inputLimitWarning = page.getByTestId("chat-input-limit-warning");
     await expect(inputLimitWarning).toBeVisible();
@@ -561,15 +598,14 @@ test.describe("Chatbot UI Tests", () => {
     test("should toggle warning tooltip with touch input", async ({
       page,
     }) => {
-      const promptBudget = getPromptBudget();
-      const overage = 9;
+        const overage = 9;
       const expectedMessage = `Message trimmed: ${overage} characters`;
 
       await openChat(page);
       expect(await page.evaluate(() => window.matchMedia("(hover: none), (pointer: coarse)").matches)).toBe(true);
       await page
         .getByTestId("chat-input")
-        .fill("x".repeat(promptBudget.inputCharacterLimit + overage));
+        .fill("x".repeat(MAX_SINGLE_MESSAGE_LENGTH + overage));
 
       const inputLimitWarning = page.getByTestId("chat-input-limit-warning");
       const inputTooltip = page.getByTestId("chat-input-limit-warning-tooltip");

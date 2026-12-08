@@ -13,11 +13,13 @@ interface ChatState {
   // Generation state
   isGenerating: boolean;
   currentResponse: string;
+  trimmedProfileCharacters: number | null;
 
   // Actions
   addMessage: (type: 'user' | 'ai', content: string) => void;
   updateCurrentResponse: (response: string) => void;
   setIsGenerating: (isGenerating: boolean) => void;
+  setTrimmedProfileCharacters: (count: number | null) => void;
   clearMessages: () => void;
   canClearMessages: () => boolean;
 }
@@ -27,6 +29,7 @@ export const useChatStore = create<ChatState>((set, get) => ({
   messages: [],
   isGenerating: false,
   currentResponse: '',
+  trimmedProfileCharacters: null,
 
   // Add a message to history with deduplication
   addMessage: (type, content) => {
@@ -58,10 +61,12 @@ export const useChatStore = create<ChatState>((set, get) => ({
     set({ isGenerating });
   },
 
+  setTrimmedProfileCharacters: (count) => set({ trimmedProfileCharacters: count }),
+
   // Clear all messages
   clearMessages: () => {
     if (!get().isGenerating) {
-      set({ messages: [], currentResponse: '' });
+      set({ messages: [], currentResponse: '', trimmedProfileCharacters: null });
     }
   },
 

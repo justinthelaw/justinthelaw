@@ -10,8 +10,7 @@ import { ArrowUpIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
-import { getPromptBudget } from "@/services/ai/contextProvider";
-import type { ConversationTurn } from "@/types";
+import { getMessageInputBudget } from "@/services/ai/contextProvider";
 
 import { LimitWarning } from "./LimitWarning";
 
@@ -20,7 +19,6 @@ export interface ChatInputProps {
   isSendDisabled: boolean;
   isInputDisabled: boolean;
   placeholder: string;
-  conversationTurns?: readonly ConversationTurn[];
 }
 
 export function ChatInput({
@@ -28,14 +26,13 @@ export function ChatInput({
   isSendDisabled,
   isInputDisabled,
   placeholder,
-  conversationTurns = [],
 }: ChatInputProps): React.ReactElement {
   const [inputText, setInputText] = useState("");
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const inputId = useId();
-  const promptBudget = getPromptBudget(inputText, { conversationTurns });
+  const inputBudget = getMessageInputBudget(inputText);
   const showInputLimitWarning =
-    inputText.trim().length > 0 && promptBudget.isInputTrimmed;
+    inputText.trim().length > 0 && inputBudget.isTrimmed;
 
   function handleSend(): void {
     if (!inputText.trim() || isSendDisabled) {
@@ -87,7 +84,7 @@ export function ChatInput({
               <LimitWarning
                 className="absolute bottom-full left-1/2 mb-2 -translate-x-1/2"
                 id="chat-input-limit-warning"
-                message={`Message trimmed: ${promptBudget.trimmedInputCharacters} characters`}
+                message={`Message trimmed: ${inputBudget.trimmedCharacters} characters`}
                 testId="chat-input-limit-warning"
               />
             )}
