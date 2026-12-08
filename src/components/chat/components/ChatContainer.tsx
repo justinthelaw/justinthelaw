@@ -7,12 +7,8 @@ import React, { useEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
 import { Trash2Icon, XIcon } from "lucide-react";
 
-import { CHATBOT_CONFIG } from "@/config";
 import { MODEL_DOWNLOAD_SIZE_MB } from "@/config/models";
-import {
-  getPersonalContextBudget,
-  getRecentConversationTurns,
-} from "@/services/ai/contextProvider";
+import { getPersonalContextBudget } from "@/services/ai/contextProvider";
 import { useChatStore } from "@/stores/chatStore";
 import { Button } from "@/components/ui/button";
 import {
@@ -46,10 +42,6 @@ export function ChatContainer({ onClose }: ChatContainerProps): React.ReactEleme
   const actualProfileTrim = useChatStore((state) => state.trimmedProfileCharacters);
   const trimmedProfileCharacters =
     actualProfileTrim ?? getPersonalContextBudget().trimmedCharacters;
-  const welcomeMessages = new Set<string>(CHATBOT_CONFIG.welcomeMessages);
-  const conversationTurns = getRecentConversationTurns(
-    messages.filter((message) => !welcomeMessages.has(message.content))
-  );
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
@@ -194,7 +186,6 @@ export function ChatContainer({ onClose }: ChatContainerProps): React.ReactEleme
         </ScrollArea>
 
         <ChatInput
-          conversationTurns={conversationTurns}
           isInputDisabled={!isReady || isGenerating || !!error}
           isSendDisabled={!isReady || isGenerating || !!error}
           onSend={handleSend}

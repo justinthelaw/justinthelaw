@@ -1,7 +1,6 @@
 import { test, expect, type Page } from "./fixtures";
 import {
   getPersonalContextBudget,
-  getPromptBudget,
 } from "../src/services/ai/contextProvider";
 import {
   CHATBOT_CONFIG,
@@ -9,6 +8,7 @@ import {
   PROFILE_SUBJECT,
   createGenerationStatusMessages,
 } from "../src/config";
+import { MAX_SINGLE_MESSAGE_LENGTH } from "../src/config/prompts";
 
 const HELD_LOADING_MESSAGE = "Downloading model... 83%";
 const HOLD_MODEL_LOADING_SESSION_KEY = "__holdModelLoading";
@@ -457,8 +457,7 @@ test.describe("Chatbot UI Tests", () => {
   test("should wrap long uninterrupted user messages inside the chat bubble", async ({
     page,
   }) => {
-    const promptBudget = getPromptBudget();
-    const longMessage = "x".repeat(promptBudget.inputCharacterLimit);
+    const longMessage = "x".repeat(MAX_SINGLE_MESSAGE_LENGTH);
 
     await openChat(page);
     await page.getByTestId("chat-input").fill(longMessage);
@@ -516,17 +515,30 @@ test.describe("Chatbot UI Tests", () => {
     await expect(warning).toHaveCount(0);
   });
 
+  test("does not warn that recent history will shorten a valid question", async ({ page }) => {
+    await openChat(page);
+    const input = page.getByTestId("chat-input");
+    const send = page.getByTestId("chat-send-button");
+    for (let turn = 0; turn < 3; turn += 1) {
+      await input.fill(`Turn ${turn}: ${"background ".repeat(20)}`);
+      await send.click();
+      await expect(input).toBeEnabled();
+    }
+
+    await input.fill("What did Justin work on? " + "example ".repeat(145).trimEnd());
+    await expect(page.getByTestId("chat-input-limit-warning")).toHaveCount(0);
+  });
+
   test("should show input trim warning with exact overage", async ({
     page,
   }, testInfo) => {
-    const promptBudget = getPromptBudget();
     const overage = 9;
     const expectedMessage = `Message trimmed: ${overage} characters`;
 
     await openChat(page);
     await page
       .getByTestId("chat-input")
-      .fill("x".repeat(promptBudget.inputCharacterLimit + overage));
+      .fill("x".repeat(MAX_SINGLE_MESSAGE_LENGTH + overage));
 
     const inputLimitWarning = page.getByTestId("chat-input-limit-warning");
     await expect(inputLimitWarning).toBeVisible();
@@ -586,15 +598,14 @@ test.describe("Chatbot UI Tests", () => {
     test("should toggle warning tooltip with touch input", async ({
       page,
     }) => {
-      const promptBudget = getPromptBudget();
-      const overage = 9;
+        const overage = 9;
       const expectedMessage = `Message trimmed: ${overage} characters`;
 
       await openChat(page);
       expect(await page.evaluate(() => window.matchMedia("(hover: none), (pointer: coarse)").matches)).toBe(true);
       await page
         .getByTestId("chat-input")
-        .fill("x".repeat(promptBudget.inputCharacterLimit + overage));
+        .fill("x".repeat(MAX_SINGLE_MESSAGE_LENGTH + overage));
 
       const inputLimitWarning = page.getByTestId("chat-input-limit-warning");
       const inputTooltip = page.getByTestId("chat-input-limit-warning-tooltip");

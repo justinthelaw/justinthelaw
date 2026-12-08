@@ -517,9 +517,13 @@ export function generatePrompt(
 /**
  * Sanitize user input.
  */
-export function cleanInput(
+export function getMessageInputBudget(
   input?: string,
-  maxCharacters: number = getInputCharacterLimit()
-): string {
-  return trimInputToBudget(cleanRawInput(input), maxCharacters).text;
+  maxCharacters: number = MAX_SINGLE_MESSAGE_LENGTH,
+): InputTrimResult {
+  return trimInputToBudget(cleanRawInput(input), maxCharacters);
+}
+
+export function cleanInput(input?: string, maxCharacters?: number): string {
+  return getMessageInputBudget(input, maxCharacters).text;
 }
