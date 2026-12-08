@@ -322,7 +322,7 @@ test.describe("Model prompt policy", () => {
     ["How many enterprise accounts does Justin lead technical work for?", "15 enterprise accounts"],
     ["How many users did the Codex rollouts reach?", "150,000+ unique users directly"],
     ["What did Justin study at Johns Hopkins?", "pursued graduate studies in computer science at Johns Hopkins"],
-    ["Did Justin earn a master's degree at Johns Hopkins?", "did not earn a master’s degree there"],
+    ["Did Justin earn a master's degree at Johns Hopkins?", "did not earn a master's degree there"],
     ["Did Justin complete his degree at Georgia Tech?", "did not complete the program"],
     ["What do Justin's Codex evaluation harnesses compare?", "task results and token use"],
     ["What does Justin's Python library do with Codex logs?", "OpenInference traces"],

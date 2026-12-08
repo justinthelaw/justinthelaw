@@ -207,8 +207,8 @@
       },
       {
         "id": "education_graduate",
-        "text": "Justin pursued graduate studies in computer science at Johns Hopkins University; he did not earn a master’s degree there. He studied computer science at Georgia Tech but did not complete the program.",
-        "keywords": ["graduate cs", "johns hopkins", "georgia tech", "complete", "master", "master’s"],
+        "text": "Justin pursued graduate studies in computer science at Johns Hopkins University; he did not earn a master's degree there. He studied computer science at Georgia Tech but did not complete the program.",
+        "keywords": ["graduate cs", "johns hopkins", "georgia tech", "complete", "master", "master's"],
         "terms": ["graduate studies", "Johns Hopkins", "Georgia Tech", "did not complete the program"],
         "termGroups": {
           "graduateInstitutions": ["Johns Hopkins", "Georgia Tech"]
