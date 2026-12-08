@@ -16,6 +16,7 @@ const SILENT_MODEL_LOADING_SESSION_KEY = "__silentModelLoading";
 const FAIL_MODEL_LOADING_SESSION_KEY = "__failModelLoading";
 const HOLD_GENERATION_SESSION_KEY = "__holdGeneration";
 const THROW_WORKER_SESSION_KEY = "__throwWorker";
+const PROFILE_TRIM_SESSION_KEY = "__profileTrimCharacters";
 
 test("generation status messages are playful and fork-friendly", () => {
   const possessiveShortName = PROFILE_SUBJECT.shortName.endsWith("s")
@@ -52,6 +53,7 @@ interface MockWorkerInitOptions {
   failModelLoadingSessionKey: string;
   holdGenerationSessionKey: string;
   throwWorkerSessionKey: string;
+  profileTrimSessionKey: string;
 }
 
 async function mockModelWorker(page: Page): Promise<void> {
@@ -70,6 +72,7 @@ async function mockModelWorker(page: Page): Promise<void> {
       message?: string;
       response?: string;
       error?: string;
+      trimmedProfileCharacters?: number;
     }
 
     class MockWorker {
@@ -140,7 +143,11 @@ async function mockModelWorker(page: Page): Promise<void> {
 
         if (message.action === "generate") {
           window.setTimeout(() => {
-            this.emit({ status: "initiate" });
+            const trim = window.sessionStorage.getItem(options.profileTrimSessionKey);
+            this.emit({
+              status: "initiate",
+              trimmedProfileCharacters: trim === null ? undefined : Number(trim),
+            });
             if (
               window.sessionStorage.getItem(options.holdGenerationSessionKey) ===
               "true"
@@ -181,6 +188,7 @@ async function mockModelWorker(page: Page): Promise<void> {
     failModelLoadingSessionKey: FAIL_MODEL_LOADING_SESSION_KEY,
     holdGenerationSessionKey: HOLD_GENERATION_SESSION_KEY,
     throwWorkerSessionKey: THROW_WORKER_SESSION_KEY,
+    profileTrimSessionKey: PROFILE_TRIM_SESSION_KEY,
   });
 }
 
@@ -489,6 +497,23 @@ test.describe("Chatbot UI Tests", () => {
         0,
       );
     }
+  });
+
+  test("uses the worker's actual profile trim warning and resets it on clear", async ({
+    page,
+  }) => {
+    await openChat(page);
+    await page.evaluate((key) => sessionStorage.setItem(key, "123"), PROFILE_TRIM_SESSION_KEY);
+    const input = page.getByTestId("chat-input");
+    await input.fill("Where did Justin go to school?");
+    await page.getByTestId("chat-send-button").click();
+    const warning = page.getByTestId("profile-trim-warning");
+    await expect(warning).toBeVisible();
+    await expect(warning).toHaveAttribute("aria-label", "Profile trimmed: 123 characters");
+
+    await expect(input).toBeEnabled();
+    await page.getByTestId("chat-clear-button").click();
+    await expect(warning).toHaveCount(0);
   });
 
   test("should show input trim warning with exact overage", async ({

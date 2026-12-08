@@ -13,6 +13,7 @@ import {
   getPersonalContextBudget,
   getRecentConversationTurns,
 } from "@/services/ai/contextProvider";
+import { useChatStore } from "@/stores/chatStore";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -42,7 +43,9 @@ export function ChatContainer({ onClose }: ChatContainerProps): React.ReactEleme
     loadingMessage,
     startModelLoad,
   } = useModelManagement();
-  const personalContextBudget = getPersonalContextBudget();
+  const actualProfileTrim = useChatStore((state) => state.trimmedProfileCharacters);
+  const trimmedProfileCharacters =
+    actualProfileTrim ?? getPersonalContextBudget().trimmedCharacters;
   const welcomeMessages = new Set<string>(CHATBOT_CONFIG.welcomeMessages);
   const conversationTurns = getRecentConversationTurns(
     messages.filter((message) => !welcomeMessages.has(message.content))
@@ -182,10 +185,8 @@ export function ChatContainer({ onClose }: ChatContainerProps): React.ReactEleme
                 loadingMessage={loadingMessage}
                 messages={messages}
                 onRetryModelLoad={startModelLoad}
-                showPersonalContextTrimWarning={personalContextBudget.isTrimmed}
-                trimmedPersonalContextCharacters={
-                  personalContextBudget.trimmedCharacters
-                }
+                showPersonalContextTrimWarning={trimmedProfileCharacters > 0}
+                trimmedPersonalContextCharacters={trimmedProfileCharacters}
               />
             )}
             <div ref={messagesEndRef} />

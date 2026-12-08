@@ -438,11 +438,11 @@ export function getPromptBudget(
  * The inference pipeline truncates at the loaded tokenizer's limit. Fit the
  * full question and answer marker first, then add whole sections and turns.
  */
-function generateTokenBoundedPrompt(
+export function buildTokenBoundedPrompt(
   input: string,
   options: PromptBudgetOptions,
   tokenizer: PromptTokenizer,
-): string {
+): { prompt: string; trimmedProfileCharacters: number } {
   const question = cleanRawInput(input);
   const limit = Math.min(
     options.contextLimit ?? MODEL_CONTEXT_LIMIT,
@@ -482,7 +482,11 @@ function generateTokenBoundedPrompt(
 
   for (const { section } of ranked) addSection(section);
 
-  return buildPrompt(getProfileContextText(sections), question, selectedTurns);
+  const budget = getSelectedContextBudget(sections);
+  return {
+    prompt: buildPrompt(budget.text, question, selectedTurns),
+    trimmedProfileCharacters: budget.trimmedCharacters,
+  };
 }
 
 /**
@@ -491,10 +495,7 @@ function generateTokenBoundedPrompt(
 export function generatePrompt(
   userInput: string,
   options: PromptBudgetOptions = {},
-  tokenizer?: PromptTokenizer,
 ): string {
-  if (tokenizer) return generateTokenBoundedPrompt(userInput, options, tokenizer);
-
   const contextLimit = options.contextLimit ?? MODEL_CONTEXT_LIMIT;
   const promptContext = buildPromptContext(userInput, options);
   const question = cleanInput(

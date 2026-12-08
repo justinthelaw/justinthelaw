@@ -11,7 +11,7 @@ import {
 import { WorkerAction, WorkerStatus, type WorkerRequest } from "@/types/worker";
 import { GENERATION_PARAMS } from "@/config/prompts";
 import { createLogger, LOG_AREAS } from "@/utils";
-import { generatePrompt, cleanInput } from "./contextProvider";
+import { buildTokenBoundedPrompt, cleanInput } from "./contextProvider";
 import { loadModel, type LoadedGenerationPipeline } from "./modelLoader";
 
 env.allowLocalModels = false;
@@ -102,13 +102,16 @@ self.addEventListener("message", async (event: MessageEvent<WorkerRequest>) => {
       return;
     }
 
-    self.postMessage({ status: WorkerStatus.INITIATE });
-
     const generationParams = { ...GENERATION_PARAMS };
     let streamedText = "";
 
     try {
-      const prompt = generatePrompt(cleanedInput, { conversationTurns }, tokenizer);
+      const { prompt, trimmedProfileCharacters } = buildTokenBoundedPrompt(
+        cleanedInput,
+        { conversationTurns },
+        tokenizer,
+      );
+      self.postMessage({ status: WorkerStatus.INITIATE, trimmedProfileCharacters });
       const streamer = new TextStreamer(tokenizer, {
         skip_prompt: true,
         skip_special_tokens: true,

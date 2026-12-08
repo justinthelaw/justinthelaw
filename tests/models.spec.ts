@@ -18,6 +18,7 @@ import {
   createChatbotConfig,
 } from "../src/config/prompts";
 import {
+  buildTokenBoundedPrompt,
   cleanInput,
   estimateTokenCount,
   generatePrompt,
@@ -306,7 +307,9 @@ test.describe("Model prompt policy", () => {
     const encode = (text: string): number[] =>
       [...(text.match(/\S+/g) ?? []).map(() => 1), 1];
     const tokenizer = { model_max_length: 155, encode };
-    const prompt = generatePrompt(question, {}, tokenizer);
+    const { prompt, trimmedProfileCharacters } = buildTokenBoundedPrompt(question, {}, tokenizer);
+
+    expect(trimmedProfileCharacters).toBeGreaterThan(0);
 
     expect(encode(prompt).length).toBeLessThanOrEqual(tokenizer.model_max_length);
     expect(prompt).toContain("Johns Hopkins");
@@ -320,7 +323,7 @@ test.describe("Model prompt policy", () => {
       encode: (text: string): number[] => Array.from(text, () => 1),
     };
 
-    expect(() => generatePrompt("a ".repeat(100), {}, tokenizer)).toThrow(
+    expect(() => buildTokenBoundedPrompt("a ".repeat(100), {}, tokenizer)).toThrow(
       "The question exceeds the model's token limit",
     );
   });

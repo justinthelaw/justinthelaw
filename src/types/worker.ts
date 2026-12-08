@@ -44,4 +44,5 @@ export interface WorkerResponse {
   response?: string;
   error?: string;
   progress?: number;
+  trimmedProfileCharacters?: number;
 }
