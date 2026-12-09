@@ -251,3 +251,20 @@ test("routes only the configured profile's tracing-target questions to tracing e
   expect(planProfileQuestions("What tracing standard does Justin's Python package target?")[0].evidenceAnswer)
     .toContain("OpenInference traces");
 });
+
+test("does not substitute the RIT degree for studies before RIT or a graduate credential there", () => {
+  for (const question of [
+    "What did Justin study before attending RIT?",
+    "What did Justin study before RIT?",
+    "What did Justin study for his master's degree at RIT?",
+    "What did Justin major in for his doctorate at RIT?",
+  ]) {
+    const [part] = planProfileQuestions(question);
+    expect(part.evidenceAnswer).toBeUndefined();
+    expect(part.refusal).toMatch(/does not list (?:studies before|a graduate degree at)/);
+  }
+  expect(planProfileQuestions("What did Justin study after graduating from RIT?")[0].evidenceAnswer)
+    .toBeUndefined();
+  expect(planProfileQuestions("What did Justin study at RIT?")[0].evidenceAnswer)
+    .toContain("Mechanical Engineering");
+});

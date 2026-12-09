@@ -76,6 +76,10 @@ const institutionTarget = /\b(?:at|from)\s+([^?.;!]{1,100})[?.!]?$/i;
 const studyQualifier = /\s+(?:as|during|while|when)\b/i;
 const graduateStudyQualifier = `(?: as a graduate student| during ${possessive} graduate studies)?`;
 const undergraduateCredential = /\b(?:undergrad(?:uate)? degree|bachelor(?:'s)?(?: degree)?)\b/i;
+const graduateCredential = /\b(?:master(?:'s)? degree|doctoral degree|doctorate|ph\.?d\.?|graduate degree)\b/i;
+const outsideUndergraduatePeriod = new RegExp(
+  `\\b(before|prior to|after|following) (?:attending |enrolling at |starting at |going to |graduating from |leaving )?${undergraduate}[?.]?$`, "i",
+);
 const genericUndergraduateCredential = new RegExp(
   `^did ${subject} (?:earn|get|complete|finish) (?:a |an |${possessive} )?(?:bachelor(?:'s)? degree|undergrad(?:uate)? degree)(?: (?:at|from) ${undergraduate})?[?.]?$`, "i",
 );
@@ -168,6 +172,16 @@ function requestedInstitution(question: string): string | undefined {
 }
 
 export function unavailableEntityField(question: string): string | undefined {
+  if (educationSubject.test(question) && !nonAtomic.test(question.replace(intratopicCoordination, ""))) {
+    const timeRelation = outsideUndergraduatePeriod.exec(question)?.[1]?.toLowerCase();
+    if (timeRelation && /^(?:before|prior to)$/.test(timeRelation)) return `studies before ${undergraduateNames[0]}`;
+    if (timeRelation) return undefined;
+    const institution = requestedInstitution(question);
+    if (institution && undergraduateInstitution.test(institution) && knownInstitution.test(institution) &&
+        graduateCredential.test(question)) {
+      return `a graduate degree at ${institution}`;
+    }
+  }
   const namedStudy = namedStudyQuestion.test(question);
   const enrollmentDate = educationSubject.test(question) && education(question) && dateQuestion.test(question) && enrollmentEvent.test(question);
   if ((namedStudy || enrollmentDate) && !nonAtomic.test(question.replace(intratopicCoordination, ""))) {
@@ -274,6 +288,7 @@ export function directProfileEvidence(question: string): string | undefined {
   }
   const institution = requestedInstitution(question);
   if (institutions.length === 0 && educationSubject.test(question) && education(question) &&
+      !outsideUndergraduatePeriod.test(question) &&
       (!institution || (undergraduateInstitution.test(institution) && knownInstitution.test(institution))) &&
       (enrollmentEvent.test(question) || undergraduateField.test(question)) &&
       !/\b(?:employ(?:ment|ed)?|intern(?:ship)?|teach(?:ing)?|taught|faculty|professor|instructor|ceremony)\b/i.test(question)) {
