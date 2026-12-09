@@ -66,9 +66,9 @@ const roleAfterEmployer = new RegExp(
 const managerTitle = new RegExp(
   `^what (?:is|was) ${possessive} (?:manager|supervisor)'s (?:job title|title|role) at ${allEmployers}[?.]?$`, "i",
 );
-const namedStudyTarget = new RegExp(
-  `^what did ${subject} (?:major in|study) at ([^?.;!]{1,100})[?.!]?$`, "i",
-);
+const namedStudyQuestion = new RegExp(`^what did ${subject} (?:major in|study) at `, "i");
+const dateQuestion = /^(?:when|what (?:month|year|date|was the terminal month))\b/i;
+const institutionTarget = /\b(?:at|from)\s+([^?.;!]{1,100})[?.!]?$/i;
 const studyQualifier = /\s+(?:as|during|while|when)\b/i;
 const graduateStudyQualifier = `(?: as a graduate student| during ${possessive} graduate studies)?`;
 const undergraduateCredential = /\b(?:undergrad(?:uate)? degree|bachelor(?:'s)?(?: degree)?)\b/i;
@@ -143,9 +143,19 @@ export function mentionsProfileInstitution(question: string): boolean {
   return undergraduateInstitution.test(question) || matchingGraduateInstitutions(question).length > 0;
 }
 
+function requestedInstitution(question: string): string | undefined {
+  return institutionTarget.exec(question)?.[1]?.split(studyQualifier, 1)[0]?.trim();
+}
+
 export function unavailableEntityField(question: string): string | undefined {
-  const studyTarget = namedStudyTarget.exec(question)?.[1]?.split(studyQualifier, 1)[0]?.trim();
-  if (studyTarget && !nonAtomic.test(question) && !knownInstitution.test(studyTarget)) return `studies at ${studyTarget}`;
+  const namedStudy = namedStudyQuestion.test(question);
+  const enrollmentDate = education(question) && dateQuestion.test(question) && enrollmentEvent.test(question);
+  if ((namedStudy || enrollmentDate) && !nonAtomic.test(question.replace(intratopicCoordination, ""))) {
+    const institution = requestedInstitution(question);
+    if (institution && !knownInstitution.test(institution)) {
+      return `${namedStudy ? "studies" : "enrollment dates"} at ${institution}`;
+    }
+  }
   const employer = roleAfterEmployer.exec(question)?.[1];
   if (employer) return `the first job after ${employer}`;
   if (managerTitle.test(question)) return "the manager's job title";
@@ -223,9 +233,10 @@ export function directProfileEvidence(question: string): string | undefined {
       !/\b(?:previously|before|formerly|years? ago|when|in \d{4})\b/i.test(question)) {
     return evidence("identity_location");
   }
+  const institution = requestedInstitution(question);
   if (institutions.length === 0 && education(question) &&
-      (enrollmentEvent.test(question) || (undergraduateField.test(question) &&
-        (undergraduateInstitution.test(question) || !/\b(?:at|from)\b/i.test(question)))) &&
+      (!institution || (undergraduateInstitution.test(institution) && knownInstitution.test(institution))) &&
+      (enrollmentEvent.test(question) || undergraduateField.test(question)) &&
       !/\b(?:employ(?:ment|ed)?|intern(?:ship)?|teach(?:ing)?|taught|faculty|professor|instructor|ceremony)\b/i.test(question)) {
     return evidence("education_rit");
   }

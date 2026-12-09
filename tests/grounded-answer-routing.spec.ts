@@ -172,3 +172,18 @@ test("an explicit undergraduate credential does not inherit a graduate instituti
   expect(planProfileQuestions("Did he earn a bachelor's degree at Johns Hopkins?", history)[0].evidenceAnswer)
     .toBeUndefined();
 });
+
+test("does not borrow enrollment dates for an unlisted school", () => {
+  for (const question of [
+    "When did Justin finish his undergraduate degree at MIT?",
+    "When did Justin graduate from Stanford as an undergraduate?",
+  ]) {
+    const [part] = planProfileQuestions(question);
+    expect(part.evidenceAnswer).toBeUndefined();
+    expect(part.refusal).toMatch(/does not list enrollment dates at (?:MIT|Stanford)/);
+  }
+  expect(planProfileQuestions("When did Justin graduate from RIT as an undergraduate?")[0].evidenceAnswer)
+    .toContain("May 2019");
+  expect(planProfileQuestions("When did Justin finish his undergraduate degree?")[0].evidenceAnswer)
+    .toContain("May 2019");
+});
