@@ -204,3 +204,15 @@ test("selects veteran evidence only for the profile subject", () => {
   expect(planProfileQuestions("Is Justin a veteran?")[0].evidenceAnswer).toContain("Air Force and Space Force veteran");
   expect(planProfileQuestions("Which military branches did he join?")[0].evidenceAnswer).toContain("Air Force");
 });
+
+test("does not reuse Justin's education for someone else", () => {
+  for (const question of [
+    "When did his father start at RIT?",
+    "What degree did Justin's father earn at RIT?",
+    "When did Taylor start at RIT?",
+  ]) {
+    expect(planProfileQuestions(question)[0].evidenceAnswer).toBeUndefined();
+  }
+  expect(planProfileQuestions("What degree did Justin earn at RIT?")[0].evidenceAnswer)
+    .toContain("Mechanical Engineering");
+});

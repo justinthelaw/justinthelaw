@@ -46,6 +46,10 @@ const previousEmployer = alternation(previousEmployers);
 const previousTitle = alternation(aliases("experience_previous_role", "title"));
 const allEmployers = alternation([...currentEmployers, ...previousEmployers]);
 
+const educationSubject = new RegExp(
+  `^(?:(?:when|what (?:month|year|date)(?: and (?:month|year))?|what|(?:what|which) (?:degree|field|major)) (?:did|does) ${subject} (?:start|begin|finish|end|attend|enroll|graduate|earn|get|complete|major|study)\\b|(?:what|which|when|was)\\b[^?;]{0,55}\\b${possessive} (?:undergrad(?:uate)?(?: degree| studies)?|bachelor(?:'s)?(?: degree)?|major|graduation(?: date)?|${undergraduate} (?:start date|graduation date))\\b)`, "i",
+);
+
 const enrollmentEvent = new RegExp(
   `\\b(?:(?:start(?:ed)?|begin|began|finish(?:ed)?|end(?:ed)?) (?:at|(?:${possessive} )?(?:undergrad(?:uate)?(?: studies| program| degree)?|bachelor(?:'s)?(?: degree)?))|(?:attend(?:ed)?|enroll(?:ed)?|graduate(?:d)?) (?:at|from|in)|terminal month|${undergraduate} (?:start date|graduation date))\\b`, "i",
 );
@@ -154,7 +158,7 @@ function requestedInstitution(question: string): string | undefined {
 
 export function unavailableEntityField(question: string): string | undefined {
   const namedStudy = namedStudyQuestion.test(question);
-  const enrollmentDate = education(question) && dateQuestion.test(question) && enrollmentEvent.test(question);
+  const enrollmentDate = educationSubject.test(question) && education(question) && dateQuestion.test(question) && enrollmentEvent.test(question);
   if ((namedStudy || enrollmentDate) && !nonAtomic.test(question.replace(intratopicCoordination, ""))) {
     const institution = requestedInstitution(question);
     if (institution && !knownInstitution.test(institution)) {
@@ -256,7 +260,7 @@ export function directProfileEvidence(question: string): string | undefined {
     return evidence("identity_location");
   }
   const institution = requestedInstitution(question);
-  if (institutions.length === 0 && education(question) &&
+  if (institutions.length === 0 && educationSubject.test(question) && education(question) &&
       (!institution || (undergraduateInstitution.test(institution) && knownInstitution.test(institution))) &&
       (enrollmentEvent.test(question) || undergraduateField.test(question)) &&
       !/\b(?:employ(?:ment|ed)?|intern(?:ship)?|teach(?:ing)?|taught|faculty|professor|instructor|ceremony)\b/i.test(question)) {
