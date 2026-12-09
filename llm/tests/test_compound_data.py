@@ -72,3 +72,15 @@ def test_compound_questions_follow_configured_subject(monkeypatch):
     assert any(row["question"] == "Where did she go to school?" for row in rows)
     assert any(row["question"].startswith("Is Ada a veteran?") for row in rows)
     assert not any("Justin" in row["question"] for row in rows)
+
+
+def test_school_claims_are_attributed_to_their_own_clause():
+    row = next(row for row in generate() if row["question"] == "Where did he go to school?")
+    assert score(row, (
+        "Justin earned a degree from Rochester Institute of Technology and studied at Johns Hopkins "
+        "and Georgia Tech; he did not complete either graduate program."
+    ))
+    assert not score(row, (
+        "Justin earned degrees from Rochester Institute of Technology and Johns Hopkins, "
+        "but did not complete his program at Georgia Tech."
+    ))

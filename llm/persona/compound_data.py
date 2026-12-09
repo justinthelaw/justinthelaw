@@ -240,15 +240,23 @@ def score(row: dict, answer: str) -> bool:
     if "schools" in topics:
         if not re.search(r"\b(studied|attended|pursued|went|earned|graduat\w*)\b", normalized_answer):
             return False
-        # Separate positive claims from qualified statements per institution.
-        sentences = re.split(r"[;!?]|(?<!\bB)(?<!\bS)\.(?=\s|$)", answer.casefold())
-        for sentence in sentences:
-            if not re.search(r"johns hopkins|georgia (?:tech|institute)", sentence):
+        # Split coordinated predicates, not coordinated lists of institutions.
+        clauses = re.split(
+            r"[;!?]|(?<!\b[bs])\.(?=\s|$)|"
+            r",?\s+\b(?:and|but|while|whereas)\s+"
+            r"(?=(?:(?:he|she|they)\s+)?(?:studied|attended|pursued|went|earned|"
+            r"received|completed|graduated|holds?|did not|didn't|never)\b)",
+            answer.casefold(),
+        )
+        for clause in clauses:
+            if not re.search(r"johns hopkins|georgia (?:tech|institute)", clause):
                 continue
-            if ((re.search(r"(?:earned|received|completed|graduated|holds?)\b.{0,28}"
-                           r"(?:master|degree|program)", sentence)
-                 or re.search(r"\bgraduated\s+(?:from|at)\b", sentence))
-                    and not re.search(r"did not|didn't|never|no degree|not complete", sentence)):
+            claim = re.search(
+                r"\b(?:earned|received|completed|graduated|holds?)\b.{0,28}(?:master|degree|program)"
+                r"|\bgraduated\s+(?:from|at)\b",
+                clause,
+            )
+            if claim and not re.search(r"did not|didn't|never|not complete", clause[:claim.start()]):
                 return False
     if {"service", "first-job"} <= topics:
         if not re.search(r"\b(served|veteran|military officer)\b", normalized_answer):

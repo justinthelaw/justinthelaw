@@ -203,7 +203,7 @@ def main() -> None:
             "base_model_revision": PRIMARY_BASE_MODEL_REVISION,
             "generation": {"max_new_tokens": 128, "do_sample": False,
                            "repetition_penalty": 1.5, "dtype": str(dtype)},
-            "scorer": {"name": "compound-score", "version": 2},
+            "scorer": {"name": "compound-score", "version": 3},
         }
         report_path = args.output / "test-results.json"
         temporary = report_path.with_suffix(".tmp")
