@@ -152,3 +152,23 @@ test("does not confuse a role at an employer with the next role or a manager's r
   expect(planProfileQuestions("What was Justin's job title at Defense Unicorns?")[0].evidenceAnswer)
     .toContain("Senior Software Engineer");
 });
+
+test("separates a named institution from a trailing study qualifier", () => {
+  const [part] = planProfileQuestions("What did Justin study at RIT as an undergraduate?");
+  expect(part.refusal).toBeUndefined();
+  expect(part.evidenceAnswer).toContain("Mechanical Engineering");
+  const [graduate] = planProfileQuestions("What did Justin study at Johns Hopkins as a graduate student?");
+  expect(graduate.refusal).toBeUndefined();
+  expect(graduate.evidenceAnswer).toContain("Enterprise and Web Development");
+});
+
+test("an explicit undergraduate credential does not inherit a graduate institution", () => {
+  const history = [{ role: "user" as const, content: "What did he study at Johns Hopkins?" }];
+  for (const question of ["Did he earn a bachelor's degree?", "Did he complete his undergraduate degree?"]) {
+    const [part] = planProfileQuestions(question, history);
+    expect(part.evidenceAnswer).toContain("Mechanical Engineering");
+    expect(part.evidenceAnswer).not.toContain("master");
+  }
+  expect(planProfileQuestions("Did he earn a bachelor's degree at Johns Hopkins?", history)[0].evidenceAnswer)
+    .toBeUndefined();
+});

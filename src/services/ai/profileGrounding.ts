@@ -11,6 +11,7 @@ import {
   credentialFollowUp,
   directProfileEvidence,
   mentionsProfileInstitution,
+  mentionsUndergraduateCredential,
   namesEmployerInStartDateQuestion,
   scopeGraduationClause,
   unavailableEntityField,
@@ -69,7 +70,7 @@ function focusFor(question: string): Pick<ProfileQuestion, "options" | "evidence
     return { options: { focusFactIds: ["current_role_evals"] } };
   }
 
-  if (/\b(?:master(?:['\u2019]s)?|degree|graduate(?:d)?)\b/i.test(question)) {
+  if (!mentionsUndergraduateCredential(question) && /\b(?:master(?:['\u2019]s)?|degree|graduate(?:d)?)\b/i.test(question)) {
     const graduate = facts.find((fact) => fact.id === "education_graduate");
     const institutions = graduate?.termGroups?.graduateInstitutions ?? [];
     const query = question.toLowerCase();

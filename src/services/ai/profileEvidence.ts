@@ -69,6 +69,12 @@ const managerTitle = new RegExp(
 const namedStudyTarget = new RegExp(
   `^what did ${subject} (?:major in|study) at ([^?.;!]{1,100})[?.!]?$`, "i",
 );
+const studyQualifier = /\s+(?:as|during|while|when)\b/i;
+const graduateStudyQualifier = `(?: as a graduate student| during ${possessive} graduate studies)?`;
+const undergraduateCredential = /\b(?:undergrad(?:uate)? degree|bachelor(?:'s)?(?: degree)?)\b/i;
+const genericUndergraduateCredential = new RegExp(
+  `^did ${subject} (?:earn|get|complete|finish) (?:a |an |${possessive} )?(?:bachelor(?:'s)? degree|undergrad(?:uate)? degree)(?: (?:at|from) ${undergraduate})?[?.]?$`, "i",
+);
 const knownInstitution = new RegExp(`^${alternation([...undergraduateNames, ...graduateNames.flat()])}$`, "i");
 const employmentContrast = new RegExp(
   `^(?:contrast|compare) ${possessive} (?:job|role|work)(?: today| now)? (?:with|to|and) (?:${possessive} )?(?:work|role|job) at ${previousEmployer}[?.]?$`, "i",
@@ -111,7 +117,7 @@ const earlierMilitaryRole = new RegExp(
   `^what was ${possessive} (?:job title|role) (?:before|prior to) (?:${previousEmployer}|(?:join(?:ing)?|start(?:ing)? at) ${previousEmployer}|leaving (?:the )?military)[?.]?$`, "i",
 );
 const graduateStudyQuestion = new RegExp(
-  `^what did ${subject} study at ${alternation(graduateNames.flat())}[?.]?$`, "i",
+  `^what did ${subject} study at ${alternation(graduateNames.flat())}${graduateStudyQualifier}[?.]?$`, "i",
 );
 const undergraduateProjects = new RegExp(
   `^(?:what|which) (?:tools|projects|applications|software) did ${subject} (?:build|develop|make) (?:as (?:an? )?undergrad(?:uate)?|during ${possessive} undergrad(?:uate)? studies)[?.]?$`, "i",
@@ -138,7 +144,7 @@ export function mentionsProfileInstitution(question: string): boolean {
 }
 
 export function unavailableEntityField(question: string): string | undefined {
-  const studyTarget = namedStudyTarget.exec(question)?.[1]?.trim();
+  const studyTarget = namedStudyTarget.exec(question)?.[1]?.split(studyQualifier, 1)[0]?.trim();
   if (studyTarget && !nonAtomic.test(question) && !knownInstitution.test(studyTarget)) return `studies at ${studyTarget}`;
   const employer = roleAfterEmployer.exec(question)?.[1];
   if (employer) return `the first job after ${employer}`;
@@ -155,11 +161,15 @@ export function namesEmployerInStartDateQuestion(question: string): boolean {
   return employerNounDate.test(question) || employerAfterVerb.test(target);
 }
 
+export function mentionsUndergraduateCredential(question: string): boolean {
+  return undergraduateCredential.test(question);
+}
+
 export function credentialFollowUp(
   question: string,
   turns: readonly ConversationTurn[],
 ): string {
-  if (!/^did (?:that|it|he|she|they) (?:lead to|result in|get|earn|finish|complete)\b[^?;]{0,50}\b(?:degree|master(?:'s)?|program)\??$/i.test(question)) {
+  if (mentionsUndergraduateCredential(question) || !/^did (?:that|it|he|she|they) (?:lead to|result in|get|earn|finish|complete)\b[^?;]{0,50}\b(?:degree|master(?:'s)?|program)\??$/i.test(question)) {
     return question;
   }
   const previousQuestion = turns.findLast((turn) => turn.role === "user")?.content ?? "";
@@ -206,7 +216,9 @@ export function directProfileEvidence(question: string): string | undefined {
   if (nonAtomic.test(question.replace(intratopicCoordination, ""))) return undefined;
   if (graduateStudyQuestion.test(question) && institutions.length === 1) return graduateStudies(institutions[0]);
   if (personalNameQuestion.test(question)) return PROFILE_SUBJECT.name;
-  if (undergraduateSchoolName.test(question)) return evidence("education_rit");
+  if (undergraduateSchoolName.test(question) || genericUndergraduateCredential.test(question)) {
+    return evidence("education_rit");
+  }
   if (locationQuestion.test(question) &&
       !/\b(?:previously|before|formerly|years? ago|when|in \d{4})\b/i.test(question)) {
     return evidence("identity_location");
