@@ -275,32 +275,41 @@ test.describe("Chatbot UI Tests", () => {
     await expect(page.getByTestId("chat-input")).toBeEnabled();
   });
 
-  test("fits the chat dialog and its touch targets on a compact viewport", async ({ page }) => {
-    await page.setViewportSize({ width: 320, height: 560 });
-    await openChatWithoutLoading(page);
+  for (const { height, fontSize } of [{ height: 560 }, { height: 480, fontSize: "24px" }]) {
+    test(`fits the chat dialog and its touch targets on a compact viewport at ${height}px tall`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height });
+      if (fontSize) {
+        await page.addInitScript((size) => {
+          document.addEventListener("DOMContentLoaded", () => {
+            document.documentElement.style.fontSize = size;
+          });
+        }, fontSize);
+      }
+      await openChatWithoutLoading(page);
 
-    const dialog = page.getByRole("dialog", { name: "AI Chatbot" });
-    await expect(dialog.getByRole("heading", { name: "AI Chatbot" })).toBeFocused();
-    const start = dialog.getByRole("button", { name: "Start chat", exact: true });
-    await expect(start).toBeInViewport({ ratio: 1 });
+      const dialog = page.getByRole("dialog", { name: "AI Chatbot" });
+      await expect(dialog.getByRole("heading", { name: "AI Chatbot" })).toBeFocused();
+      const start = dialog.getByRole("button", { name: "Start chat", exact: true });
+      await expect(start).toBeInViewport({ ratio: 1 });
 
-    const bounds = await dialog.boundingBox();
-    expect(bounds).not.toBeNull();
-    expect(bounds!.x).toBeGreaterThanOrEqual(0);
-    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(321);
-    for (const control of [start, dialog.getByRole("button", { name: "Close chat" })]) {
-      // The dialog's entrance briefly scales the rendered targets below their
-      // settled size, so verify the real bounds once the animation completes.
-      await expect.poll(async () => {
-        const target = await control.boundingBox();
-        return target ? Math.min(target.height, target.width) : 0;
-      }).toBeGreaterThanOrEqual(44);
-    }
+      const bounds = await dialog.boundingBox();
+      expect(bounds).not.toBeNull();
+      expect(bounds!.x).toBeGreaterThanOrEqual(0);
+      expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(321);
+      for (const control of [start, dialog.getByRole("button", { name: "Close chat" })]) {
+        // The dialog's entrance briefly scales the rendered targets below their
+        // settled size, so verify the real bounds once the animation completes.
+        await expect.poll(async () => {
+          const target = await control.boundingBox();
+          return target ? Math.min(target.height, target.width) : 0;
+        }).toBeGreaterThanOrEqual(44);
+      }
 
-    await start.click();
-    await expect(dialog.getByTestId("chat-input")).toBeEnabled();
-    await expect(dialog.getByTestId("chat-send-button")).toBeInViewport({ ratio: 1 });
-  });
+      await start.click();
+      await expect(dialog.getByTestId("chat-input")).toBeEnabled();
+      await expect(dialog.getByTestId("chat-send-button")).toBeInViewport({ ratio: 1 });
+    });
+  }
 
   test("should not duplicate a pending model load after close and reopen", async ({
     page,

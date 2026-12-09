@@ -147,36 +147,44 @@ export function ChatContainer({ onClose }: ChatContainerProps): React.ReactEleme
         </DialogHeader>
 
         {!isReady && !isLoading && !error ? (
-          <div className="flex min-h-0 flex-1 overflow-y-auto bg-[radial-gradient(ellipse_at_50%_32%,rgba(125,179,216,.11),transparent_67%)] px-5 py-4 [@media(max-height:600px)]:py-2">
-            <section
-              aria-label="Start private chat"
-              className="m-auto flex w-full max-w-xs flex-col items-center text-center"
-              data-testid="model-download-consent"
+          <section
+            aria-label="Start private chat"
+            className="flex min-h-0 flex-1 flex-col bg-[radial-gradient(ellipse_at_50%_32%,rgba(125,179,216,.11),transparent_67%)] px-5 py-4 [@media(max-height:600px)]:py-2"
+            data-testid="model-download-consent"
+          >
+            <div
+              aria-label="Model download details"
+              className="flex min-h-0 flex-1 overflow-y-auto"
+              role="region"
+              tabIndex={0}
             >
-              <div aria-hidden="true" className="mb-5 grid size-15 place-items-center rounded-2xl border border-sky-200/16 bg-sky-200/8 shadow-[0_10px_40px_-15px_rgba(125,179,216,.35)] [@media(max-height:600px)]:mb-3 [@media(max-height:600px)]:size-11">
-                <LockKeyholeIcon className="size-6 text-sky-100" strokeWidth={1.7} />
+              <div className="m-auto flex w-full max-w-xs flex-col items-center text-center">
+                <div aria-hidden="true" className="mb-5 grid size-15 shrink-0 place-items-center rounded-2xl border border-sky-200/16 bg-sky-200/8 shadow-[0_10px_40px_-15px_rgba(125,179,216,.35)] [@media(max-height:600px)]:mb-3 [@media(max-height:600px)]:size-11">
+                  <LockKeyholeIcon className="size-6 text-sky-100" strokeWidth={1.7} />
+                </div>
+                <h2 className="text-2xl font-semibold tracking-tight sm:text-[1.65rem]">Chat privately</h2>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  Ask about the experience, education, and projects in this portfolio.
+                </p>
+                <p id="chat-model-download-details" className="mt-4 w-full rounded-xl border border-white/8 bg-background/35 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
+                  Downloads about {MODEL_DOWNLOAD_SIZE_MB} MB; a compatibility fallback
+                  may download another {MODEL_DOWNLOAD_SIZE_MB} MB. Chats stay in this browser.
+                </p>
               </div>
-              <h2 className="text-2xl font-semibold tracking-tight sm:text-[1.65rem]">Chat privately</h2>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                Ask about the experience, education, and projects in this portfolio.
-              </p>
-              <p className="mt-4 w-full rounded-xl border border-white/8 bg-background/35 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
-                Downloads about {MODEL_DOWNLOAD_SIZE_MB} MB; a compatibility fallback
-                may download another {MODEL_DOWNLOAD_SIZE_MB} MB. Chats stay in this browser.
-              </p>
-              <Button
-                className="mt-4 h-11 w-full gap-2 rounded-xl bg-sky-100 px-4 font-semibold text-slate-950 hover:bg-white"
-                data-testid="model-load-button"
-                onClick={startModelLoad}
-                size="lg"
-                type="button"
-                tooltip="Start private chat"
-              >
-                Start chat
-                <ArrowRightIcon aria-hidden="true" className="size-4" />
-              </Button>
-            </section>
-          </div>
+            </div>
+            <Button
+              aria-describedby="chat-model-download-details"
+              className="mx-auto mt-3 h-11 min-h-11 w-full max-w-xs shrink-0 gap-2 rounded-xl bg-sky-100 px-4 font-semibold text-slate-950 hover:bg-white"
+              data-testid="model-load-button"
+              onClick={startModelLoad}
+              size="lg"
+              type="button"
+              tooltip="Start private chat"
+            >
+              Start chat
+              <ArrowRightIcon aria-hidden="true" className="size-4" />
+            </Button>
+          </section>
         ) : (
           <ScrollArea
             className="min-h-0 flex-1 bg-background/45"
