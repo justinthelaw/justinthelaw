@@ -112,3 +112,24 @@ test("does not answer a university name question with Justin's name", () => {
   expect(planProfileQuestions("What is the full name of his spouse?")[0].evidenceAnswer)
     .toBeUndefined();
 });
+
+test("grounds pre-employer role questions in military service", () => {
+  for (const question of [
+    "What was his job title before Defense Unicorns?",
+    "What was his job title before leaving the military?",
+  ]) {
+    const answer = planProfileQuestions(question)[0].evidenceAnswer;
+    expect(answer).toContain("He served as an officer.");
+    expect(answer).not.toContain("Senior Software Engineer");
+  }
+  expect(planProfileQuestions("What was his job title at Defense Unicorns?")[0].evidenceAnswer)
+    .toContain("Senior Software Engineer");
+});
+
+test("does not turn an independent tools question into a study comparison", () => {
+  const question = "What did he study at Johns Hopkins and what tools did he build as an undergraduate?";
+  const parts = planProfileQuestions(question);
+  expect(parts).toHaveLength(2);
+  expect(parts[0].evidenceAnswer).toContain("Johns Hopkins");
+  expect(parts[1].refusal).toContain("projects from the undergraduate period");
+});

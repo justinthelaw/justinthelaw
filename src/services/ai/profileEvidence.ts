@@ -24,10 +24,13 @@ function aliases(id: string, field: string): readonly string[] {
 const currentEmployers = aliases("current_role_title", "employer");
 const previousEmployers = aliases("experience_previous_role", "employer");
 const undergraduateNames = aliases("education_rit", "institution");
-const graduateAliasGroups = ["institutionOne", "institutionTwo"]
+const graduateNames = ["institutionOne", "institutionTwo"]
   .map((field) => aliases("education_graduate", field))
-  .filter((terms) => terms.length > 0)
-  .map((terms) => ({ name: terms[0], pattern: new RegExp(`\\b${alternation(terms)}\\b`, "i") }));
+  .filter((terms) => terms.length > 0);
+const graduateAliasGroups = graduateNames.map((terms) => ({
+  name: terms[0],
+  pattern: new RegExp(`\\b${alternation(terms)}\\b`, "i"),
+}));
 const undergraduate = alternation(undergraduateNames);
 const undergraduateInstitution = new RegExp(`\\b${undergraduate}\\b`, "i");
 const education = (question: string): boolean =>
@@ -78,7 +81,7 @@ const locationQuestion = new RegExp(
   `^(?:where (?:is|does) ${subject} (?:based|live)|is ${subject} based in\\b|what (?:is ${possessive} home state|state does ${subject} live in|does the public profile list as ${possessive} home state))`, "i",
 );
 const priorMilitaryWork = new RegExp(
-  `^(?:name|list|give me) ${possessive} (?:two |both )?(?:service|military) branches and (?:the )?(?:military )?(?:applications|tools|projects) ${subject} built\\b[^?;]*[?.]?$`, "i",
+  `^(?:name|list|give me) ${possessive} (?:two |both )?(?:service|military) branches and (?:the )?(?:military )?(?:applications|tools|projects) ${subject} built(?: (?:during (?:military )?service|for (?:radio|orbital|radio and orbital) work))?[?.]?$`, "i",
 );
 const implicitGraduation = new RegExp(
   `^(?:when|what (?:month|year|date)) (?:did|was) ${subject} (?:graduate|finish|complete (?:${possessive} )?degree)[?.]?$`, "i",
@@ -86,6 +89,20 @@ const implicitGraduation = new RegExp(
 const educationComparison = new RegExp(
   `^(?:what (?:did ${subject} study|fields did ${subject} study|areas did)|compare ${possessive} (?:fields|studies))\\b`, "i",
 );
+const comparisonTarget = new RegExp(
+  `^(?:as (?:an? )?undergrad(?:uate)?|(?:at )?${alternation([...undergraduateNames, ...graduateNames.flat()])}(?: correspond(?:ed)? to)?)[?.]?$`, "i",
+);
+const contrastSeparator = /\s+(?:versus|compared (?:to|with)|and)\s+/i;
+const earlierMilitaryRole = new RegExp(
+  `^what was ${possessive} (?:job title|role) (?:before|prior to) (?:${previousEmployer}|(?:join(?:ing)?|start(?:ing)? at) ${previousEmployer}|leaving (?:the )?military)[?.]?$`, "i",
+);
+const graduateStudyQuestion = new RegExp(
+  `^what did ${subject} study at ${alternation(graduateNames.flat())}[?.]?$`, "i",
+);
+const undergraduateProjects = new RegExp(
+  `^(?:what|which) (?:tools|projects|applications|software) did ${subject} (?:build|develop|make) (?:as (?:an? )?undergrad(?:uate)?|during ${possessive} undergrad(?:uate)? studies)[?.]?$`, "i",
+);
+const earlierCareerPeriod = /\b(?:before|prior to|preceding|while (?:serving|in the military))\b/i;
 const intratopicCoordination = new RegExp(`\\b(?:month and year|year and month|${careerBetween})\\b`, "gi");
 const employerNounDate = new RegExp(`\\b${allEmployers}(?:'s)?\\s+start date[?.]?$`, "i");
 const employerAfterVerb = new RegExp(`^${allEmployers}(?=[\\s?.!,]|$)`, "i");
@@ -105,6 +122,10 @@ function matchingGraduateInstitutions(question: string): typeof graduateAliasGro
 
 export function mentionsProfileInstitution(question: string): boolean {
   return undergraduateInstitution.test(question) || matchingGraduateInstitutions(question).length > 0;
+}
+
+export function asksForUndergraduateProjects(question: string): boolean {
+  return undergraduateProjects.test(question);
 }
 
 export function namesEmployerInStartDateQuestion(question: string): boolean {
@@ -135,6 +156,11 @@ export function scopeGraduationClause(question: string, earlierClauses: readonly
   return question;
 }
 
+function graduateStudies(institution: (typeof graduateAliasGroups)[number]): string | undefined {
+  return facts.get("education_graduate")?.text.split(/(?<=\.)\s+/)
+    .find((sentence) => institution.pattern.test(sentence));
+}
+
 export function directProfileEvidence(question: string): string | undefined {
   if (!profileQuestion.test(question) || /["`]/.test(question)) return undefined;
 
@@ -144,17 +170,19 @@ export function directProfileEvidence(question: string): string | undefined {
     return evidence("current_role_title", "experience_previous_role");
   }
   if (priorMilitaryWork.test(question)) return evidence("experience_veteran", "projects_service");
+  if (earlierMilitaryRole.test(question)) return evidence("experience_veteran");
 
   const institutions = matchingGraduateInstitutions(question);
-  if (educationComparison.test(question) && /\b(?:versus|compared (?:to|with)|and)\b/i.test(question) &&
-      education(question) && institutions.length === 1) {
-    const studies = facts.get("education_graduate")?.text.split(/(?<=\.)\s+/)
-      .find((sentence) => institutions[0].pattern.test(sentence));
+  const comparisonParts = question.split(contrastSeparator);
+  if (comparisonParts.length === 2 && educationComparison.test(comparisonParts[0]) &&
+      comparisonTarget.test(comparisonParts[1]) && education(question) && institutions.length === 1) {
+    const studies = graduateStudies(institutions[0]);
     const undergraduateEvidence = evidence("education_rit");
     if (studies && undergraduateEvidence) return `${studies} ${undergraduateEvidence}`;
   }
 
   if (nonAtomic.test(question.replace(intratopicCoordination, ""))) return undefined;
+  if (graduateStudyQuestion.test(question) && institutions.length === 1) return graduateStudies(institutions[0]);
   if (personalNameQuestion.test(question)) return PROFILE_SUBJECT.name;
   if (undergraduateSchoolName.test(question)) return evidence("education_rit");
   if (locationQuestion.test(question) &&
@@ -166,7 +194,8 @@ export function directProfileEvidence(question: string): string | undefined {
       !/\b(?:employ(?:ment|ed)?|intern(?:ship)?|teach(?:ing)?|taught|faculty|professor|instructor|ceremony)\b/i.test(question)) {
     return evidence("education_rit");
   }
-  if (pastEmployer.test(question) && !/\b(?:now|today|currently)\b/i.test(question) &&
+  if (pastEmployer.test(question) && !earlierCareerPeriod.test(question) &&
+      !/\b(?:now|today|currently)\b/i.test(question) &&
       /\b(?:employer|civilian job|first job|which company|what (?:job|role)|job title)\b/i.test(question)) {
     return evidence("experience_previous_role");
   }

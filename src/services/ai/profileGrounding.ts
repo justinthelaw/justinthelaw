@@ -6,7 +6,14 @@
 import { PROFILE_SECTIONS } from "@/config/site";
 import type { ConversationTurn } from "@/types";
 import type { PromptBudgetOptions } from "./contextProvider";
-import { credentialFollowUp, directProfileEvidence, mentionsProfileInstitution, namesEmployerInStartDateQuestion, scopeGraduationClause } from "./profileEvidence";
+import {
+  asksForUndergraduateProjects,
+  credentialFollowUp,
+  directProfileEvidence,
+  mentionsProfileInstitution,
+  namesEmployerInStartDateQuestion,
+  scopeGraduationClause,
+} from "./profileEvidence";
 import { splitIndependentQuestions } from "./questionParts";
 
 interface ProfileQuestion {
@@ -38,6 +45,7 @@ const dependentReference = /\b(?:there|former|latter|that (?:school|program|comp
 
 function unavailableField(question: string): string | undefined {
   if (/["`]/.test(question)) return undefined;
+  if (asksForUndergraduateProjects(question)) return "projects from the undergraduate period";
   if (dateQuestion.test(question)) {
     if (namesEmployerInStartDateQuestion(question)) return "an exact employment start date";
     if (/\b(?:teach(?:ing)?|taught|faculty|professor|instructor)\b/i.test(question) &&
