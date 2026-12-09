@@ -67,3 +67,11 @@ test("does not treat a domain-specific location as his employer", () => {
   expect(planProfileQuestions("Where does Justin work on diagnosing failing workloads?")[0].evidenceAnswer)
     .toBeUndefined();
 });
+
+test("streams shared canonical evidence only once across separate clauses", () => {
+  const answerParts = planProfileQuestions(
+    "Which organization enabled his volunteer work and what was the lab's university?",
+  );
+  expect(answerParts).toHaveLength(1);
+  expect(answerParts[0].evidenceAnswer).toMatch(/OpenAI Foundation.*University of Chicago/);
+});

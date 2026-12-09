@@ -12,7 +12,7 @@ const pastEmployer = /\b(?:defense unicorns|(?:after|out of|leaving|separat\w* f
 const currentEmployment = /^(?:where does (?:justin|he) work|who employs (?:justin|him))\s*(?:now|today)?[?.]?$/i;
 const currentRole = /\b(?:current (?:job|role|title|employer)|(?:job|role|title|employer) (?:now|today))\b/i;
 const nonAtomic = /\b(?:and|or|as well as|then|versus)\b|[?;]\s*\S/i;
-const profileQuestion = /^(?:what|when|where|who|which|why|is|was|did|does|has|tell|give|name|compare|contrast|whether)\b/i;
+const profileQuestion = /^(?:what|when|where|who|which|is|was|did|does|has|tell|give|name|compare|contrast|whether)\b/i;
 const publicBenefit = /\b(?:weather forecasting|weather research|public[- ]benefit|volunteer work)\b/i;
 
 function evidence(...ids: string[]): string | undefined {
@@ -87,7 +87,7 @@ export function directProfileEvidence(question: string): string | undefined {
       /\b(?:degree|graduate|when|start|began|month|year|major|bachelor|study|finish|end)\b/i.test(question)) {
     return evidence("education_rit");
   }
-  if (pastEmployer.test(question) &&
+  if (pastEmployer.test(question) && !/\b(?:now|today|currently)\b/i.test(question) &&
       /\b(?:employer|civilian job|first job|which company|what (?:job|role)|job title)\b/i.test(question)) {
     return evidence("experience_previous_role");
   }

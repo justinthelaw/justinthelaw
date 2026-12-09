@@ -117,7 +117,8 @@ export function planProfileQuestions(
 
   // If a request could not be safely split, don't replace a whole compound
   // answer with a refusal just because one field in it is unavailable.
-  return plannedQuestions.map((question) => {
+  const seenDirectAnswers = new Set<string>();
+  return plannedQuestions.map((question): ProfileQuestion => {
     const compound = /\?\s+\S/.test(question) || independentStart.test(question);
     const joinedTopics = coordination.test(question.replace(/\b(?:month and year|year and month)\b/gi, ""));
     const unavailable = compound || joinedTopics ? undefined : unavailableField(question);
@@ -135,5 +136,11 @@ export function planProfileQuestions(
       options: options.focusFactIds ? options : { conversationTurns },
       ...(evidenceAnswer ? { evidenceAnswer } : {}),
     };
+  }).filter((part) => {
+    const direct = part.evidenceAnswer ?? part.refusal;
+    if (!direct) return true;
+    if (seenDirectAnswers.has(direct)) return false;
+    seenDirectAnswers.add(direct);
+    return true;
   });
 }
