@@ -57,7 +57,7 @@ function focusFor(question: string): Pick<ProfileQuestion, "options" | "evidence
     return { options: { focusFactIds: ["current_role_evals"] } };
   }
 
-  if (/\b(?:master(?:[’']s)?|degree|graduate(?:d)?)\b/i.test(question)) {
+  if (/\b(?:master(?:['\u2019]s)?|degree|graduate(?:d)?)\b/i.test(question)) {
     const graduate = facts.find((fact) => fact.id === "education_graduate");
     const institutions = graduate?.termGroups?.graduateInstitutions ?? [];
     const named = institutions.filter((name) => question.toLowerCase().includes(name.toLowerCase()));

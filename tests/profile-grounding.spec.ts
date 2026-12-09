@@ -54,8 +54,10 @@ test("prompts tracing with the exact source and excludes unrelated evidence", ()
 });
 
 test("corrects an unsupported degree premise with the profile's actual record", () => {
-  const [plan] = planProfileQuestions("What did he get his Johns Hopkins master's in?");
-  expect(plan.refusal).toBeUndefined();
-  expect(plan.evidenceAnswer).toContain("he did not earn a master's degree there");
-  expect(plan.evidenceAnswer).not.toContain("Georgia Tech");
+  for (const apostrophe of ["'", "\u2019"]) {
+    const [plan] = planProfileQuestions(`What did he get his Johns Hopkins master${apostrophe}s in?`);
+    expect(plan.refusal).toBeUndefined();
+    expect(plan.evidenceAnswer).toContain("he did not earn a master's degree there");
+    expect(plan.evidenceAnswer).not.toContain("Georgia Tech");
+  }
 });
