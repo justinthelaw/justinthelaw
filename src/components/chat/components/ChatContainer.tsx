@@ -88,7 +88,7 @@ export function ChatContainer({ onClose }: ChatContainerProps): React.ReactEleme
   return (
     <Dialog open onOpenChange={handleOpenChange}>
       <DialogContent
-        className="flex h-[min(88dvh,46rem)] w-[calc(100%-1.5rem)] max-w-lg flex-col gap-0 overflow-hidden rounded-3xl border border-white/10 bg-popover p-0 shadow-[0_28px_80px_-20px_rgba(0,0,0,.85)] ring-0 lg:top-auto lg:right-6 lg:bottom-6 lg:left-auto lg:h-[min(43rem,calc(100dvh-3rem))] lg:w-[30rem] lg:max-w-none lg:translate-x-0 lg:translate-y-0"
+        className="flex h-[min(88dvh,46rem)] w-[calc(100%-1.5rem)] max-w-lg flex-col gap-0 overflow-hidden rounded-3xl border border-white/10 bg-popover p-0 shadow-[0_28px_80px_-20px_rgba(0,0,0,.85)] ring-0 max-lg:[@media(max-height:600px)]:h-[calc(100dvh-1.5rem)] lg:top-auto lg:right-6 lg:bottom-6 lg:left-auto lg:h-[min(43rem,calc(100dvh-3rem))] lg:w-[30rem] lg:max-w-none lg:translate-x-0 lg:translate-y-0"
         onCloseAutoFocus={(event) => event.preventDefault()}
         onOpenAutoFocus={(event) => {
           event.preventDefault();
@@ -147,13 +147,13 @@ export function ChatContainer({ onClose }: ChatContainerProps): React.ReactEleme
         </DialogHeader>
 
         {!isReady && !isLoading && !error ? (
-          <div className="flex min-h-0 flex-1 overflow-y-auto bg-[radial-gradient(ellipse_at_50%_32%,rgba(125,179,216,.11),transparent_67%)] px-5 py-4">
+          <div className="flex min-h-0 flex-1 overflow-y-auto bg-[radial-gradient(ellipse_at_50%_32%,rgba(125,179,216,.11),transparent_67%)] px-5 py-4 [@media(max-height:600px)]:py-2">
             <section
               aria-label="Start private chat"
               className="m-auto flex w-full max-w-xs flex-col items-center text-center"
               data-testid="model-download-consent"
             >
-              <div aria-hidden="true" className="mb-5 grid size-15 place-items-center rounded-2xl border border-sky-200/16 bg-sky-200/8 shadow-[0_10px_40px_-15px_rgba(125,179,216,.35)]">
+              <div aria-hidden="true" className="mb-5 grid size-15 place-items-center rounded-2xl border border-sky-200/16 bg-sky-200/8 shadow-[0_10px_40px_-15px_rgba(125,179,216,.35)] [@media(max-height:600px)]:mb-3 [@media(max-height:600px)]:size-11">
                 <LockKeyholeIcon className="size-6 text-sky-100" strokeWidth={1.7} />
               </div>
               <h2 className="text-2xl font-semibold tracking-tight sm:text-[1.65rem]">Chat privately</h2>
