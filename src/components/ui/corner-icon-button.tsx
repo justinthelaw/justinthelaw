@@ -14,8 +14,8 @@ export function CornerIconButton({ edge, className, ...props }: CornerIconButton
       size="responsive-icon"
       className={cn(
         // Match the social row: page inset + footer padding + footer border.
-        "fixed right-[calc(1.25rem+1px)] z-40 border-border/80 bg-card/95 text-foreground shadow-lg backdrop-blur-sm hover:bg-accent",
-        edge === "top" ? "top-[calc(1.25rem+1px)]" : "bottom-[calc(1.25rem+1px)]",
+        "absolute right-[21px] z-40 border-border/80 bg-card/95 text-foreground shadow-lg backdrop-blur-sm hover:bg-accent",
+        edge === "top" ? "top-[21px]" : "bottom-[21px]",
         className,
       )}
     />

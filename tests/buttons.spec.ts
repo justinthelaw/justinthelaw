@@ -66,7 +66,7 @@ test("chat keeps download consent simple and labels every action", async ({ page
   expect(copy).toMatch(/browser/i);
   await expectConciseTooltip(page, page.getByTestId("model-load-button"), /chat/i);
   await expectConciseTooltip(page, page.getByTestId("chat-clear-button"), /clear/i);
-  await expectConciseTooltip(page, page.getByTestId("chat-send-button").locator(".."), /send/i);
+  await expect(page.getByTestId("chat-send-button")).toHaveCount(0);
   await expectConciseTooltip(page, dialog.getByRole("button", { name: "Close chat" }), /close/i);
   await dialog.getByRole("button", { name: "Close chat" }).click();
   await expect(dialog).toBeHidden();

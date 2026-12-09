@@ -85,6 +85,8 @@ export function ChatContainer({ onClose }: ChatContainerProps): React.ReactEleme
           ? "Start chat to ask a question…"
           : "Ask a question…";
 
+  const needsConsent = !isReady && !isLoading && !error;
+
   return (
     <Dialog open onOpenChange={handleOpenChange}>
       <DialogContent
@@ -97,18 +99,17 @@ export function ChatContainer({ onClose }: ChatContainerProps): React.ReactEleme
         onPointerDownOutside={(event) => event.preventDefault()}
         showCloseButton={false}
       >
-        <DialogHeader className="shrink-0 flex-row items-center justify-between gap-2 border-b border-white/8 bg-popover px-3 py-3 sm:px-4">
-          <div className="flex min-w-0 items-center gap-3">
-            <div aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl border border-sky-200/12 bg-sky-200/8">
+        <DialogHeader className="shrink-0 flex-row items-center justify-between gap-2 border-b border-border/70 bg-popover px-3 py-2 sm:px-4 sm:py-3">
+          <div className="flex min-w-0 flex-1 items-center gap-3">
+            <div aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl border border-sky-200/12 bg-sky-200/8 max-[400px]:hidden">
               <BotIcon viewBox="1 1 22 22" className="size-6 fill-[#4c7fa7] text-[#acd6e7]" />
             </div>
             <div className="min-w-0 space-y-1">
-              <DialogTitle ref={titleRef} tabIndex={-1} className="text-base font-semibold tracking-tight outline-none">
+              <DialogTitle ref={titleRef} tabIndex={-1} className="text-base font-semibold leading-tight tracking-tight outline-none [overflow-wrap:anywhere]">
                 AI Chatbot
               </DialogTitle>
-              <DialogDescription className="flex items-center gap-1.5 text-xs text-muted-foreground">
-                <LockKeyholeIcon aria-hidden="true" className="size-3 text-sky-200/80" />
-                Private, on-device
+              <DialogDescription className="text-xs leading-snug text-muted-foreground">
+                On-device chat
               </DialogDescription>
             </div>
           </div>
@@ -116,7 +117,7 @@ export function ChatContainer({ onClose }: ChatContainerProps): React.ReactEleme
           <div className="flex shrink-0 items-center gap-1">
             <Button
               aria-label="Clear chat history"
-              className="size-11 rounded-xl text-muted-foreground"
+              className="size-[44px] rounded-xl text-muted-foreground"
               data-testid="chat-clear-button"
               disabled={isGenerating}
               onClick={handleClearHistory}
@@ -133,7 +134,7 @@ export function ChatContainer({ onClose }: ChatContainerProps): React.ReactEleme
             <DialogClose asChild>
               <Button
                 aria-label="Close chat"
-                className="size-11 rounded-xl text-muted-foreground"
+                className="size-[44px] rounded-xl text-muted-foreground"
                 tooltip="Close chat"
                 tooltipSide="bottom"
                 size="icon"
@@ -146,10 +147,10 @@ export function ChatContainer({ onClose }: ChatContainerProps): React.ReactEleme
           </div>
         </DialogHeader>
 
-        {!isReady && !isLoading && !error ? (
+        {needsConsent ? (
           <section
             aria-label="Start private chat"
-            className="flex min-h-0 flex-1 flex-col bg-[radial-gradient(ellipse_at_50%_32%,rgba(125,179,216,.11),transparent_67%)] px-5 py-4 [@media(max-height:600px)]:py-2"
+            className="flex min-h-0 flex-1 flex-col bg-[radial-gradient(ellipse_at_50%_32%,rgba(125,179,216,.11),transparent_67%)] px-4 py-4 [@media(max-height:600px)]:py-2"
             data-testid="model-download-consent"
           >
             <div
@@ -159,22 +160,21 @@ export function ChatContainer({ onClose }: ChatContainerProps): React.ReactEleme
               tabIndex={0}
             >
               <div className="m-auto flex w-full max-w-xs flex-col items-center text-center">
-                <div aria-hidden="true" className="mb-5 grid size-15 shrink-0 place-items-center rounded-2xl border border-sky-200/16 bg-sky-200/8 shadow-[0_10px_40px_-15px_rgba(125,179,216,.35)] [@media(max-height:600px)]:mb-3 [@media(max-height:600px)]:size-11">
+                <div aria-hidden="true" className="mb-5 grid size-15 shrink-0 place-items-center rounded-2xl border border-sky-200/16 bg-sky-200/8 shadow-[0_10px_40px_-15px_rgba(125,179,216,.35)] [@media(max-height:600px)]:hidden">
                   <LockKeyholeIcon className="size-6 text-sky-100" strokeWidth={1.7} />
                 </div>
-                <h2 className="text-2xl font-semibold tracking-tight sm:text-[1.65rem]">Chat privately</h2>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                  Ask about the experience, education, and projects in this portfolio.
+                <h2 className="text-xl font-semibold leading-tight tracking-tight sm:text-2xl">Chat privately</h2>
+                <p id="chat-model-download-details" className="mt-3 w-full rounded-xl border border-border/70 bg-background/35 px-2 py-2.5 text-sm leading-snug text-muted-foreground">
+                  Downloads about {MODEL_DOWNLOAD_SIZE_MB} MB. Fallback may add {MODEL_DOWNLOAD_SIZE_MB} MB. Chats stay in your browser.
                 </p>
-                <p id="chat-model-download-details" className="mt-4 w-full rounded-xl border border-white/8 bg-background/35 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
-                  Downloads about {MODEL_DOWNLOAD_SIZE_MB} MB; a compatibility fallback
-                  may download another {MODEL_DOWNLOAD_SIZE_MB} MB. Chats stay in this browser.
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                  Ask about this portfolio.
                 </p>
               </div>
             </div>
             <Button
               aria-describedby="chat-model-download-details"
-              className="mx-auto mt-3 h-11 min-h-11 w-full max-w-xs shrink-0 gap-2 rounded-xl bg-sky-100 px-4 font-semibold text-slate-950 hover:bg-white"
+              className="mx-auto mt-3 min-h-[44px] w-full max-w-xs py-2 shrink-0 gap-2 rounded-xl bg-sky-100 px-4 font-semibold text-slate-950 hover:bg-white"
               data-testid="model-load-button"
               onClick={startModelLoad}
               size="lg"
@@ -207,12 +207,14 @@ export function ChatContainer({ onClose }: ChatContainerProps): React.ReactEleme
           </ScrollArea>
         )}
 
-        <ChatInput
-          isInputDisabled={!isReady || isGenerating || !!error}
-          isSendDisabled={!isReady || isGenerating || !!error}
-          onSend={handleSend}
-          placeholder={placeholder}
-        />
+        {!needsConsent && (
+          <ChatInput
+            isInputDisabled={!isReady || isGenerating || !!error}
+            isSendDisabled={!isReady || isGenerating || !!error}
+            onSend={handleSend}
+            placeholder={placeholder}
+          />
+        )}
       </DialogContent>
     </Dialog>
   );

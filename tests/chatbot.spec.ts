@@ -194,7 +194,7 @@ async function openChatWithoutLoading(page: Page): Promise<void> {
   const chatbotButton = page.getByTestId("ai-chatbot-button");
   await expect(chatbotButton).toBeVisible();
   await chatbotButton.click();
-  await expect(page.getByTestId("chat-input")).toBeVisible({
+  await expect(page.getByRole("dialog", { name: "AI Chatbot" })).toBeVisible({
     timeout: 10_000,
   });
 }
@@ -273,6 +273,9 @@ test.describe("Chatbot UI Tests", () => {
 
     await page.getByTestId("model-load-button").click();
     await expect(page.getByTestId("chat-input")).toBeEnabled();
+    const sendWrapper = page.getByTestId("chat-send-button").locator("..");
+    await sendWrapper.focus();
+    await expect(page.getByRole("tooltip")).toHaveText("Send message");
   });
 
   for (const { height, fontSize } of [{ height: 560 }, { height: 480, fontSize: "24px" }]) {

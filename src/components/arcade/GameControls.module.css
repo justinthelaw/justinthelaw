@@ -10,6 +10,11 @@
   right: max(8px, env(safe-area-inset-right));
   min-width: 44px;
   min-height: 44px;
+  height: auto;
+  max-width: calc(100% - 16px);
+  padding: 7px 10px;
+  white-space: normal;
+  line-height: 1.2;
   pointer-events: auto;
   background: color-mix(in srgb, var(--background) 82%, transparent);
 }
@@ -58,7 +63,7 @@
 .direction {
   width: var(--control-size);
   height: var(--control-size);
-  font-size: 1.5rem;
+  font-size: clamp(22px, 1.5rem, 28px);
 }
 
 .direction:nth-child(5) {
@@ -81,7 +86,7 @@
   width: calc(var(--control-size) + 8px);
   height: calc(var(--control-size) + 8px);
   border-radius: 50%;
-  font-size: 1.25rem;
+  font-size: clamp(18px, 1.25rem, 24px);
 }
 
 .systemActions {
@@ -90,9 +95,9 @@
 }
 
 .system {
-  width: var(--control-size);
+  width: max(46px, var(--control-size));
   height: 44px;
-  font-size: 0.65rem;
+  font-size: clamp(12px, 0.75rem, 14px);
 }
 
 @media (max-height: 480px) {

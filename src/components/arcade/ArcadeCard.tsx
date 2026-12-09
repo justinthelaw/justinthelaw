@@ -25,24 +25,25 @@ export function ArcadeCard({ game, onPlay }: ArcadeCardProps): React.ReactElemen
           {game.preview && previewSrc ? (
             <Image src={previewSrc} alt={game.preview.alt} width={640} height={360} className={styles.previewImage} unoptimized />
           ) : (
-            <PixelBlob variant={game.blobVariant} />
+            <PixelBlob variant={game.blobVariant} className={styles.previewSprite} />
           )}
         </div>
-        <CardContent className="p-5">
-          <h2 id={headingId} className="font-heading text-lg font-medium tracking-tight">{game.title}</h2>
-          <CardDescription className="mt-2 leading-relaxed">{game.description}</CardDescription>
-          <div className="mt-5 flex justify-end">
+        <CardContent className="p-4 sm:p-5">
+          <h2 id={headingId} className="font-heading text-xl font-semibold leading-snug tracking-tight [overflow-wrap:anywhere]">{game.title}</h2>
+          <CardDescription className="mt-2 text-base leading-relaxed [overflow-wrap:anywhere]">{game.description}</CardDescription>
+          <div className="mt-4 flex justify-end">
             <Button
               id={`play-${game.id}`}
               variant="outline"
               size="lg"
-              className="min-h-11 min-w-24"
+              className="min-h-[44px] min-w-24 max-w-full"
               disabled={!game.entryPoint}
               tooltip={game.entryPoint ? "Play game" : "Coming soon"}
               aria-label={game.entryPoint ? `Play ${game.title}` : "Play, coming soon"}
               onClick={() => onPlay(game)}
             >
-              <PlayIcon aria-hidden="true" />Play
+              {game.entryPoint && <PlayIcon aria-hidden="true" />}
+              {game.entryPoint ? "Play" : "Unavailable"}
             </Button>
           </div>
         </CardContent>

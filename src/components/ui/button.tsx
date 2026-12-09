@@ -6,8 +6,8 @@ import { cn } from "@/lib/utils"
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip"
 
 const responsiveIconStyles = {
-  control: "size-10 p-1 sm:size-11 md:size-12",
-  icon: "size-7 shrink-0 sm:size-8 md:size-9",
+  control: "size-[40px] p-[4px] sm:size-[44px] md:size-[48px]",
+  icon: "size-[28px] shrink-0 sm:size-[32px] md:size-[36px]",
 } as const
 
 const buttonVariants = cva(

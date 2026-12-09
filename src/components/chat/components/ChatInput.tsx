@@ -54,7 +54,7 @@ export function ChatInput({
   }
 
   return (
-    <div className="shrink-0 border-t border-white/8 bg-popover px-3 pt-3 pb-2.5 sm:px-4">
+    <div className="shrink-0 border-t border-border/70 bg-popover px-3 py-2 sm:px-4 sm:py-3">
       <div className="flex items-end gap-2 rounded-2xl border border-white/10 bg-background/55 p-1.5 transition-colors focus-within:border-sky-200/35">
         <div className="min-w-0 flex-1">
           <label htmlFor={inputId} className="sr-only">
@@ -64,7 +64,7 @@ export function ChatInput({
             aria-describedby={
               showInputLimitWarning ? "chat-input-limit-warning" : undefined
             }
-            className="field-sizing-fixed min-h-11! max-h-24 resize-none border-transparent bg-transparent px-2.5 py-2 text-sm placeholder:text-muted-foreground focus-visible:border-transparent focus-visible:ring-0 dark:bg-transparent dark:disabled:bg-transparent"
+            className="field-sizing-fixed min-h-[44px]! max-h-[min(6rem,25dvh)] resize-none border-transparent bg-transparent px-2 py-1.5 text-base placeholder:text-muted-foreground focus-visible:border-transparent focus-visible:ring-0 dark:bg-transparent dark:disabled:bg-transparent"
             data-testid="chat-input"
             disabled={isInputDisabled}
             id={inputId}
@@ -76,7 +76,7 @@ export function ChatInput({
             value={inputText}
           />
         </div>
-        <div className="relative flex h-11 w-11 shrink-0 items-end justify-center">
+        <div className="relative flex size-[44px] shrink-0 items-end justify-center">
           {showInputLimitWarning && (
             <LimitWarning
               className="absolute bottom-full left-1/2 mb-2 -translate-x-1/2"
@@ -86,7 +86,7 @@ export function ChatInput({
             />
           )}
           <Button
-            className="size-11 rounded-xl bg-sky-100 text-slate-950 hover:bg-white disabled:bg-muted disabled:text-muted-foreground"
+            className="size-[44px] rounded-xl bg-sky-100 text-slate-950 hover:bg-white disabled:bg-muted disabled:text-muted-foreground"
             aria-label="Send message"
             tooltip="Send message"
             data-testid="chat-send-button"
@@ -98,7 +98,7 @@ export function ChatInput({
           </Button>
         </div>
       </div>
-      <p className="mt-2 text-center text-[0.69rem] tracking-wide text-muted-foreground">
+      <p className="mt-2 text-center text-xs text-muted-foreground">
         AI answers may be inaccurate.
       </p>
     </div>

@@ -6,7 +6,6 @@
 import React, { useEffect, useState } from 'react';
 import { fetchGitHubBio } from '@/services/github';
 import { SITE_CONFIG } from '@/config/site';
-import { CardDescription } from '@/components/ui/card';
 
 interface GitHubProfileProps {
   description?: string;
@@ -37,11 +36,11 @@ export function GitHubProfile({ description }: GitHubProfileProps): React.ReactE
   }, [description]);
 
   return (
-    <CardDescription
-      className="mx-4 text-center text-sm text-muted-foreground md:text-base"
+    <p
+      className="page-intro"
       data-testid="github-bio"
     >
       {description || bio}
-    </CardDescription>
+    </p>
   );
 }

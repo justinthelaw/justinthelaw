@@ -27,7 +27,7 @@ export interface ChatMessagesProps {
   onRetryModelLoad: () => void;
 }
 
-const bubbleStyles = "relative min-w-0 max-w-[85%] gap-0 rounded-2xl py-0 ring-1 [--card-spacing:0]";
+const bubbleStyles = "relative min-w-0 max-w-[90%] sm:max-w-[85%] gap-0 rounded-2xl py-0 ring-1 [--card-spacing:0]";
 const assistantBubbleStyles = "rounded-tl-sm bg-card text-card-foreground ring-white/8";
 const userBubbleStyles = "rounded-tr-sm bg-secondary text-secondary-foreground ring-sky-200/12";
 
@@ -107,7 +107,8 @@ export function ChatMessages({
               data-testid="model-retry-button"
               tooltip="Retry model download"
               onClick={onRetryModelLoad}
-              size="sm"
+              className="min-h-[44px]"
+              size="lg"
               type="button"
               variant="outline"
             >
@@ -142,7 +143,7 @@ export function ChatMessages({
                     <div className="sr-only">
                       {message.type === "user" ? "You" : "AI Assistant"}
                     </div>
-                    <div className="whitespace-pre-line leading-relaxed [overflow-wrap:anywhere]">
+                    <div className="whitespace-pre-line text-base leading-relaxed [overflow-wrap:anywhere]">
                       {message.type === "ai" &&
                       messages.length === 1 &&
                       message.id === messages[0].id ? (
