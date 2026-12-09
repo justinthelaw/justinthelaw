@@ -268,3 +268,20 @@ test("does not substitute the RIT degree for studies before RIT or a graduate cr
   expect(planProfileQuestions("What did Justin study at RIT?")[0].evidenceAnswer)
     .toContain("Mechanical Engineering");
 });
+
+test("does not use profile strengths for another subject or present location for a past one", () => {
+  expect(planProfileQuestions("What are his father's strengths in designing systems?")[0].evidenceAnswer)
+    .toBeUndefined();
+  expect(planProfileQuestions("Where was Justin based prior to joining OpenAI?")[0].evidenceAnswer)
+    .toBeUndefined();
+  expect(planProfileQuestions("Is Justin based in Seattle?")[0].evidenceAnswer).toContain("New York");
+  expect(planProfileQuestions("What technical strength relates to designing systems?")[0].evidenceAnswer)
+    .toContain("systems design");
+});
+
+test("does not substitute the profile's graduate credential for another person's", () => {
+  expect(planProfileQuestions("Did Justin's father earn a master's degree at Johns Hopkins?")[0].evidenceAnswer)
+    .toBeUndefined();
+  expect(planProfileQuestions("Did Johns Hopkins award Justin a master's?")[0].evidenceAnswer)
+    .toContain("did not earn a master's degree");
+});

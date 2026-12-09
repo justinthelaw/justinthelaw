@@ -80,6 +80,10 @@ const graduateCredential = /\b(?:master(?:'s)? degree|doctoral degree|doctorate|
 const outsideUndergraduatePeriod = new RegExp(
   `\\b(before|prior to|after|following) (?:attending |enrolling at |starting at |going to |graduating from |leaving )?${undergraduate}[?.]?$`, "i",
 );
+const graduateSchool = alternation(graduateNames.flat());
+const graduateCredentialSubject = new RegExp(
+  `\\b(?:did|does|has|had) (?:${subject} (?:get|earn|receive|finish|complete|pursue|hold|graduate|study|attend)\\b|${graduateSchool} (?:award|grant|give) ${object}\\b|${possessive} (?:${graduateSchool}|graduate studies|masters?)\\b|(?:that|it) (?:lead to|result in)\\b)`, "i",
+);
 const genericUndergraduateCredential = new RegExp(
   `^did ${subject} (?:earn|get|complete|finish) (?:a |an |${possessive} )?(?:bachelor(?:'s)? degree|undergrad(?:uate)? degree)(?: (?:at|from) ${undergraduate})?[?.]?$`, "i",
 );
@@ -110,6 +114,9 @@ const locationQuestion = new RegExp(
 );
 const tracingTarget = new RegExp(
   `^(?:what|which) tracing standard does ${possessive} (?:Python (?:tracing |observability )?|tracing )(?:package|library) (?:target|use|implement|support)[?.]?$`, "i",
+);
+const strengthsQuestion = new RegExp(
+  `^(?:what technical strength relates to designing systems|what kind of delivery beyond regular software engineering is named in ${possessive} strengths)[?.]?$`, "i",
 );
 const priorMilitaryWork = new RegExp(
   `^(?:name|list|give me) ${possessive} (?:two |both )?(?:service|military) branches and (?:the )?(?:military )?(?:applications|tools|projects) ${subject} built(?: (?:during (?:military )?service|for (?:radio|orbital|radio and orbital) work))?[?.]?$`, "i",
@@ -209,6 +216,10 @@ export function namesEmployerInStartDateQuestion(question: string): boolean {
   return employerNounDate.test(question) || employerAfterVerb.test(target);
 }
 
+export function refersToProfileGraduateCredential(question: string): boolean {
+  return graduateCredentialSubject.test(question);
+}
+
 export function mentionsUndergraduateCredential(question: string): boolean {
   return undergraduateCredential.test(question);
 }
@@ -283,7 +294,7 @@ export function directProfileEvidence(question: string): string | undefined {
     return evidence("education_rit");
   }
   if (locationQuestion.test(question) &&
-      !/\b(?:previously|before|formerly|years? ago|when|in \d{4})\b/i.test(question)) {
+      !/\b(?:previously|before|prior to|after|formerly|years? ago|when|in \d{4})\b/i.test(question)) {
     return evidence("identity_location");
   }
   const institution = requestedInstitution(question);
@@ -310,6 +321,6 @@ export function directProfileEvidence(question: string): string | undefined {
   if (volunteerField.test(question) || reversedAdvisoryRole.test(question)) {
     return evidence("experience_public_benefit");
   }
-  if (/\bstrengths?\b/i.test(question) && /\b(?:designing systems|kind of delivery)\b/i.test(question)) return evidence("skills_strengths");
+  if (strengthsQuestion.test(question)) return evidence("skills_strengths");
   return undefined;
 }
