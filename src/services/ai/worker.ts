@@ -13,6 +13,7 @@ import { GENERATION_PARAMS } from "@/config/prompts";
 import { createLogger, LOG_AREAS } from "@/utils";
 import { buildTokenBoundedPrompt, cleanInput } from "./contextProvider";
 import { loadModel, type LoadedGenerationPipeline } from "./modelLoader";
+import { splitIndependentQuestions } from "./questionParts";
 
 env.allowLocalModels = false;
 env.remoteHost = "https://huggingface.co";
@@ -103,44 +104,48 @@ self.addEventListener("message", async (event: MessageEvent<WorkerRequest>) => {
     }
 
     const generationParams = { ...GENERATION_PARAMS };
-    let streamedText = "";
-
     try {
-      const { prompt, trimmedProfileCharacters } = buildTokenBoundedPrompt(
-        cleanedInput,
-        { conversationTurns },
-        tokenizer,
+      const prompts = splitIndependentQuestions(cleanedInput).map((part) =>
+        buildTokenBoundedPrompt(part, { conversationTurns }, tokenizer),
+      );
+      const trimmedProfileCharacters = Math.max(
+        ...prompts.map((part) => part.trimmedProfileCharacters),
       );
       self.postMessage({ status: WorkerStatus.INITIATE, trimmedProfileCharacters });
-      const streamer = new TextStreamer(tokenizer, {
-        skip_prompt: true,
-        skip_special_tokens: true,
-        callback_function: (text: string) => {
+
+      let hasAnswer = false;
+      for (const { prompt } of prompts) {
+        let streamedText = "";
+        const sendText = (text: string) => {
+          if (!text) return;
+          const separator = !streamedText && hasAnswer ? "\n\n" : "";
           streamedText += text;
-          self.postMessage({ status: WorkerStatus.STREAM, response: text });
-        },
-      });
-
-      const output = await loadedPipeline.generator(prompt, {
-        temperature: generationParams.temperature,
-        max_new_tokens: generationParams.maxTokens,
-        do_sample: false,
-        repetition_penalty: generationParams.repetitionPenalty,
-        top_k: generationParams.topK,
-        early_stopping: true,
-        streamer,
-      });
-
-      const generatedText =
-        (output as Text2TextGenerationOutput)[0]?.generated_text.trim() ?? "";
-
-      if (!generatedText) {
-        logger.warn("text2text-generation output completed without text");
-      } else if (!streamedText.trim()) {
-        self.postMessage({
-          status: WorkerStatus.STREAM,
-          response: generatedText,
+          self.postMessage({ status: WorkerStatus.STREAM, response: separator + text });
+        };
+        const streamer = new TextStreamer(tokenizer, {
+          skip_prompt: true,
+          skip_special_tokens: true,
+          callback_function: sendText,
         });
+
+        const output = await loadedPipeline.generator(prompt, {
+          temperature: generationParams.temperature,
+          max_new_tokens: generationParams.maxTokens,
+          do_sample: false,
+          repetition_penalty: generationParams.repetitionPenalty,
+          top_k: generationParams.topK,
+          early_stopping: true,
+          streamer,
+        });
+
+        const generatedText =
+          (output as Text2TextGenerationOutput)[0]?.generated_text.trim() ?? "";
+        if (!generatedText) {
+          logger.warn("text2text-generation output completed without text");
+        } else if (!streamedText.trim()) {
+          sendText(generatedText);
+        }
+        hasAnswer ||= Boolean(streamedText.trim());
       }
     } catch (e) {
       self.postMessage({

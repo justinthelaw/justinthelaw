@@ -27,6 +27,7 @@ import {
   getPromptBudget,
 } from "../src/services/ai/contextProvider";
 import type { ConversationTurn } from "../src/types";
+import { splitIndependentQuestions } from "../src/services/ai/questionParts";
 import {
   loadModel,
   type GenerationPipelineFactory,
@@ -261,9 +262,11 @@ test.describe("Model prompt policy", () => {
   });
 
   test("retrieves relevant education sections under a tight budget", () => {
+    // The full education section grew with the three schools and their credentials.
+    const contextLimit = 250;
     const budget = getPromptBudget(
       "What graduate CS studies did Justin pursue?",
-      { contextLimit: 220 },
+      { contextLimit },
     );
 
     expect(budget.selectedProfileSectionIds).toContain("identity");
@@ -271,7 +274,7 @@ test.describe("Model prompt policy", () => {
     expect(budget.selectedProfileSectionIds.length).toBeLessThan(
       PROFILE_SECTIONS.length,
     );
-    expect(budget.estimatedPromptTokens).toBeLessThanOrEqual(220);
+    expect(budget.estimatedPromptTokens).toBeLessThanOrEqual(contextLimit);
   });
 
   test("packs recent conversation turns into a 1024-token prompt", () => {
@@ -368,6 +371,18 @@ test.describe("Model prompt policy", () => {
       expect(prompt).toContain("Air Force and Space Force veteran");
       expect(prompt.endsWith(`Question:\n${question}\n\nAnswer:`)).toBe(true);
     }
+  });
+
+  test("runs standalone questions separately without splitting a quoted or dependent question", () => {
+    expect(splitIndependentQuestions("Is Justin a veteran? What was his first job after leaving the military?")).toEqual([
+      "Is Justin a veteran?",
+      "What was his first job after leaving the military?",
+    ]);
+    for (const question of [
+      "Where did Justin study and what degree did he earn?",
+      'What does "Where is he? What is his role?" mean?',
+      "Did he work at Defense Unicorns? What did he build there, and how did it help?",
+    ]) expect(splitIndependentQuestions(question)).toEqual([question]);
   });
 
   test("does not send a partial question when it alone exceeds the model's token cap", () => {

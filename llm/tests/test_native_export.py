@@ -288,3 +288,23 @@ def test_native_export_runs_initial_and_cached_decoder_offline(
     (browser_dir / "onnx" / "encoder_model.onnx.data").write_bytes(b"not browser-safe")
     with pytest.raises(RuntimeError, match="external data"):
         reject_external_data_files(browser_dir)
+
+
+def test_staged_cpu_export_produces_self_contained_precisions(tiny_model, tmp_path):
+    from llm.persona.export_cpu import export
+
+    model, model_dir = tiny_model
+    output = tmp_path / "browser-staged"
+    export(model_dir, output)
+    ids = np.array([[2, 3, 1]], dtype=np.int64)
+    mask = np.ones_like(ids)
+    for dtype in ("int8", "uint8"):
+        encoder_path = output / "onnx" / f"encoder_model_{dtype}.onnx"
+        decoder_path = output / "onnx" / f"decoder_model_merged_{dtype}.onnx"
+        _assert_self_contained_model(encoder_path)
+        _assert_self_contained_model(decoder_path)
+        hidden, = _session(encoder_path).run(None, {"input_ids": ids, "attention_mask": mask})
+        assert hidden.shape == (1, 3, model.config.d_model)
+        # ORT verifies the complete merged decoder schema and its declared cache feeds.
+        decoder = _session(decoder_path)
+        assert "use_cache_branch" in {parameter.name for parameter in decoder.get_inputs()}

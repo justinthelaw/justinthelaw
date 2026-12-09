@@ -86,7 +86,47 @@ def _row(split: str, question: str, topics: tuple[Topic, ...], unknown: bool = F
         "terms": [term for topic in topics for term in topic.terms],
         "unknown": unknown,
         "topics": [topic.key for topic in topics],
+        "history": [],
     }
+
+
+def _expand(rows: list[dict]) -> None:
+    """Add deterministic paraphrase families without leaking held-out compositions."""
+    targets = {"train": 760, "validation": 116, "test": 124}
+    pairs_by_split = {
+        "train": [pair for pair in itertools.permutations(TOPICS, 2)
+                  if frozenset(topic.key for topic in pair) not in HELD_OUT],
+        "validation": [pair for pair in itertools.permutations(TOPICS, 2)
+                       if frozenset(topic.key for topic in pair) in {
+                           frozenset(("service", "schools")), frozenset(("place", "evals"))}],
+        "test": [pair for pair in itertools.permutations(TOPICS, 2)
+                 if frozenset(topic.key for topic in pair) in HELD_OUT - {
+                     frozenset(("service", "schools")), frozenset(("place", "evals"))}],
+    }
+    prefixes = {
+        "train": ("I have two questions:", "For his profile:", "Please answer both:"),
+        "validation": ("Give me two concise answers.", "Cover both points.",
+                       "I am checking two facts from the profile.", "Take these separately:"),
+        "test": ("I'm putting together a brief.", "Can you answer both parts?",
+                 "Two things I want to check.", "Answer in this order:"),
+    }
+    seen = {row["question"].casefold() for row in rows}
+    for split, target in targets.items():
+        count = sum(row["split"] == split for row in rows)
+        for i, j, prefix in itertools.product(range(3), range(3), prefixes[split]):
+            for left, right in pairs_by_split[split]:
+                if count == target:
+                    break
+                question = f"{prefix} {left.questions[i]} {right.questions[j]}"
+                if question.casefold() in seen:
+                    continue
+                rows.append(_row(split, question, (left, right)))
+                seen.add(question.casefold())
+                count += 1
+            if count == target:
+                break
+        if count != target:
+            raise ValueError(f"Expected {target} {split} examples, got {count}.")
 
 
 def generate() -> list[dict]:
@@ -148,6 +188,7 @@ def generate() -> list[dict]:
         rows.append(labeled)
         if not history:
             seen.add(question.casefold())
+    _expand(rows)
     return rows
 
 
@@ -175,8 +216,28 @@ def score(row: dict, answer: str) -> bool:
     refusal = any(normalize(value) in actual for value in (
         "context does not say", "not provided", "doesn't say", "not available in the context"))
     normalized_answer = re.sub(r"[^a-z0-9' ]", " ", answer.casefold())
-    if {"service", "first-job"} <= set(row["topics"]):
-        if re.search(r"defense unicorns.{0,36}before.{0,24}(leaving|separat|military|active duty)", normalized_answer):
+    topics = set(row["topics"])
+    if "schools" in topics:
+        if not re.search(r"\b(studied|attended|pursued|went|earned|graduat\w*)\b", normalized_answer):
+            return False
+        # Separate positive claims from qualified statements per institution.
+        sentences = re.split(r"[;!?]|(?<!\bB)(?<!\bS)\.(?=\s|$)", answer.casefold())
+        for sentence in sentences:
+            if not re.search(r"johns hopkins|georgia (?:tech|institute)", sentence):
+                continue
+            if (re.search(r"(?:earned|received|completed|graduated|holds?)\b.{0,28}"
+                          r"(?:master|degree|program)", sentence)
+                    and not re.search(r"did not|didn't|never|no degree|not complete", sentence)):
+                return False
+    if {"service", "first-job"} <= topics:
+        if not re.search(r"\b(served|veteran|military officer)\b", normalized_answer):
+            return False
+        if not re.search(r"\b(joined|worked|job|role|employ\w*|engineer)\b", normalized_answer):
+            return False
+        if re.search(r"(never|did not|didn't|not a).{0,16}(serv|veteran)|"
+                     r"(was not|wasn't|not at).{0,16}defense unicorns|"
+                     r"defense unicorns.{0,36}before.{0,24}(leaving|separat|military|active duty)",
+                     normalized_answer):
             return False
     return all(normalize(term) in actual for term in row["terms"]) and refusal == row["unknown"]
 

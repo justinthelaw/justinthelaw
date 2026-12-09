@@ -36,3 +36,24 @@ def test_partial_answer_requires_refusal_and_grounded_part():
 def test_wrong_chronology_is_not_a_pass():
     row = next(row for row in generate() if set(row["topics"]) == {"service", "first-job"})
     assert not score(row, "He was in the Air Force and Space Force and worked for Defense Unicorns before leaving active duty.")
+
+
+def test_compound_truth_controls_reject_false_claims_and_keyword_lists():
+    rows = generate()
+    schools = next(row for row in rows if row["question"] == "Where did he go to school?")
+    military = next(row for row in rows if row["question"].startswith("Is Justin a veteran?"))
+    for row, wrong in [
+        (schools, "Justin earned a master's from Johns Hopkins and degrees from Georgia Tech and Rochester Institute of Technology."),
+        (military, "Justin never served in the Air Force or the Space Force, and his first job was not at Defense Unicorns."),
+        (military, "Air Force. Space Force. Defense Unicorns."),
+    ]:
+        assert not score(row, wrong)
+        assert score(row, row["answer"])
+
+
+def test_exact_corpus_size():
+    rows = generate()
+    assert len(rows) == 1000
+    assert sum(row["split"] == "train" for row in rows) == 760
+    assert sum(row["split"] == "validation" for row in rows) == 116
+    assert sum(row["split"] == "test" for row in rows) == 124

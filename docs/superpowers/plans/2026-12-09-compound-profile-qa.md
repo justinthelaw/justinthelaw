@@ -18,3 +18,12 @@ checkpoint rather than pretending to resume the released adapter.
 
 Keep one PR branch. Do not replace the model pin or publish to Hugging Face
 until the browser candidate passes review and the owner approves publication.
+
+
+## Experiment status
+
+- The uploaded 1,000-example corpus has 760/116/124 train/validation/test rows.
+- The first CPU run confirmed feasibility but did not pass both compound probes.
+- Train on the expanded data, preserve the validation-selected checkpoint, and
+  require review of actual model answers before publishing browser weights.
+- Keep intermediate full-precision external data out of the browser bundle.

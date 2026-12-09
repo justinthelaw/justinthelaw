@@ -154,8 +154,11 @@ that setting unchanged on resume.
 
 ```bash
 python -m llm.persona.compound_data --output llm/data/compound_qa.jsonl
-python -m llm.persona.train_cpu --output llm/runs/compound --steps 96
-python -m llm.persona.train_cpu --output llm/runs/compound --evaluate
+python -m llm.persona.train_cpu --output llm/runs/compound --steps 144 \
+  --checkpoint-every 48 --validation-size 36
+python -m llm.persona.train_cpu --output llm/runs/compound --validation-size 36 \
+  --evaluate --merge llm/merged/compound
+python -m llm.persona.export_cpu llm/merged/compound llm/onnx/compound-browser
 ```
 
 - `--model` accepts only a local download matching the pinned weight,
@@ -163,6 +166,9 @@ python -m llm.persona.train_cpu --output llm/runs/compound --evaluate
 - Checkpoints use the validation split; `--resume` continues an interrupted
   run. `--evaluate --merge llm/merged/compound` evaluates the selected
   checkpoint and saves merged tensors and tokenizer for local export.
+- The staged exporter releases each full-precision graph before exporting the
+  next. Temporary external tensors stay local; final int8/uint8 files embed
+  weights and share decoder initializers. Validate these candidates before upload.
 - Report answer completeness, refusal, chronological accuracy, and the three
   loss splits. Use the deployed int8 browser model as a separate baseline.
 - The application caps input at 1,280 tokens, but the deployed tokenizer still

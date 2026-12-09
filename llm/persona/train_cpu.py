@@ -12,6 +12,10 @@ from pathlib import Path
 
 from .compound_data import ANSWER_POLICY, format_prompt, generate, score
 from .config import PRIMARY_BASE_MODEL_ID, PRIMARY_BASE_MODEL_REVISION
+from .provenance import (
+    EXPECTED_LINEAGE_PIPELINE, LINEAGE_FILENAME, LINEAGE_SCHEMA_VERSION,
+    directory_sha256,
+)
 
 
 BASE_WEIGHTS_SHA256 = "e8c0c3490aba7e36306280238bfb54f81853ce06f25f6e3fd573b28e8a1fd9e2"
@@ -148,14 +152,36 @@ def main() -> None:
         splits["validation"][4:], min(args.validation_size, len(splits["validation"]) - 4)
     )
     if args.evaluate:
-        restore(torch.load(args.output / "best.pt", map_location="cpu", weights_only=True))
+        selected = torch.load(args.output / "best.pt", map_location="cpu", weights_only=True)
+        restore(selected)
         report = eval_rows(splits["test"], generate_answers=True)
         (args.output / "test-results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
         print(f"Test: {report['loss']:.4f}; {sum(r['pass'] for r in report['outputs'])}/{report['examples']} passed", flush=True)
         if args.merge:
-            args.merge.mkdir(parents=True, exist_ok=False)
-            model.merge_and_unload().save_pretrained(args.merge, safe_serialization=True)
-            tokenizer.save_pretrained(args.merge)
+            output = args.merge.resolve()
+            run = args.output.resolve()
+            if output == run or output in run.parents or run in output.parents:
+                raise ValueError("Merge output must be disjoint from the training run.")
+            output.mkdir(parents=True, exist_ok=False)
+            adapter = run / f"checkpoint-{selected['step']}"
+            adapter.mkdir(exist_ok=False)
+            model.save_pretrained(adapter, safe_serialization=True)
+            tokenizer.save_pretrained(adapter)
+            model.merge_and_unload().save_pretrained(output, safe_serialization=True)
+            tokenizer.save_pretrained(output)
+            lineage = {
+                "schema_version": LINEAGE_SCHEMA_VERSION,
+                "pipeline": EXPECTED_LINEAGE_PIPELINE,
+                "base_model": PRIMARY_BASE_MODEL_ID,
+                "base_model_revision": PRIMARY_BASE_MODEL_REVISION,
+                "adapter_model_id": str(adapter),
+                "adapter_checkpoint": adapter.name,
+                "adapter_model_sha256": directory_sha256(adapter),
+                "merged_model_sha256": directory_sha256(output),
+            }
+            (output / LINEAGE_FILENAME).write_text(
+                json.dumps(lineage, sort_keys=True, indent=2) + "\n", encoding="utf-8"
+            )
         return
 
     groups = [[], []]
