@@ -104,6 +104,9 @@ const undergraduateSchoolName = new RegExp(
 const locationQuestion = new RegExp(
   `^(?:where (?:is|does) ${subject} (?:based|live)|is ${subject} based in\\b|what (?:is ${possessive} home state|state does ${subject} live in|does the public profile list as ${possessive} home state))`, "i",
 );
+const tracingTarget = new RegExp(
+  `^(?:what|which) tracing standard does ${possessive} (?:Python (?:tracing |observability )?|tracing )(?:package|library) (?:target|use|implement|support)[?.]?$`, "i",
+);
 const priorMilitaryWork = new RegExp(
   `^(?:name|list|give me) ${possessive} (?:two |both )?(?:service|military) branches and (?:the )?(?:military )?(?:applications|tools|projects) ${subject} built(?: (?:during (?:military )?service|for (?:radio|orbital|radio and orbital) work))?[?.]?$`, "i",
 );
@@ -286,7 +289,7 @@ export function directProfileEvidence(question: string): string | undefined {
   if (veteranQuestion.test(question) || militaryBranches.test(question)) {
     return evidence("experience_veteran");
   }
-  if (/\btracing standard\b/i.test(question) && /\b(?:python|tracing package|tracing library)\b/i.test(question)) {
+  if (tracingTarget.test(question)) {
     return evidence("current_role_evals");
   }
   if (volunteerField.test(question) || reversedAdvisoryRole.test(question)) {

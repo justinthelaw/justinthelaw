@@ -240,3 +240,14 @@ test("advisory evidence is not an answer about awards or challenges", () => {
   expect(planProfileQuestions("What problem did his public-benefit work focus on?")[0].evidenceAnswer)
     .toContain("weather forecasting");
 });
+
+test("routes only the configured profile's tracing-target questions to tracing evidence", () => {
+  for (const question of [
+    "What tracing standard does the OpenTelemetry Python library implement?",
+    "Who created the tracing standard used by Justin's Python package?",
+  ]) {
+    expect(planProfileQuestions(question)[0].evidenceAnswer).toBeUndefined();
+  }
+  expect(planProfileQuestions("What tracing standard does Justin's Python package target?")[0].evidenceAnswer)
+    .toContain("OpenInference traces");
+});
