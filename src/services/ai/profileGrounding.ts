@@ -29,6 +29,9 @@ const unavailableFields: ReadonlyArray<readonly [RegExp, string]> = [
 const dateQuestion = /\b(?:when|what\s+(?:month|year|date)|start date)\b/i;
 const startTarget = /\b(?:start(?:ed)?|join(?:ed)?|began|begin)(?:\s+(?:work|working))?(?:\s+(?:at|with|for))?\s+(.+)/i;
 const independentStart = /(?:,?\s+\band\s+)(?=(?:what|when|where|who|which|why|how|is|was|were|does|did|do|has|have|can|could|(?:his|her|their|the)\s+(?:salary|compensation|gpa|grade point average|phone number))\b)/i;
+const coordination = /\b(?:and|or|as well as)\b/i;
+const sharedQuestion = /^(what (?:is|was|are|were)\s+(?:(?:his|her|their|the)\s+)?)(.+?)\s+and\s+(.+?)[?!.]?$/i;
+const tracingCoordination = /\b(?:take in and produce|inputs? and outputs?|logs? and (?:live )?telemetry)\b/gi;
 const dependentReference = /\b(?:there|former|latter|that (?:school|program|company|job|role)|those|it)\b/i;
 
 function isEmployerStart(question: string): boolean {
@@ -53,15 +56,23 @@ function unavailableField(question: string): string | undefined {
 function focusFor(question: string): Pick<ProfileQuestion, "options" | "evidenceAnswer"> {
   if (/["`]/.test(question)) return { options: {} };
   if (/\b(?:openinference|tracing|telemetry)\b/i.test(question) &&
-      /\b(?:python|library|logs?|traces?)\b/i.test(question)) {
+      /\b(?:python|library|logs?|traces?)\b/i.test(question) &&
+      !coordination.test(question.replace(tracingCoordination, ""))) {
     return { options: { focusFactIds: ["current_role_evals"] } };
   }
 
   if (/\b(?:master(?:['\u2019]s)?|degree|graduate(?:d)?)\b/i.test(question)) {
     const graduate = facts.find((fact) => fact.id === "education_graduate");
     const institutions = graduate?.termGroups?.graduateInstitutions ?? [];
-    const named = institutions.filter((name) => question.toLowerCase().includes(name.toLowerCase()));
-    if (named.length === 1) {
+    const query = question.toLowerCase();
+    const named = institutions.filter((name) => query.includes(name.toLowerCase()));
+    const otherEducation = PROFILE_SECTIONS.find((section) => section.id === "education")
+      ?.facts.filter((fact) => fact.id !== graduate?.id) ?? [];
+    const otherInstitution = otherEducation.some((fact) => fact.terms.some((term) =>
+      query.includes(term.toLowerCase()),
+    ));
+    if (named.length === 1 && !otherInstitution &&
+        !/\b(?:before|after|while|between|compared)\b/i.test(question)) {
       const qualification = graduate?.text.split(/(?<=\.)\s+/)
         .find((sentence) =>
           sentence.toLowerCase().includes(named[0].toLowerCase()) &&
@@ -80,18 +91,28 @@ export function planProfileQuestions(
   const plannedQuestions = splitIndependentQuestions(input).flatMap((question) => {
     if (/["`]/.test(question)) return [question];
     const clauses = question.split(independentStart);
-    // Only split coordination where a standalone trailing request needs an
-    // explicit abstention. Keep references and ordinary compound facts intact.
-    if (clauses.length !== 2 || !unavailableField(clauses[1]) ||
-        dependentReference.test(clauses[1])) return [question];
-    return [clauses[0].replace(/[.,;!?\s]+$/, "") + "?", clauses[1]];
+    // Only split coordination where a clause needs an explicit abstention.
+    // Keep references and ordinary compound facts intact.
+    if (clauses.length === 2 && (unavailableField(clauses[0]) || unavailableField(clauses[1])) &&
+        !dependentReference.test(clauses[1])) {
+      return [clauses[0].replace(/[.,;!?\s]+$/, "") + "?", clauses[1]];
+    }
+    const shared = sharedQuestion.exec(question);
+    if (shared && !coordination.test(shared[2]) && !coordination.test(shared[3]) &&
+        !dependentReference.test(shared[3]) &&
+        (unavailableField(shared[2]) || unavailableField(shared[3]))) {
+      return [`${shared[1]}${shared[2]}?`,
+        `${shared[1]}${shared[3].replace(/^(?:his|her|their|the)\s+/i, "")}?`];
+    }
+    return [question];
   });
 
   // If a request could not be safely split, don't replace a whole compound
   // answer with a refusal just because one field in it is unavailable.
   return plannedQuestions.map((question) => {
     const compound = /\?\s+\S/.test(question) || independentStart.test(question);
-    const unavailable = compound ? undefined : unavailableField(question);
+    const joinedTopics = coordination.test(question.replace(/\b(?:month and year|year and month)\b/gi, ""));
+    const unavailable = compound || joinedTopics ? undefined : unavailableField(question);
     if (unavailable) {
       return { question, options: {}, refusal: `The public profile does not list ${unavailable}.` };
     }

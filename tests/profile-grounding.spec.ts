@@ -61,3 +61,25 @@ test("corrects an unsupported degree premise with the profile's actual record", 
     expect(plan.evidenceAnswer).not.toContain("Georgia Tech");
   }
 });
+
+test("preserves a known field after an unknown noun phrase", () => {
+  const parts = planProfileQuestions("What is his salary and current role?");
+  expect(parts).toHaveLength(2);
+  expect(parts[0].refusal).toContain("compensation");
+  expect(parts[1].refusal).toBeUndefined();
+  expect(parts[1].question).toBe("What is his current role?");
+});
+
+test("keeps profile context for a tracing and military request", () => {
+  const [part] = planProfileQuestions("Tell me about his Python tracing library and his military service.");
+  const { prompt } = buildTokenBoundedPrompt(part.question, part.options, tokenizer);
+  expect(prompt).toContain("OpenInference traces");
+  expect(prompt).toContain("Air Force and Space Force veteran");
+});
+
+test("does not redirect a degree question about RIT to a graduate institution", () => {
+  const [part] = planProfileQuestions("Which degree did he earn at RIT before studying at Johns Hopkins?");
+  expect(part.evidenceAnswer).toBeUndefined();
+  expect(buildTokenBoundedPrompt(part.question, part.options, tokenizer).prompt)
+    .toContain("B.S. in Mechanical Engineering");
+});
