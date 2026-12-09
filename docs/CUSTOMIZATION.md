@@ -84,8 +84,11 @@ is derived compatibility text.
 
 - Prioritize current role, experience, projects, education, recommendations,
   skills, then interests. Keep names/employers in facts and keywords. The prompt
-  builder always includes identity, retrieves facts using the question and recent
-  turns, and budgets context/history before trimming user input.
+  builder keeps identity and the full current question. It prioritizes matching
+  profile facts, then adds a contiguous suffix of recent exchanges that fit
+  the model's tokenizer limit. Earlier messages stay visible in the chat.
+- The profile warning appears only if relevant evidence cannot fit. Skipping
+  unrelated sections or older exchanges does not show a profile warning.
 
 - When changed facts invalidate question/history wording, update corresponding
   entries in `llm/persona/synthetic_data.py`. Scoring terms must express what each

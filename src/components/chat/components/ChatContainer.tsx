@@ -8,7 +8,6 @@ import { useReducedMotion } from "framer-motion";
 import { Trash2Icon, XIcon } from "lucide-react";
 
 import { MODEL_DOWNLOAD_SIZE_MB } from "@/config/models";
-import { getPersonalContextBudget } from "@/services/ai/contextProvider";
 import { useChatStore } from "@/stores/chatStore";
 import { Button } from "@/components/ui/button";
 import {
@@ -39,9 +38,7 @@ export function ChatContainer({ onClose }: ChatContainerProps): React.ReactEleme
     loadingMessage,
     startModelLoad,
   } = useModelManagement();
-  const actualProfileTrim = useChatStore((state) => state.trimmedProfileCharacters);
-  const trimmedProfileCharacters =
-    actualProfileTrim ?? getPersonalContextBudget().trimmedCharacters;
+  const trimmedProfileCharacters = useChatStore((state) => state.trimmedProfileCharacters) ?? 0;
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 

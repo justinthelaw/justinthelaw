@@ -1,8 +1,5 @@
 import { test, expect, type Page } from "./fixtures";
 import {
-  getPersonalContextBudget,
-} from "../src/services/ai/contextProvider";
-import {
   CHATBOT_CONFIG,
   GENERATION_STATUS_MESSAGES,
   PROFILE_SUBJECT,
@@ -482,21 +479,10 @@ test.describe("Chatbot UI Tests", () => {
     expect(userBubbleBox!.width).toBeLessThanOrEqual(scrollBox!.width);
   });
 
-  test("should show profile trim warning only when retrieval excludes sections", async ({
-    page,
-  }) => {
-    const personalContextBudget = getPersonalContextBudget();
-
+  test("does not show a profile warning before the worker reports a real trim", async ({ page }) => {
     await openChat(page);
-
-    if (personalContextBudget.isTrimmed) {
-      await expect(page.getByTestId("profile-trim-warning")).toBeVisible();
-    } else {
-      await expect(page.getByTestId("profile-trim-warning")).toHaveCount(0);
-      await expect(page.getByTestId("profile-trim-warning-tooltip")).toHaveCount(
-        0,
-      );
-    }
+    await expect(page.getByTestId("profile-trim-warning")).toHaveCount(0);
+    await expect(page.getByTestId("profile-trim-warning-tooltip")).toHaveCount(0);
   });
 
   test("uses the worker's actual profile trim warning and resets it on clear", async ({

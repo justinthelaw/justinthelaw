@@ -322,7 +322,7 @@ test.describe("Model prompt policy", () => {
     const tokenizer = { model_max_length: 155, encode };
     const { prompt, trimmedProfileCharacters } = buildTokenBoundedPrompt(question, {}, tokenizer);
 
-    expect(trimmedProfileCharacters).toBeGreaterThan(0);
+    expect(trimmedProfileCharacters).toBe(0);
 
     expect(encode(prompt).length).toBeLessThanOrEqual(tokenizer.model_max_length);
     expect(prompt).toContain("Johns Hopkins");
@@ -381,6 +381,54 @@ test.describe("Model prompt policy", () => {
       expect(prompt).toContain("Air Force and Space Force veteran");
       expect(prompt.endsWith(`Question:\n${question}\n\nAnswer:`)).toBe(true);
     }
+  });
+
+  test("gives the current question's facts priority over old conversation", () => {
+    const encode = (text: string): number[] => (text.match(/\S+/g) ?? []).map(() => 1);
+    const tokenizer = { model_max_length: 240, encode };
+    const question = "Which military service branches did Justin join and what are his hobbies?";
+    const conversationTurns: ConversationTurn[] = [
+      { role: "user", content: "old discussion " + "background ".repeat(180) },
+      { role: "assistant", content: "obsolete answer" },
+    ];
+    const result = buildTokenBoundedPrompt(question, { conversationTurns }, tokenizer);
+    expect(result.prompt).toContain("Air Force and Space Force veteran");
+    expect(result.prompt).toContain("hiking, running, and cooking");
+    expect(result.prompt).not.toContain("obsolete answer");
+    expect(result.prompt).not.toContain("old discussion");
+    expect(result.trimmedProfileCharacters).toBe(0);
+    expect(encode(result.prompt).length).toBeLessThanOrEqual(240);
+  });
+
+  test("keeps a contiguous recent suffix and does not backfill an older short exchange", () => {
+    const question = "What kind of games does Justin build?";
+    const encode = (text: string): number[] => (text.match(/\S+/g) ?? []).map(() => 1);
+    const conversationTurns: ConversationTurn[] = [
+      { role: "assistant", content: "orphaned reply" },
+      { role: "user", content: "ancient question" },
+      { role: "assistant", content: "ancient reply" },
+      { role: "user", content: "long middle question " + "middle ".repeat(250) },
+      { role: "assistant", content: "middle reply" },
+      { role: "user", content: "latest user question" },
+      { role: "assistant", content: "latest assistant reply" },
+    ];
+    const { prompt } = buildTokenBoundedPrompt(question, { conversationTurns }, { model_max_length: 175, encode });
+    expect(prompt).toContain("User: latest user question");
+    expect(prompt).toContain("Assistant: latest assistant reply");
+    for (const obsolete of ["orphaned reply", "ancient question", "ancient reply", "long middle question", "middle reply"]) {
+      expect(prompt).not.toContain(obsolete);
+    }
+    expect(encode(prompt).length).toBeLessThanOrEqual(175);
+  });
+
+  test("reports a real evidence trim when a requested section cannot fit", () => {
+    const encode = (text: string): number[] => {
+      const size = (text.match(/\S+/g) ?? []).length + (text.includes("Georgia Institute of Technology") ? 300 : 0);
+      return Array.from({ length: size }, () => 1);
+    };
+    const result = buildTokenBoundedPrompt("What graduate CS studies did Justin pursue?", {}, { model_max_length: 170, encode });
+    expect(result.trimmedProfileCharacters).toBeGreaterThan(0);
+    expect(encode(result.prompt).length).toBeLessThanOrEqual(170);
   });
 
   test("runs standalone questions separately without splitting a quoted or dependent question", () => {

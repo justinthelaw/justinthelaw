@@ -96,7 +96,7 @@
       {
         "id": "experience_veteran",
         "text": "Justin is a U.S. Air Force and Space Force veteran and one of the Space Force's first certified Supra Coders. He served as an officer.",
-        "keywords": ["air force", "space force", "veteran", "supra coders"],
+        "keywords": ["air force", "space force", "veteran", "supra coders", "service branches", "military branches"],
         "terms": ["Air Force", "Space Force", "Supra Coders"],
         "termGroups": {
           "serviceBranches": ["Air Force", "Space Force"]
