@@ -2,10 +2,17 @@
  * Model configuration for the in-browser chatbot.
  */
 
+import answerPolicy from "./profile-answer-policy.json" with { type: "json" };
+
 /**
  * HuggingFace model ID used by the browser worker.
  */
 export const MODEL_ID = "justinthelaw/teapot-profile-qa-browser-1024";
+
+/** Immutable candidate revision, available only in an opted-in preview build. */
+export const CANDIDATE_MODEL_REVISION = "84c8f306f5055d8d7b291c8ac469fa4d73270155";
+const useCandidate = process.env.NEXT_PUBLIC_PROFILE_MODEL_PREVIEW === "1";
+export const MODEL_REVISION = useCandidate ? CANDIDATE_MODEL_REVISION : "main";
 
 /**
  * User-friendly display name for the configured model.
@@ -15,10 +22,10 @@ export const MODEL_DISPLAY_NAME = "Profile-QA Teapot";
 /**
  * Approximate transfer size for one browser-compatible model dtype.
  *
- * The encoder and decoder artifacts are currently about 342 MB and 478 MB.
+ * The preview encoder and decoder are about 444 MB and 589 MB.
  * A dtype fallback can require downloading a second set of the same size.
  */
-export const MODEL_DOWNLOAD_SIZE_MB = 820;
+export const MODEL_DOWNLOAD_SIZE_MB = useCandidate ? 1034 : 820;
 
 export type ModelDtype = "fp32" | "int8" | "uint8" | "q4";
 
@@ -50,6 +57,6 @@ export function getDtypeFallbackOrder(preferredDtype: ModelDtype): ModelDtype[] 
 }
 
 /**
- * Conservative context length limit for the configured model.
+ * Application ceiling. The worker also honors the loaded tokenizer's limit.
  */
-export const MODEL_CONTEXT_LIMIT = 1024;
+export const MODEL_CONTEXT_LIMIT = useCandidate ? answerPolicy.contextLimit : 1024;

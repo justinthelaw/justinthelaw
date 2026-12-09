@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 import {
+  CANDIDATE_MODEL_REVISION,
   MODEL_CONTEXT_LIMIT,
   MODEL_ID,
+  MODEL_REVISION,
   getDeviceSpecificDtype,
   getDtypeFallbackOrder,
 } from "../src/config/models";
@@ -27,6 +29,7 @@ import {
   getPromptBudget,
 } from "../src/services/ai/contextProvider";
 import type { ConversationTurn } from "../src/types";
+import { splitIndependentQuestions } from "../src/services/ai/questionParts";
 import {
   loadModel,
   type GenerationPipelineFactory,
@@ -37,6 +40,7 @@ interface PipelineCall {
   task: Parameters<GenerationPipelineFactory>[0];
   modelId: string;
   dtype: string;
+  revision: unknown;
 }
 
 interface ProgressUpdate {
@@ -66,6 +70,7 @@ test.describe("Model dtype policy", () => {
       calls.push({
         task,
         modelId,
+        revision: options.revision,
         dtype: typeof options.dtype === "string" ? options.dtype : "unknown",
       });
 
@@ -79,6 +84,7 @@ test.describe("Model dtype policy", () => {
       {
         task: "text2text-generation",
         modelId: MODEL_ID,
+        revision: MODEL_REVISION,
         dtype: "int8",
       },
     ]);
@@ -94,7 +100,7 @@ test.describe("Model dtype policy", () => {
     ) => {
       const dtype =
         typeof options.dtype === "string" ? options.dtype : "unknown";
-      calls.push({ task, modelId, dtype });
+      calls.push({ task, modelId, dtype, revision: options.revision });
 
       if (dtype === "int8") {
         throw new Error("Failed to allocate memory buffer");
@@ -110,11 +116,13 @@ test.describe("Model dtype policy", () => {
       {
         task: "text2text-generation",
         modelId: MODEL_ID,
+        revision: MODEL_REVISION,
         dtype: "int8",
       },
       {
         task: "text2text-generation",
         modelId: MODEL_ID,
+        revision: MODEL_REVISION,
         dtype: "uint8",
       },
     ]);
@@ -163,9 +171,12 @@ test.describe("Model dtype policy", () => {
 });
 
 test.describe("Model prompt policy", () => {
-  test("uses the promoted profile-QA model as the single configured browser model", () => {
+  test("keeps the candidate behind the preview build flag", () => {
+    expect(CANDIDATE_MODEL_REVISION).toMatch(/^[a-f0-9]{40}$/);
+    const preview = process.env.NEXT_PUBLIC_PROFILE_MODEL_PREVIEW === "1";
+    expect(MODEL_REVISION).toBe(preview ? CANDIDATE_MODEL_REVISION : "main");
     expect(MODEL_ID).toBe("justinthelaw/teapot-profile-qa-browser-1024");
-    expect(MODEL_CONTEXT_LIMIT).toBe(1024);
+    expect(MODEL_CONTEXT_LIMIT).toBe(preview ? 1280 : 1024);
   });
 
   test("uses reusable resume section ids instead of person-specific ontology", () => {
@@ -261,9 +272,11 @@ test.describe("Model prompt policy", () => {
   });
 
   test("retrieves relevant education sections under a tight budget", () => {
+    // The full education section grew with the three schools and their credentials.
+    const contextLimit = 250;
     const budget = getPromptBudget(
       "What graduate CS studies did Justin pursue?",
-      { contextLimit: 220 },
+      { contextLimit },
     );
 
     expect(budget.selectedProfileSectionIds).toContain("identity");
@@ -271,7 +284,7 @@ test.describe("Model prompt policy", () => {
     expect(budget.selectedProfileSectionIds.length).toBeLessThan(
       PROFILE_SECTIONS.length,
     );
-    expect(budget.estimatedPromptTokens).toBeLessThanOrEqual(220);
+    expect(budget.estimatedPromptTokens).toBeLessThanOrEqual(contextLimit);
   });
 
   test("packs recent conversation turns into a 1024-token prompt", () => {
@@ -338,6 +351,50 @@ test.describe("Model prompt policy", () => {
       expect(tokenizer.encode(prompt).length).toBeLessThanOrEqual(tokenizer.model_max_length);
     });
   }
+
+  test("keeps compound education and career evidence ahead of the tokenizer boundary", () => {
+    const question = "What schools did Justin attend, and what did he do after the military?";
+    const encode = (text: string): number[] => [...text.matchAll(/\S+/g)].map(() => 1);
+    const tokenizer = { model_max_length: 512, encode };
+    const { prompt } = buildTokenBoundedPrompt(question, {}, tokenizer);
+    for (const term of ["Rochester Institute of Technology", "Johns Hopkins", "Georgia Tech", "Defense Unicorns"]) {
+      expect(prompt).toContain(term);
+    }
+    expect(encode(prompt).length).toBeLessThanOrEqual(512);
+    expect(prompt.endsWith(`Question:\n${question}\n\nAnswer:`)).toBe(true);
+  });
+
+  test("allows a longer prompt only when the loaded tokenizer supports it", () => {
+    const question = "Is Justin a veteran? What was his first job after separating from the military?";
+    const encode = (text: string): number[] => [...text.matchAll(/\S+|[^\w\s]/g)].map(() => 1);
+    const conversationTurns: ConversationTurn[] = Array.from({ length: 6 }, (_, index) => ({
+      role: index % 2 ? "assistant" : "user",
+      content: "prior turns may include several details about profile context ".repeat(4),
+    }));
+    const older = buildTokenBoundedPrompt(question, { conversationTurns, contextLimit: 1280 }, { model_max_length: 512, encode });
+    const newer = buildTokenBoundedPrompt(question, { conversationTurns, contextLimit: 1280 }, { model_max_length: 1280, encode });
+    expect(encode(older.prompt).length).toBeLessThanOrEqual(512);
+    expect(encode(newer.prompt).length).toBeGreaterThan(512);
+    expect(encode(newer.prompt).length).toBeLessThanOrEqual(1280);
+    for (const { prompt } of [older, newer]) {
+      expect(prompt).toContain("Defense Unicorns");
+      expect(prompt).toContain("Air Force and Space Force veteran");
+      expect(prompt.endsWith(`Question:\n${question}\n\nAnswer:`)).toBe(true);
+    }
+  });
+
+  test("runs standalone questions separately without splitting a quoted or dependent question", () => {
+    expect(splitIndependentQuestions("Is Justin a veteran? What was his first job after leaving the military?")).toEqual([
+      "Is Justin a veteran?",
+      "What was his first job after leaving the military?",
+    ]);
+    for (const question of [
+      "Where did Justin study and what degree did he earn?",
+      'What does "Where is he? What is his role?" mean?',
+      "Did he work at Defense Unicorns? What did he build there, and how did it help?",
+      "What did Justin study at Johns Hopkins? Did he graduate from there?",
+    ]) expect(splitIndependentQuestions(question)).toEqual([question]);
+  });
 
   test("does not send a partial question when it alone exceeds the model's token cap", () => {
     const tokenizer = {

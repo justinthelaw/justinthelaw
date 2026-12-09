@@ -13,6 +13,7 @@ import { GENERATION_PARAMS } from "@/config/prompts";
 import { createLogger, LOG_AREAS } from "@/utils";
 import { buildTokenBoundedPrompt, cleanInput } from "./contextProvider";
 import { loadModel, type LoadedGenerationPipeline } from "./modelLoader";
+import { planProfileQuestions } from "./profileGrounding";
 
 env.allowLocalModels = false;
 env.remoteHost = "https://huggingface.co";
@@ -103,44 +104,58 @@ self.addEventListener("message", async (event: MessageEvent<WorkerRequest>) => {
     }
 
     const generationParams = { ...GENERATION_PARAMS };
-    let streamedText = "";
-
     try {
-      const { prompt, trimmedProfileCharacters } = buildTokenBoundedPrompt(
-        cleanedInput,
-        { conversationTurns },
-        tokenizer,
+      const parts = planProfileQuestions(cleanedInput, conversationTurns).map((part) => {
+        const directAnswer = part.refusal ?? part.evidenceAnswer;
+        return directAnswer
+          ? { directAnswer, prompt: "", trimmedProfileCharacters: 0 }
+          : { directAnswer: undefined, ...buildTokenBoundedPrompt(part.question, part.options, tokenizer) };
+      });
+      const trimmedProfileCharacters = Math.max(
+        0,
+        ...parts.map((part) => part.trimmedProfileCharacters),
       );
       self.postMessage({ status: WorkerStatus.INITIATE, trimmedProfileCharacters });
-      const streamer = new TextStreamer(tokenizer, {
-        skip_prompt: true,
-        skip_special_tokens: true,
-        callback_function: (text: string) => {
+
+      let hasAnswer = false;
+      for (const { directAnswer, prompt } of parts) {
+        let streamedText = "";
+        const sendText = (text: string) => {
+          if (!text) return;
+          const separator = !streamedText && hasAnswer ? "\n\n" : "";
           streamedText += text;
-          self.postMessage({ status: WorkerStatus.STREAM, response: text });
-        },
-      });
-
-      const output = await loadedPipeline.generator(prompt, {
-        temperature: generationParams.temperature,
-        max_new_tokens: generationParams.maxTokens,
-        do_sample: false,
-        repetition_penalty: generationParams.repetitionPenalty,
-        top_k: generationParams.topK,
-        early_stopping: true,
-        streamer,
-      });
-
-      const generatedText =
-        (output as Text2TextGenerationOutput)[0]?.generated_text.trim() ?? "";
-
-      if (!generatedText) {
-        logger.warn("text2text-generation output completed without text");
-      } else if (!streamedText.trim()) {
-        self.postMessage({
-          status: WorkerStatus.STREAM,
-          response: generatedText,
+          self.postMessage({ status: WorkerStatus.STREAM, response: separator + text });
+        };
+        if (directAnswer) {
+          sendText(directAnswer);
+          hasAnswer = true;
+          continue;
+        }
+        const streamer = new TextStreamer(tokenizer, {
+          skip_prompt: true,
+          skip_special_tokens: true,
+          callback_function: sendText,
         });
+
+        const output = await loadedPipeline.generator(prompt, {
+          temperature: generationParams.temperature,
+          max_new_tokens: generationParams.maxTokens,
+          do_sample: false,
+          repetition_penalty: generationParams.repetitionPenalty,
+          top_k: generationParams.topK,
+          early_stopping: true,
+          streamer,
+        });
+
+        const generatedText =
+          (output as Text2TextGenerationOutput)[0]?.generated_text.trim() ?? "";
+        if (!generatedText) {
+          logger.warn("text2text-generation output completed without text");
+          if (!streamedText.trim()) sendText("The context does not say.");
+        } else if (!streamedText.trim()) {
+          sendText(generatedText);
+        }
+        hasAnswer ||= Boolean(streamedText.trim());
       }
     } catch (e) {
       self.postMessage({

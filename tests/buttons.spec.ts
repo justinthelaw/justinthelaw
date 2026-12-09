@@ -1,4 +1,5 @@
 import { test, expect, type Locator, type Page } from "./fixtures";
+import { MODEL_DOWNLOAD_SIZE_MB } from "../src/config/models";
 
 async function expectConciseTooltip(page: Page, control: Locator, topic: RegExp): Promise<void> {
   // Scroll events are queued after geometry updates. Drain them before focus
@@ -60,7 +61,7 @@ test("chat keeps download consent simple and labels every action", async ({ page
   const consent = page.getByTestId("model-download-consent");
   const copy = (await consent.innerText()).trim();
   expect(copy.split(/\s+/).length).toBeLessThanOrEqual(35);
-  expect(copy).toMatch(/820 MB/);
+  expect(copy).toContain(`${MODEL_DOWNLOAD_SIZE_MB} MB`);
   expect(copy).toMatch(/fallback/i);
   expect(copy).toMatch(/browser/i);
   await expectConciseTooltip(page, page.getByTestId("model-load-button"), /chat/i);

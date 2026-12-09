@@ -94,11 +94,21 @@ is derived compatibility text.
 
 ## Browser model and responses
 
+- Explicit requests for unpublished fields get an abstention. If an
+  independent clause asks for one alongside a supported fact, the worker
+  answers the supported clause and says which information is missing.
+- Tracing questions use the relevant profile fact. For a precise credential
+  question, the worker can quote the canonical qualification rather than
+  amplify a false premise. It leaves linked follow-ups intact.
+
 `src/config/models.ts` currently selects
-`justinthelaw/teapot-profile-qa-browser-1024`, a 1024-token context limit, and an
-approximate 820 MB download for one dtype. Consent also discloses a possible
-similarly sized compatibility fallback. Automatic loading tries `int8`, then
-`uint8`; `q4` is excluded from automatic fallback.
+`justinthelaw/teapot-profile-qa-browser-1024`. The default download is about
+820 MB per dtype, and its tokenizer limits input to 512 tokens.
+
+- Set `NEXT_PUBLIC_PROFILE_MODEL_PREVIEW=1` at build time to test the pinned
+  compound-QA candidate: 1,280 input tokens and about 1,034 MB per dtype.
+- Automatic loading tries `int8`, then the similarly sized `uint8` fallback.
+  Consent discloses both transfers.
 
 `GENERATION_PARAMS` in `src/config/prompts.ts` supplies `maxTokens`,
 `repetitionPenalty`, `temperature`, and `topK`. The worker currently sets
@@ -109,4 +119,4 @@ A model-task change also requires compatible loader and worker changes.
   [local pipeline and promotion gate](../llm/AGENTS.md#promotion-gate) to train,
   evaluate, export, and verify a replacement. Pass embedded-tensor `int8`/`uint8`
   artifact checks and desktop/mobile Chromium smoke checks before changing
-  `MODEL_ID`; keep context and download-size settings accurate.
+  `MODEL_ID` or `MODEL_REVISION`; keep context and download-size settings accurate.

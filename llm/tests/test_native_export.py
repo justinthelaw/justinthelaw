@@ -288,3 +288,62 @@ def test_native_export_runs_initial_and_cached_decoder_offline(
     (browser_dir / "onnx" / "encoder_model.onnx.data").write_bytes(b"not browser-safe")
     with pytest.raises(RuntimeError, match="external data"):
         reject_external_data_files(browser_dir)
+
+
+def test_staged_cpu_export_produces_self_contained_precisions(tiny_model, tmp_path):
+    from llm.persona.export_cpu import export
+
+    model, model_dir = tiny_model
+    output = tmp_path / "browser-staged"
+    export(model_dir, output)
+    merged_lineage = json.loads((model_dir / LINEAGE_FILENAME).read_text())
+    validate_artifact_lineage(
+        output, source_lineage=merged_lineage, stage="browser",
+        required_parent_stages=BROWSER_PARENT_ARTIFACT_STAGES,
+    )
+    ids = np.array([[2, 3, 1]], dtype=np.int64)
+    mask = np.ones_like(ids)
+    for dtype in ("int8", "uint8"):
+        encoder_path = output / "onnx" / f"encoder_model_{dtype}.onnx"
+        decoder_path = output / "onnx" / f"decoder_model_merged_{dtype}.onnx"
+        _assert_self_contained_model(encoder_path)
+        _assert_self_contained_model(decoder_path)
+        hidden, = _session(encoder_path).run(None, {"input_ids": ids, "attention_mask": mask})
+        assert hidden.shape == (1, 3, model.config.d_model)
+        decoder = _session(decoder_path)
+        cache = [arg.name for arg in decoder.get_inputs() if arg.name.startswith("past_key_values.")]
+        assert len(cache) == model.config.num_decoder_layers * 4
+        empty = {
+            key: np.zeros((1, model.config.num_heads, 0, model.config.d_kv), dtype=np.float32)
+            for key in cache
+        }
+        feed = {
+            "input_ids": np.array([[0]], dtype=np.int64),
+            "encoder_hidden_states": hidden,
+            "encoder_attention_mask": mask,
+            "use_cache_branch": np.array([False]),
+            **empty,
+        }
+        first, *present = decoder.run(None, feed)
+        cached_feed = {
+            arg.name.replace("present.", "past_key_values.", 1): tensor
+            for arg, tensor in zip(decoder.get_outputs()[1:], present)
+        }
+        next_token = np.argmax(first[:, -1, :], axis=-1).reshape(1, 1).astype(np.int64)
+        second, *_ = decoder.run(
+            None, {**feed, "input_ids": next_token, "use_cache_branch": np.array([True]),
+                   **cached_feed}
+        )
+        assert first.shape == second.shape == (1, 1, model.config.vocab_size)
+        assert np.isfinite(first).all() and np.isfinite(second).all()
+
+
+def test_staged_export_rejects_symlink_alias_into_input(tmp_path):
+    from llm.persona.export_cpu import export
+
+    source = tmp_path / "source"
+    source.mkdir()
+    alias = tmp_path / "alias"
+    alias.symlink_to(source, target_is_directory=True)
+    with pytest.raises(RuntimeError, match="must not overlap"):
+        export(source, alias / "browser")

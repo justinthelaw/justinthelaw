@@ -2,8 +2,7 @@
 
 Use the [repository documentation style](../AGENTS.md#documentation-style).
 
-Local NVIDIA training and promotion for the browser's 1024-token Profile-QA
-model. See [root instructions](../AGENTS.md) and [system flow](../docs/DIAGRAMS.md).
+CPU and NVIDIA training, evaluation, and browser Profile-QA model promotion. See [root instructions](../AGENTS.md) and [system flow](../docs/DIAGRAMS.md).
 Generated datasets, checkpoints, weights, ONNX files, and reports stay ignored.
 
 ## Scope and Inputs
@@ -27,9 +26,7 @@ Generated datasets, checkpoints, weights, ONNX files, and reports stay ignored.
 ## Environments and Checks
 
 Use repository-pinned Python (`.python-version`) and uv
-(`.github/workflows/llm.test.yml`). Training requires visible NVIDIA devices or
-container passthrough; CUDA-enabled PyTorch wheels suffice without `nvcc` unless
-a dependency compiles CUDA extensions. The smaller export environment uses
+(`.github/workflows/llm.test.yml`). The GPU path requires visible NVIDIA devices or container passthrough. CUDA-enabled PyTorch wheels suffice without `nvcc` unless a dependency compiles CUDA extensions. The CPU path needs no CUDA. The smaller export environment uses
 native `torch.export` and ONNX Runtime, without Optimum.
 
 ```bash
@@ -144,3 +141,35 @@ passes. Packaging checks metric gates before replacing either payload.
 | Multi-turn | >=80% on validation and test |
 | Browser | 900-1024 token smoke in desktop Chromium and Mobile Chrome; no worker crash |
 | ONNX | Both int8/uint8 variants; all tensor data embedded, no external sidecars |
+
+## CPU compound-QA candidate
+
+Use this experimental path on a CPU cloud VM with AVX-512 BF16 and about
+10 GiB RAM. It trains a new adapter on the pinned Teapot base, not on the
+deployed ONNX files. Use `--float32` for a CPU without native BF16, and keep
+that setting unchanged on resume.
+
+```bash
+python -m llm.persona.compound_data --output llm/data/compound_qa.jsonl
+python -m llm.persona.train_cpu --output llm/runs/compound --steps 144 \
+  --checkpoint-every 48 --validation-size 36
+python -m llm.persona.train_cpu --output llm/runs/compound --validation-size 36 \
+  --evaluate --merge llm/merged/compound
+python -m llm.persona.export_cpu llm/merged/compound llm/onnx/compound-browser
+```
+
+- `--model` accepts only a local download matching the pinned weight,
+  configuration, and tokenizer hashes. Recipes and raw checkpoints stay local.
+- Checkpoints use the validation split; `--resume` continues an interrupted
+  run. `--evaluate --merge llm/merged/compound` evaluates the selected
+  checkpoint and saves merged tensors and tokenizer for local export.
+- The staged exporter releases each full-precision graph before exporting the
+  next and quantizes one static weight matrix at a time. Intermediate tensors
+  stay local; final int8/uint8 files embed
+  weights and share decoder initializers. Validate these candidates before upload.
+- Report answer completeness, refusal, chronological accuracy, and the three
+  loss splits. Use the deployed int8 browser model as a separate baseline.
+- Use a Hugging Face PR for experimental artifacts; verify hashes and set
+  `NEXT_PUBLIC_PROFILE_MODEL_PREVIEW=1` at build time to test the pinned
+  1,280-token candidate. The default still uses the released 512-token
+  tokenizer. Preview publication does not clear the promotion gate.

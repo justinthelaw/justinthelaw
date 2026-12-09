@@ -111,7 +111,8 @@ def _export_graph(
     output_axes: dict[str, dict[int, str]],
     *,
     variadic_start: int | None = None,
-) -> onnx.ModelProto:
+    staged: bool = False,
+) -> onnx.ModelProto | None:
     # Match the forward argument tree, including the decoder's variadic cache.
     # Reuse named dimensions so shared batch/source/cache lengths stay related.
     dimensions = {
@@ -136,8 +137,12 @@ def _export_graph(
         opset_version=18,
         input_names=list(input_axes),
         output_names=list(output_axes),
-        external_data=False,
+        external_data=staged,
+        optimize=not staged,
     )
+    if staged:
+        onnx.checker.check_model(str(path))
+        return None
     graph = onnx.load(path, load_external_data=False)
     onnx.checker.check_model(graph)
     return graph
@@ -146,6 +151,8 @@ def _export_graph(
 def _merge_decoders(
     initial: onnx.ModelProto,
     cached: onnx.ModelProto,
+    *,
+    validate: bool = True,
 ) -> onnx.ModelProto:
     """Select initial/cached execution with ONNX If and share identical weights."""
     weights: dict[bytes, onnx.TensorProto] = {}
@@ -190,22 +197,30 @@ def _merge_decoders(
     merged = helper.make_model(
         graph, opset_imports=list(initial.opset_import), ir_version=initial.ir_version,
     )
-    onnx.checker.check_model(merged, full_check=True)
+    if validate:
+        onnx.checker.check_model(merged, full_check=True)
     return merged
 
 
-def export_t5(model_dir: Path, output_dir: Path) -> None:
-    """Export a local merged T5 without fetching weights or executing remote code."""
+def _load_local_t5(model_dir: Path) -> T5ForConditionalGeneration:
     config = AutoConfig.from_pretrained(model_dir, local_files_only=True)
     if not isinstance(config, T5Config):
         raise ValueError("Native browser export requires a T5 model")
-    model = T5ForConditionalGeneration.from_pretrained(
+    return T5ForConditionalGeneration.from_pretrained(
         model_dir,
         config=config,
         local_files_only=True,
         attn_implementation="eager",
         dtype=torch.float32,
     ).eval()
+
+def export_t5(
+    model_dir: Path,
+    output_dir: Path,
+    stage: Literal["encoder", "initial", "cached"] | None = None,
+) -> None:
+    """Export the full browser model, or one external-data intermediate graph."""
+    model = _load_local_t5(model_dir)
     encoder_axes = {
         "input_ids": {0: "batch_size", 1: "encoder_sequence_length"},
         "attention_mask": {0: "batch_size", 1: "encoder_sequence_length"},
@@ -215,14 +230,36 @@ def export_t5(model_dir: Path, output_dir: Path) -> None:
         "encoder_hidden_states": {0: "batch_size", 1: "encoder_sequence_length"},
         "encoder_attention_mask": {0: "batch_size", 1: "encoder_sequence_length"},
     }
-    cache_axes = _cache_axes(config.num_decoder_layers, "past_key_values")
+    cache_axes = _cache_axes(model.config.num_decoder_layers, "past_key_values")
     output_axes = {
         "logits": {0: "batch_size", 1: "decoder_sequence_length"},
-        **_cache_axes(config.num_decoder_layers, "present"),
+        **_cache_axes(model.config.num_decoder_layers, "present"),
     }
     ids = torch.zeros((2, 3), dtype=torch.long)
     mask = torch.ones_like(ids)
     decoder_ids = torch.zeros((2, 2), dtype=torch.long)
+    if stage is not None:
+        target = output_dir / f"{stage}.onnx"
+        with torch.no_grad():
+            if stage == "encoder":
+                _export_graph(
+                    _Encoder(model), (ids, mask), target, encoder_axes,
+                    {"last_hidden_state": {0: "batch_size", 1: "encoder_sequence_length"}},
+                    staged=True,
+                )
+            else:
+                hidden = torch.zeros((ids.shape[0], ids.shape[1], model.config.d_model))
+                decoder = _Decoder(model)
+                inputs = (decoder_ids, hidden, mask)
+                if stage == "initial":
+                    _export_graph(decoder, inputs, target, decoder_axes, output_axes, staged=True)
+                else:
+                    past = decoder(*inputs)[1:]
+                    _export_graph(
+                        decoder, (*inputs, *past), target, {**decoder_axes, **cache_axes},
+                        output_axes, variadic_start=len(decoder_axes), staged=True,
+                    )
+        return
     with torch.no_grad(), tempfile.TemporaryDirectory(dir=output_dir) as temporary:
         encoder = _Encoder(model)
         _export_graph(
@@ -241,6 +278,7 @@ def export_t5(model_dir: Path, output_dir: Path) -> None:
             {**decoder_axes, **cache_axes}, output_axes,
             variadic_start=len(decoder_axes),
         )
+        assert initial is not None and cached is not None
         onnx.save_model(
             _merge_decoders(initial, cached), output_dir / "decoder_model_merged.onnx"
         )
