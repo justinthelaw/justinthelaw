@@ -6,6 +6,8 @@ import type { ConversationTurn } from "@/types";
 const facts = new Map(PROFILE_SECTIONS.flatMap(({ facts }) => facts.map((fact) => [fact.id, fact] as const)));
 const undergraduateInstitution = /\b(?:rit|rochester institute of technology)\b/i;
 const education = /\b(?:rit|rochester institute of technology|undergrad(?:uate)?|bachelor(?:'s)?|major(?:ed)? in)\b/i;
+const enrollmentEvent = /\b(?:(?:start(?:ed)?|begin|began|finish(?:ed)?|end(?:ed)?) (?:at|(?:his )?(?:undergrad(?:uate)?(?: studies| program| degree)?|bachelor(?:'s)?(?: degree)?))|(?:attend(?:ed)?|enroll(?:ed)?|graduate(?:d)?) (?:at|from|in)|terminal month|(?:rit|rochester institute of technology) (?:start date|graduation date))\b/i;
+const undergraduateField = /\b(?:major(?:ed)? in|(?:did|does) (?:justin|he) stud(?:y|ied)|(?:what|which) degree|which (?:university|school).*bachelor|was (?:justin's|his) bachelor(?:'s)? in)\b/i;
 const hopkins = /\bjohns hopkins\b/i;
 const georgiaTech = /\bgeorgia (?:tech|institute of technology)\b/i;
 const pastEmployer = /\b(?:defense unicorns|(?:after|out of|leaving|separat\w* from) (?:the |his )?(?:military|service)|between his military tenure and openai)\b/i;
@@ -83,8 +85,8 @@ export function directProfileEvidence(question: string): string | undefined {
     return evidence("identity_location");
   }
   if (!hopkins.test(question) && !georgiaTech.test(question) && education.test(question) &&
-      /^(?:when\b|what (?:did|month|year|was the terminal|degree)|which (?:degree|university|school)|was (?:justin's|his) bachelor(?:'s)? in)/i.test(question) &&
-      /\b(?:degree|graduate|when|start|began|month|year|major|bachelor|study|finish|end)\b/i.test(question)) {
+      (enrollmentEvent.test(question) || undergraduateField.test(question)) &&
+      !/\b(?:employ(?:ment|ed)?|intern(?:ship)?|teach(?:ing)?|taught|faculty|professor|instructor|ceremony)\b/i.test(question)) {
     return evidence("education_rit");
   }
   if (pastEmployer.test(question) && !/\b(?:now|today|currently)\b/i.test(question) &&

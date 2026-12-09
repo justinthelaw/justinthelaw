@@ -75,3 +75,16 @@ test("streams shared canonical evidence only once across separate clauses", () =
   expect(answerParts).toHaveLength(1);
   expect(answerParts[0].evidenceAnswer).toMatch(/OpenAI Foundation.*University of Chicago/);
 });
+
+test("does not repurpose enrollment dates as teaching or internship dates", () => {
+  for (const question of [
+    "When did Justin start teaching at Rochester Institute of Technology?",
+    "When did Justin start his undergraduate internship?",
+  ]) {
+    const [part] = planProfileQuestions(question);
+    expect(part.evidenceAnswer).toBeUndefined();
+    expect(part.refusal).toMatch(/does not list/);
+  }
+  expect(planProfileQuestions("When did Justin start at Rochester Institute of Technology?")[0].evidenceAnswer)
+    .toContain("August 2014");
+});

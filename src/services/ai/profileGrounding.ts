@@ -54,6 +54,14 @@ function isEmployerStart(question: string): boolean {
 function unavailableField(question: string): string | undefined {
   if (/["`]/.test(question)) return undefined;
   if (isEmployerStart(question)) return "an exact employment start date";
+  if (dateQuestion.test(question)) {
+    if (/\b(?:teach(?:ing)?|taught|faculty|professor|instructor)\b/i.test(question) &&
+        /\b(?:rit|rochester institute of technology|johns hopkins|georgia (?:tech|institute of technology))\b/i.test(question)) {
+      return "a teaching appointment date";
+    }
+    if (/\bintern(?:ship)?\b/i.test(question)) return "an internship date";
+  }
+
   return unavailableFields.find(([pattern]) => pattern.test(question))?.[1];
 }
 
