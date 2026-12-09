@@ -155,41 +155,43 @@ test.describe('Homepage E2E Tests', () => {
     expect(layout.height / layout.rootFontSize).toBeGreaterThan(37.5);
   });
 
-  test("should retain the configured profile description when GitHub fails", async ({
-    page,
-  }) => {
-    await page.route(
-      `https://api.github.com/users/${SITE_CONFIG.githubUsername}`,
-      async (route) => {
-        await route.fulfill({ status: 503, body: "Service Unavailable" });
-      },
+  for (const status of [403, 503]) {
+    test(`uses the exact saved GitHub bio when the API returns ${status}`, async ({ page }) => {
+      const url = `https://api.github.com/users/${SITE_CONFIG.githubUsername}`;
+      await page.route(url, (route) => route.fulfill({
+        status,
+        body: "Unavailable",
+        headers: { "access-control-allow-origin": "*" },
+      }));
+      const received = page.waitForResponse((response) => response.url() === url);
+      await page.goto("/");
+      expect((await received).status()).toBe(status);
+      await expect(page.getByTestId("github-bio")).toHaveText(SITE_CONFIG.githubBioFallback);
+    });
+  }
+
+  test("renders the live GitHub bio verbatim when it differs from the fallback", async ({ page }) => {
+    const liveBio = 'A "full-stack" engineer - from bare metal to applications!';
+    await page.route(`https://api.github.com/users/${SITE_CONFIG.githubUsername}`, (route) =>
+      route.fulfill({
+        json: { bio: liveBio },
+        headers: { "access-control-allow-origin": "*" },
+      }),
     );
     await page.goto("/");
-
-    const bioElement = page.getByTestId("github-bio");
-    await expect(bioElement).toBeVisible();
-    await expect(bioElement).toHaveText(SITE_CONFIG.profileDescription);
+    await expect(page.getByTestId("github-bio")).toHaveText(liveBio);
   });
 
-  test("should retain the portfolio description when the GitHub bio differs", async ({
-    page,
-  }) => {
-    const liveBio = "Live GitHub profile description";
-    await page.route(
-      `https://api.github.com/users/${SITE_CONFIG.githubUsername}`,
-      async (route) => {
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: JSON.stringify({ bio: liveBio }),
-        });
-      },
-    );
+  test("retains the fallback when GitHub has no usable bio", async ({ page }) => {
+    const url = `https://api.github.com/users/${SITE_CONFIG.githubUsername}`;
+    await page.route(url, (route) => route.fulfill({
+      json: { bio: "   " },
+      headers: { "access-control-allow-origin": "*" },
+    }));
+    const received = page.waitForResponse((response) => response.url() === url);
     await page.goto("/");
-
-    await expect(page.getByTestId("github-bio")).toHaveText(
-      SITE_CONFIG.profileDescription,
-    );
+    expect((await received).ok()).toBe(true);
+    await expect(page.getByTestId("github-bio")).toHaveText(SITE_CONFIG.githubBioFallback);
   });
 
   test("should expose canonical and social share metadata", async ({ page }) => {

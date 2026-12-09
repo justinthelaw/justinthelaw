@@ -43,7 +43,7 @@ export async function fetchGitHubBio(
 ): Promise<string> {
   try {
     const user = await fetchGitHubUser(username);
-    return user.bio || fallbackMessage;
+    return typeof user.bio === "string" && user.bio.trim() ? user.bio : fallbackMessage;
   } catch (error) {
     logger.warn(`failed to fetch bio for ${username}:`, error);
     return fallbackMessage;
