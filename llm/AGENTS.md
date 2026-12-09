@@ -169,5 +169,7 @@ python -m llm.persona.export_cpu llm/merged/compound llm/onnx/compound-browser
   weights and share decoder initializers. Validate these candidates before upload.
 - Report answer completeness, refusal, chronological accuracy, and the three
   loss splits. Use the deployed int8 browser model as a separate baseline.
-- The application caps input at 1,280 tokens, but the deployed tokenizer still
-  caps at 512. Claim a larger live limit only after verified browser promotion.
+- Use a Hugging Face PR for experimental artifacts; verify hashes and set
+  `NEXT_PUBLIC_PROFILE_MODEL_PREVIEW=1` at build time to test the pinned
+  1,280-token candidate. The default still uses the released 512-token
+  tokenizer. Preview publication does not clear the promotion gate.

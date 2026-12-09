@@ -8,6 +8,7 @@ import {
   PROFILE_SUBJECT,
   createGenerationStatusMessages,
 } from "../src/config";
+import { MODEL_DOWNLOAD_SIZE_MB } from "../src/config/models";
 import { MAX_SINGLE_MESSAGE_LENGTH } from "../src/config/prompts";
 
 const HELD_LOADING_MESSAGE = "Downloading model... 83%";
@@ -259,7 +260,7 @@ test.describe("Chatbot UI Tests", () => {
     await openChatWithoutLoading(page);
 
     await expect(page.getByTestId("model-download-consent")).toContainText(
-      /downloads about 820 MB/i,
+      `Downloads about ${MODEL_DOWNLOAD_SIZE_MB} MB`,
     );
     await expect(page.getByTestId("model-load-button")).toBeVisible();
 

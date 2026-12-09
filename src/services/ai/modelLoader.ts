@@ -10,6 +10,7 @@ import {
 } from "@huggingface/transformers";
 import {
   MODEL_ID,
+  MODEL_REVISION,
   getDeviceSpecificDtype,
   getDtypeFallbackOrder,
 } from "@/config/models";
@@ -212,6 +213,7 @@ export async function loadModel(
     const pipelineOptions: Record<string, unknown> = {
       dtype,
       device: "wasm",
+      revision: MODEL_REVISION,
       progress_callback: (progressData: unknown) => {
         if (typeof progressData !== "object" || progressData === null) {
           return;
@@ -270,7 +272,7 @@ export async function loadModel(
     } catch (error) {
       const normalizedError = normalizeLoadError(error);
       const fallbackHint = normalizedError.isLikelyMemoryError
-        ? "Likely memory/runtime pressure. Trying lower-memory dtype fallback."
+        ? "Likely memory/runtime pressure. Trying the compatibility fallback."
         : "Trying next dtype fallback option.";
 
       logger.error(

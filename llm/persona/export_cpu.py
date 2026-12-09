@@ -35,8 +35,11 @@ def _run(stage: str, source: Path, target: Path) -> None:
     dtype = stage.removeprefix("merge-")
     initial = onnx.load(source / f"initial-{dtype}.onnx", load_external_data=False)
     cached = onnx.load(source / f"cached-{dtype}.onnx", load_external_data=False)
-    merged = _merge_decoders(initial, cached)
+    merged = _merge_decoders(initial, cached, validate=False)
+    del initial, cached
     onnx.save_model(merged, target)
+    del merged
+    onnx.checker.check_model(str(target), full_check=True)
 
 
 def export(model: Path, output: Path) -> None:

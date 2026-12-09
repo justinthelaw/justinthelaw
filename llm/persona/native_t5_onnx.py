@@ -151,6 +151,8 @@ def _export_graph(
 def _merge_decoders(
     initial: onnx.ModelProto,
     cached: onnx.ModelProto,
+    *,
+    validate: bool = True,
 ) -> onnx.ModelProto:
     """Select initial/cached execution with ONNX If and share identical weights."""
     weights: dict[bytes, onnx.TensorProto] = {}
@@ -195,7 +197,8 @@ def _merge_decoders(
     merged = helper.make_model(
         graph, opset_imports=list(initial.opset_import), ir_version=initial.ir_version,
     )
-    onnx.checker.check_model(merged, full_check=True)
+    if validate:
+        onnx.checker.check_model(merged, full_check=True)
     return merged
 
 
