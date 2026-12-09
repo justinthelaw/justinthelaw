@@ -130,7 +130,7 @@ export function planProfileQuestions(
     if (unavailable) {
       return { question, options: {}, refusal: `The public profile does not list ${unavailable}.` };
     }
-    const direct = directProfileEvidence(question);
+    const direct = compound ? undefined : directProfileEvidence(question);
     if (direct) return { question, options: {}, evidenceAnswer: direct };
 
     const { options, evidenceAnswer } = compound

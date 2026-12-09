@@ -93,7 +93,7 @@ const explicitTitle = new RegExp(
   `^(?:(?:what is|what's) ${possessive} (?:current (?:job title|title|job|role|employer)|(?:job|role|title|employer) (?:now|today))(?: at ${currentEmployer})?|is ${possessive} current title (?:a |an )?${previousTitle}(?: at ${currentEmployer})?)[?.]?$`, "i",
 );
 const currentScope = new RegExp(
-  `^what (?:does ${possessive} current (?:job|role) (?:involve|entail)|are the (?:duties|responsibilities) of ${possessive} current (?:job|role))[?.]?$`, "i",
+  `^what (?:does ${possessive} current (?:job|role) (?:involve|entail)|are the (?:duties|responsibilities) of ${possessive} current (?:job|role))[?.]?$|^how does ${subject} help enterprise teams[?.]?$`, "i",
 );
 const personalNameQuestion = new RegExp(
   `^(?:what is|what's) (?:${possessive} full name|the full name of ${subjectNames})(?: on this (?:site|profile))?[?.]?$`, "i",
@@ -136,8 +136,16 @@ const employerNounDate = new RegExp(`\\b${allEmployers}(?:'s)?\\s+start date[?.]
 const employerAfterVerb = new RegExp(`^${allEmployers}(?=[\\s?.!,]|$)`, "i");
 const startTarget = /\b(?:start(?:ed)?|join(?:ed)?|began|begin)(?:\s+(?:work|working))?(?:\s+(?:at|with|for))?\s+(.+)/i;
 const nonAtomic = /\b(?:and|or|as well as|then|versus)\b|[?;]\s*\S/i;
-const profileQuestion = /^(?:what|when|where|who|which|is|was|did|does|has|tell|give|name|compare|contrast|whether)\b/i;
-const publicBenefit = /\b(?:weather forecasting|weather research|public[- ]benefit|volunteer work)\b/i;
+const profileQuestion = /^(?:what|when|where|who|which|is|was|did|does|has|tell|give|name|compare|contrast|whether|how)\b/i;
+const advisoryWork = `(?:public[- ]benefit|volunteer|advisory) work`;
+const publicBenefit = new RegExp(`\\b(?:weather forecasting|weather research|${advisoryWork})\\b`, "i");
+const volunteerField = new RegExp(
+  `^(?:what (?:problem|topic) did ${possessive} ${advisoryWork} focus on|which organization enabled ${possessive} ${advisoryWork}|what was the lab's university|which university lab did ${subject} advis(?:e|e for)|what (?:is|was) ${possessive} ${advisoryWork}|(?:(?:does|did) ${subject} advise(?: anyone)?|whether ${subject} advises) on weather forecasting)[?.]?$`, "i",
+);
+const reversedAdvisoryRole = new RegExp(
+  `^what did (?:the )?[^?,;]{1,60} lab advise ${object} to change about ${possessive} weather research[?.]?$`, "i",
+);
+const volunteerUnknowns = /^(?:what|which) (awards|challenges)\b/i;
 
 function evidence(...ids: string[]): string | undefined {
   const selected = ids.map((id) => facts.get(id)?.text);
@@ -165,6 +173,8 @@ export function unavailableEntityField(question: string): string | undefined {
       return `${namedStudy ? "studies" : "enrollment dates"} at ${institution}`;
     }
   }
+  const volunteerField = publicBenefit.test(question) && volunteerUnknowns.exec(question)?.[1];
+  if (volunteerField) return `${volunteerField} from the advisory work`;
   const relative = relativeService.exec(question)?.[1];
   if (relative) return `${relative}'s military service`;
   const employer = roleAfterEmployer.exec(question)?.[1];
@@ -279,9 +289,7 @@ export function directProfileEvidence(question: string): string | undefined {
   if (/\btracing standard\b/i.test(question) && /\b(?:python|tracing package|tracing library)\b/i.test(question)) {
     return evidence("current_role_evals");
   }
-  if ((publicBenefit.test(question) || /\b(?:the lab's university|which university lab)\b/i.test(question)) &&
-      /\b(?:advis\w*|focus|organization|work|university|problem)\b/i.test(question) &&
-      !/\b(?:when|budget|amount|email|how long|cost|apply|contact|paid|impact|results|how many)\b/i.test(question)) {
+  if (volunteerField.test(question) || reversedAdvisoryRole.test(question)) {
     return evidence("experience_public_benefit");
   }
   if (/\bstrengths?\b/i.test(question) && /\b(?:designing systems|kind of delivery)\b/i.test(question)) return evidence("skills_strengths");

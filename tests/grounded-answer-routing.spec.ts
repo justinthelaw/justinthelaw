@@ -216,3 +216,27 @@ test("does not reuse Justin's education for someone else", () => {
   expect(planProfileQuestions("What degree did Justin earn at RIT?")[0].evidenceAnswer)
     .toContain("Mechanical Engineering");
 });
+
+test("keeps both parts of a compound prompt that cannot safely split", () => {
+  const question = "Where is Justin based, how does he approach difficult customer conversations?";
+  const [part] = planProfileQuestions(question);
+  expect(part.question).toBe(question);
+  expect(part.evidenceAnswer).toBeUndefined();
+  expect(part.refusal).toBeUndefined();
+  const supported = planProfileQuestions("Where is Justin based, how does he help enterprise teams?");
+  expect(supported[0].evidenceAnswer).toContain("New York");
+  expect(supported[1].evidenceAnswer).toContain("helps enterprise teams");
+});
+
+test("advisory evidence is not an answer about awards or challenges", () => {
+  for (const question of [
+    "What awards has his public-benefit work won?",
+    "What challenges did Justin face in his volunteer work?",
+  ]) {
+    const [part] = planProfileQuestions(question);
+    expect(part.evidenceAnswer).toBeUndefined();
+    expect(part.refusal).toMatch(/does not list.*(?:awards|challenges)/);
+  }
+  expect(planProfileQuestions("What problem did his public-benefit work focus on?")[0].evidenceAnswer)
+    .toContain("weather forecasting");
+});
