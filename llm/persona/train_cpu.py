@@ -1,0 +1,197 @@
+"""Checkpointed CPU LoRA SFT for compound profile-QA, from the pinned Teapot base."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import random
+import time
+from collections import defaultdict
+from pathlib import Path
+
+from .compound_data import ANSWER_POLICY, format_prompt, generate, score
+from .config import PRIMARY_BASE_MODEL_ID, PRIMARY_BASE_MODEL_REVISION
+
+
+BASE_WEIGHTS_SHA256 = "e8c0c3490aba7e36306280238bfb54f81853ce06f25f6e3fd573b28e8a1fd9e2"
+BASE_CONFIG_SHA256 = "ca8176c4979b1d26ff8498e32156cf85d98285189d21b5cb3c5bb4a4add9cef2"
+BASE_TOKENIZER_SHA256 = "f5dfec163765e18e270537fe896c49f5fad74db1525641d9b255a3008b999596"
+
+
+def validate_local_base(path: Path) -> None:
+    for name, expected in (
+        ("model.safetensors", BASE_WEIGHTS_SHA256),
+        ("config.json", BASE_CONFIG_SHA256),
+        ("tokenizer.json", BASE_TOKENIZER_SHA256),
+    ):
+        with (path / name).open("rb") as stream:
+            actual = hashlib.file_digest(stream, "sha256").hexdigest()
+        if actual != expected:
+            raise ValueError(f"{name} does not match the pinned Teapot revision.")
+
+
+def arguments() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--model", type=Path)
+    parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--steps", type=int, default=120)
+    parser.add_argument("--checkpoint-every", type=int, default=24)
+    parser.add_argument("--threads", type=int, default=6)
+    parser.add_argument("--seed", type=int, default=29)
+    parser.add_argument("--max-input", type=int, default=ANSWER_POLICY["contextLimit"])
+    parser.add_argument("--learning-rate", type=float, default=0.0006)
+    parser.add_argument("--validation-size", type=int, default=32)
+    parser.add_argument("--resume", action="store_true")
+    parser.add_argument("--evaluate", action="store_true")
+    parser.add_argument("--merge", type=Path)
+    parser.add_argument("--float32", action="store_true")
+    return parser.parse_args()
+
+
+def main() -> None:
+    args = arguments()
+    import torch
+    from peft import LoraConfig, PeftModel, get_peft_model
+    from transformers import AutoModelForSeq2SeqLM, AutoTokenizer
+
+    torch.set_num_threads(args.threads)
+    torch.set_num_interop_threads(1)
+    torch.manual_seed(args.seed)
+    rng = random.Random(args.seed)
+    checkpoint = args.output / "progress.pt"
+    if checkpoint.exists() and not (args.resume or args.evaluate):
+        raise RuntimeError("Output already has a checkpoint; use --resume or a new directory.")
+    if (args.resume or args.evaluate) and not checkpoint.is_file():
+        raise FileNotFoundError(checkpoint)
+    args.output.mkdir(parents=True, exist_ok=True)
+    if args.model:
+        validate_local_base(args.model)
+        source = str(args.model.resolve())
+        kwargs = {"local_files_only": True}
+    else:
+        source = PRIMARY_BASE_MODEL_ID
+        kwargs = {"revision": PRIMARY_BASE_MODEL_REVISION}
+    dtype = torch.float32 if args.float32 else torch.bfloat16
+    tokenizer = AutoTokenizer.from_pretrained(source, trust_remote_code=False, **kwargs)
+    # T5 uses relative positions. This is a candidate budget, not a release claim.
+    tokenizer.model_max_length = args.max_input
+    model = AutoModelForSeq2SeqLM.from_pretrained(
+        source, trust_remote_code=False, dtype=dtype, **kwargs
+    )
+    if not model.config.is_encoder_decoder or model.config.model_type != "t5":
+        raise ValueError("Expected the pinned T5 encoder-decoder base.")
+    encoder = "|".join(str(i) for i in range(max(0, model.config.num_layers - 3), model.config.num_layers))
+    decoder = "|".join(str(i) for i in range(max(0, model.config.num_decoder_layers - 5), model.config.num_decoder_layers))
+    lora = LoraConfig(
+        r=16, lora_alpha=32, lora_dropout=0.03, task_type="SEQ_2_SEQ_LM",
+        target_modules=rf"(?:encoder\.block\.(?:{encoder})|decoder\.block\.(?:{decoder}))\..*\.(?:q|v)",
+        base_model_name_or_path=PRIMARY_BASE_MODEL_ID,
+        revision=PRIMARY_BASE_MODEL_REVISION,
+    )
+    model = get_peft_model(model, lora)
+    model.peft_config["default"].base_model_name_or_path = PRIMARY_BASE_MODEL_ID
+    trainable = {name: p for name, p in model.named_parameters() if p.requires_grad}
+    print(f"CPU {dtype}, {sum(p.numel() for p in trainable.values()):,} trainable parameters", flush=True)
+    optimizer = torch.optim.AdamW(trainable.values(), lr=args.learning_rate)
+    rows = generate()
+    splits = defaultdict(list)
+    for row in rows:
+        splits[row["split"]].append(row)
+    digest = hashlib.sha256(json.dumps(rows, sort_keys=True).encode()).hexdigest()
+    contract = {"dataset": digest, "seed": args.seed, "max_input": args.max_input,
+                "dtype": str(dtype), "base": PRIMARY_BASE_MODEL_REVISION,
+                "learning_rate": args.learning_rate, "validation_size": args.validation_size}
+    start, best = 0, float("inf")
+
+    def restore(state: dict) -> None:
+        if state["contract"] != contract:
+            raise RuntimeError("Dataset or training configuration differs from the checkpoint.")
+        with torch.no_grad():
+            for name, tensor in state["adapter"].items():
+                trainable[name].copy_(tensor)
+
+    if args.resume:
+        state = torch.load(checkpoint, map_location="cpu", weights_only=True)
+        restore(state)
+        optimizer.load_state_dict(state["optimizer"])
+        start, best = state["step"], state["best"]
+        rng.setstate(state["rng"])
+        torch.set_rng_state(state["torch_rng"])
+
+    def encode(row: dict, compact: bool = False) -> tuple[dict, torch.Tensor]:
+        evidence = {section for section, _ in row["evidence"]}
+        included = evidence | {"identity"} if compact and evidence else None
+        source_text = format_prompt(row, included)
+        tokens = tokenizer(source_text, return_tensors="pt", truncation=False)
+        if tokens["input_ids"].shape[-1] > args.max_input:
+            raise ValueError("Prompt would truncate; reduce context, not the question.")
+        labels = tokenizer(text_target=row["answer"], return_tensors="pt", truncation=False)["input_ids"]
+        return tokens, labels
+
+    def eval_rows(sample: list[dict], generate_answers: bool = False) -> dict:
+        model.eval()
+        sum_loss, count, outputs = 0.0, 0, []
+        with torch.no_grad():
+            for row in sample:
+                inputs, labels = encode(row)
+                loss = model(**inputs, labels=labels, use_cache=False).loss.item()
+                sum_loss += loss * labels.numel()
+                count += labels.numel()
+                if generate_answers:
+                    ids = model.generate(**inputs, do_sample=False, max_new_tokens=128, repetition_penalty=1.5)
+                    answer = tokenizer.decode(ids[0], skip_special_tokens=True)
+                    outputs.append({"question": row["question"], "answer": answer, "pass": score(row, answer)})
+        return {"loss": sum_loss / count, "examples": len(sample), "outputs": outputs}
+
+    validation = splits["validation"][:4] + random.Random(19).sample(
+        splits["validation"][4:], min(args.validation_size, len(splits["validation"]) - 4)
+    )
+    if args.evaluate:
+        restore(torch.load(args.output / "best.pt", map_location="cpu", weights_only=True))
+        report = eval_rows(splits["test"], generate_answers=True)
+        (args.output / "test-results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        print(f"Test: {report['loss']:.4f}; {sum(r['pass'] for r in report['outputs'])}/{report['examples']} passed", flush=True)
+        if args.merge:
+            args.merge.mkdir(parents=True, exist_ok=False)
+            model.merge_and_unload().save_pretrained(args.merge, safe_serialization=True)
+            tokenizer.save_pretrained(args.merge)
+        return
+
+    groups = [[], []]
+    for row in splits["train"]:
+        groups[int(len(row["topics"]) > 1 or (bool(row["topics"]) and row["unknown"]))].append(row)
+    started = time.monotonic()
+    window = []
+    for step in range(start + 1, args.steps + 1):
+        model.train()
+        # Oversample compositions without excluding prior single- and multi-turn behavior.
+        row = rng.choice(groups[int(step % 4 != 0)])
+        inputs, labels = encode(row, compact=step % 5 != 0)
+        loss = model(**inputs, labels=labels, use_cache=False).loss
+        if not torch.isfinite(loss).item():
+            raise RuntimeError("Non-finite training loss.")
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(trainable.values(), 1.0, error_if_nonfinite=True)
+        optimizer.step()
+        optimizer.zero_grad(set_to_none=True)
+        window.append(float(loss.detach()))
+        if step == 1 or step % 8 == 0:
+            print(f"step={step} train_loss={sum(window)/len(window):.4f} elapsed_s={time.monotonic()-started:.1f}", flush=True)
+            window.clear()
+        if step % args.checkpoint_every == 0 or step == args.steps:
+            val = eval_rows(validation)["loss"]
+            print(f"step={step} validation_loss={val:.4f}", flush=True)
+            state = {"contract": contract, "step": step, "best": min(val, best),
+                     "adapter": {name: p.detach() for name, p in trainable.items()},
+                     "optimizer": optimizer.state_dict(), "rng": rng.getstate(),
+                     "torch_rng": torch.get_rng_state()}
+            for path in [checkpoint, *([args.output / "best.pt"] if val < best else [])]:
+                temporary = path.with_suffix(".tmp")
+                torch.save(state, temporary)
+                temporary.replace(path)
+            best = min(best, val)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,38 @@
+from llm.persona.compound_data import HELD_OUT, generate, format_prompt, score
+
+
+def test_split_retains_replay_and_holds_out_pairings():
+    rows = generate()
+    train = [row for row in rows if row["split"] == "train"]
+    test = [row for row in rows if row["split"] == "test"]
+    assert len(train) >= 400 and len(test) >= 60
+    assert not {row["question"].casefold() for row in train if not row.get("history")} & {
+        row["question"].casefold() for row in test if not row.get("history")
+    }
+    assert all(frozenset(row["topics"]) not in HELD_OUT for row in train)
+    assert any(row.get("history") for row in test)
+
+
+def test_compound_requires_all_clauses():
+    rows = generate()
+    for question, incomplete in (
+        ("Where did he go to school?", "Rochester Institute of Technology and Johns Hopkins."),
+        ("Is Justin a veteran? What was his first job after separating from the military?",
+         "He is an Air Force and Space Force veteran."),
+    ):
+        row = next(row for row in rows if row["question"] == question)
+        assert row["split"] == "test"
+        assert score(row, row["answer"])
+        assert not score(row, incomplete)
+        assert format_prompt(row).endswith(f"Question:\n{question}\n\nAnswer:")
+
+
+def test_partial_answer_requires_refusal_and_grounded_part():
+    row = next(row for row in generate() if row["split"] == "test" and row["unknown"] and row["terms"])
+    assert score(row, row["answer"])
+    assert not score(row, "The context does not say.")
+    assert not score(row, "He is an Applied AI Engineer at OpenAI.")
+
+def test_wrong_chronology_is_not_a_pass():
+    row = next(row for row in generate() if set(row["topics"]) == {"service", "first-job"})
+    assert not score(row, "He was in the Air Force and Space Force and worked for Defense Unicorns before leaving active duty.")

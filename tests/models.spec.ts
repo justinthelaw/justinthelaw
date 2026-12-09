@@ -165,7 +165,7 @@ test.describe("Model dtype policy", () => {
 test.describe("Model prompt policy", () => {
   test("uses the promoted profile-QA model as the single configured browser model", () => {
     expect(MODEL_ID).toBe("justinthelaw/teapot-profile-qa-browser-1024");
-    expect(MODEL_CONTEXT_LIMIT).toBe(1024);
+    expect(MODEL_CONTEXT_LIMIT).toBe(1280);
   });
 
   test("uses reusable resume section ids instead of person-specific ontology", () => {
@@ -338,6 +338,37 @@ test.describe("Model prompt policy", () => {
       expect(tokenizer.encode(prompt).length).toBeLessThanOrEqual(tokenizer.model_max_length);
     });
   }
+
+  test("keeps compound education and career evidence ahead of the tokenizer boundary", () => {
+    const question = "What schools did Justin attend, and what did he do after the military?";
+    const encode = (text: string): number[] => [...text.matchAll(/\S+/g)].map(() => 1);
+    const tokenizer = { model_max_length: 512, encode };
+    const { prompt } = buildTokenBoundedPrompt(question, {}, tokenizer);
+    for (const term of ["Rochester Institute of Technology", "Johns Hopkins", "Georgia Tech", "Defense Unicorns"]) {
+      expect(prompt).toContain(term);
+    }
+    expect(encode(prompt).length).toBeLessThanOrEqual(512);
+    expect(prompt.endsWith(`Question:\n${question}\n\nAnswer:`)).toBe(true);
+  });
+
+  test("allows a longer prompt only when the loaded tokenizer supports it", () => {
+    const question = "Is Justin a veteran? What was his first job after separating from the military?";
+    const encode = (text: string): number[] => [...text.matchAll(/\S+|[^\w\s]/g)].map(() => 1);
+    const conversationTurns: ConversationTurn[] = Array.from({ length: 6 }, (_, index) => ({
+      role: index % 2 ? "assistant" : "user",
+      content: "prior turns may include several details about profile context ".repeat(4),
+    }));
+    const older = buildTokenBoundedPrompt(question, { conversationTurns }, { model_max_length: 512, encode });
+    const newer = buildTokenBoundedPrompt(question, { conversationTurns }, { model_max_length: 1280, encode });
+    expect(encode(older.prompt).length).toBeLessThanOrEqual(512);
+    expect(encode(newer.prompt).length).toBeGreaterThan(512);
+    expect(encode(newer.prompt).length).toBeLessThanOrEqual(1280);
+    for (const { prompt } of [older, newer]) {
+      expect(prompt).toContain("Defense Unicorns");
+      expect(prompt).toContain("Air Force and Space Force veteran");
+      expect(prompt.endsWith(`Question:\n${question}\n\nAnswer:`)).toBe(true);
+    }
+  });
 
   test("does not send a partial question when it alone exceeds the model's token cap", () => {
     const tokenizer = {

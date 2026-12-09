@@ -95,8 +95,9 @@ is derived compatibility text.
 ## Browser model and responses
 
 `src/config/models.ts` currently selects
-`justinthelaw/teapot-profile-qa-browser-1024`, a 1024-token context limit, and an
-approximate 820 MB download for one dtype. Consent also discloses a possible
+`justinthelaw/teapot-profile-qa-browser-1024`, whose tokenizer limits inputs to
+512 tokens today, and an approximate 820 MB download for one dtype. The
+application ceiling is 1,280 tokens for a candidate whose tokenizer supports it. Consent also discloses a possible
 similarly sized compatibility fallback. Automatic loading tries `int8`, then
 `uint8`; `q4` is excluded from automatic fallback.
 

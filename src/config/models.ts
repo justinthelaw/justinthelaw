@@ -2,6 +2,8 @@
  * Model configuration for the in-browser chatbot.
  */
 
+import answerPolicy from "./profile-answer-policy.json" with { type: "json" };
+
 /**
  * HuggingFace model ID used by the browser worker.
  */
@@ -50,6 +52,6 @@ export function getDtypeFallbackOrder(preferredDtype: ModelDtype): ModelDtype[] 
 }
 
 /**
- * Conservative context length limit for the configured model.
+ * Application ceiling. The worker also honors the loaded tokenizer's limit.
  */
-export const MODEL_CONTEXT_LIMIT = 1024;
+export const MODEL_CONTEXT_LIMIT = answerPolicy.contextLimit;

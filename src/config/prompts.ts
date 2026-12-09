@@ -3,6 +3,7 @@
  */
 
 import type { GenerationParams } from "@/types";
+import answerPolicy from "./profile-answer-policy.json" with { type: "json" };
 import { PROFILE_SUBJECT, type ProfileSubject } from "./site";
 
 /**
@@ -60,7 +61,7 @@ export function createChatbotConfig(subject: ProfileSubject) {
 
     generationStatusMessages: createGenerationStatusMessages(subject),
 
-    systemPrompt: `You are ${possessive(subject.name)} AI assistant. Use only the provided context. Reply in 1-2 short sentences. If the answer is absent, say the context does not say.`,
+    systemPrompt: `You are ${possessive(subject.name)} AI assistant. ${answerPolicy.instruction}`,
   } as const;
 }
 

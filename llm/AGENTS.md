@@ -144,3 +144,26 @@ passes. Packaging checks metric gates before replacing either payload.
 | Multi-turn | >=80% on validation and test |
 | Browser | 900-1024 token smoke in desktop Chromium and Mobile Chrome; no worker crash |
 | ONNX | Both int8/uint8 variants; all tensor data embedded, no external sidecars |
+
+## CPU compound-QA candidate
+
+Use this experimental path on a CPU cloud VM with AVX-512 BF16 and about
+10 GiB RAM. It trains a new adapter on the pinned Teapot base, not on the
+deployed ONNX files. Use `--float32` for a CPU without native BF16, and keep
+that setting unchanged on resume.
+
+```bash
+python -m llm.persona.compound_data --output llm/data/compound_qa.jsonl
+python -m llm.persona.train_cpu --output llm/runs/compound --steps 96
+python -m llm.persona.train_cpu --output llm/runs/compound --evaluate
+```
+
+- `--model` accepts only a local download matching the pinned weight,
+  configuration, and tokenizer hashes. Recipes and raw checkpoints stay local.
+- Checkpoints use the validation split; `--resume` continues an interrupted
+  run. `--evaluate --merge llm/merged/compound` evaluates the selected
+  checkpoint and saves merged tensors and tokenizer for local export.
+- Report answer completeness, refusal, chronological accuracy, and the three
+  loss splits. Use the deployed int8 browser model as a separate baseline.
+- The application caps input at 1,280 tokens, but the deployed tokenizer still
+  caps at 512. Claim a larger live limit only after verified browser promotion.
