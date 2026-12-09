@@ -27,6 +27,17 @@ test("keeps the resume readable and the footer controls separate at enlarged tex
   await expect(launcher).toBeInViewport({ ratio: 1 });
 });
 
+test("shows the complete model download disclosure at 150% text before consent", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 480 });
+  await enlargeText(page, "24px");
+  await page.goto("/");
+  await page.getByTestId("ai-chatbot-button").click();
+  const region = page.getByRole("region", { name: "Model download details" });
+  const disclosure = region.locator("#chat-model-download-details");
+  await expect(disclosure).toBeInViewport({ ratio: 1 });
+  await expect(disclosure).toContainText(/fallback.*chats stay in your browser/i);
+});
+
 test("puts consent ahead of the composer on a short screen at 200% text", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 480 });
   await enlargeText(page, "32px");

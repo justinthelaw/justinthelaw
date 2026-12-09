@@ -109,7 +109,7 @@ export function ChatContainer({ onClose }: ChatContainerProps): React.ReactEleme
                 AI Chatbot
               </DialogTitle>
               <DialogDescription className="text-xs leading-snug text-muted-foreground">
-                Private, on-device
+                On-device chat
               </DialogDescription>
             </div>
           </div>
@@ -164,8 +164,8 @@ export function ChatContainer({ onClose }: ChatContainerProps): React.ReactEleme
                   <LockKeyholeIcon className="size-6 text-sky-100" strokeWidth={1.7} />
                 </div>
                 <h2 className="text-xl font-semibold leading-tight tracking-tight sm:text-2xl">Chat privately</h2>
-                <p id="chat-model-download-details" className="mt-3 w-full rounded-xl border border-border/70 bg-background/35 px-3 py-2.5 text-sm leading-relaxed text-muted-foreground">
-                  Downloads about {MODEL_DOWNLOAD_SIZE_MB} MB. A compatibility fallback may add {MODEL_DOWNLOAD_SIZE_MB} MB. Chats stay in this browser.
+                <p id="chat-model-download-details" className="mt-3 w-full rounded-xl border border-border/70 bg-background/35 px-2 py-2.5 text-sm leading-snug text-muted-foreground">
+                  Downloads about {MODEL_DOWNLOAD_SIZE_MB} MB. Fallback may add {MODEL_DOWNLOAD_SIZE_MB} MB. Chats stay in your browser.
                 </p>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                   Ask about this portfolio.
