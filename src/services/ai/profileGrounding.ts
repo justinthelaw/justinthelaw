@@ -6,7 +6,7 @@
 import { PROFILE_SECTIONS } from "@/config/site";
 import type { ConversationTurn } from "@/types";
 import type { PromptBudgetOptions } from "./contextProvider";
-import { credentialFollowUp, directProfileEvidence, scopeGraduationClause } from "./profileEvidence";
+import { credentialFollowUp, directProfileEvidence, mentionsProfileInstitution, namesEmployerInStartDateQuestion, scopeGraduationClause } from "./profileEvidence";
 import { splitIndependentQuestions } from "./questionParts";
 
 interface ProfileQuestion {
@@ -30,33 +30,18 @@ const unavailableFields: ReadonlyArray<readonly [RegExp, string]> = [
 ];
 
 const dateQuestion = /\b(?:when|what\s+(?:month|year|date)|start date)\b/i;
-const startTarget = /\b(?:start(?:ed)?|join(?:ed)?|began|begin)(?:\s+(?:work|working))?(?:\s+(?:at|with|for))?\s+(.+)/i;
 const independentStart = /(?:,?\s+and\s+|,\s+(?:then\s+)?)(?=(?:what|when|where|who|which|why|how|is|was|were|does|did|do|has|have|can|could|whether|(?:his|her|their|the)\s+(?:salary|compensation|gpa|grade point average|phone number))\b)/i;
 const coordination = /\b(?:and|or|as well as)\b/i;
 const sharedQuestion = /^(what (?:is|was|are|were)\s+(?:(?:his|her|their|the)\s+)?)(.+?)\s+and\s+(.+?)[?!.]?$/i;
 const tracingCoordination = /\b(?:take in and produce|inputs? and outputs?|logs? and (?:live )?telemetry)\b/gi;
 const dependentReference = /\b(?:there|former|latter|that (?:school|program|company|job|role)|those|it)\b/i;
 
-function isEmployerStart(question: string): boolean {
-  if (!dateQuestion.test(question)) return false;
-  if (/\b(?:openai|defense unicorns)(?:'s)?\s+start date[?.]?$/i.test(question)) return true;
-  const target = startTarget.exec(question)?.[1]?.trim().toLowerCase() ?? "";
-  return facts.some((fact) =>
-    ["current_role_title", "experience_previous_role"].includes(fact.id) &&
-    fact.terms.some((term) => {
-      const phrase = term.toLowerCase();
-      return target === phrase || (target.startsWith(phrase) &&
-        /^[\s?.!,]/.test(target.slice(phrase.length)));
-    }),
-  );
-}
-
 function unavailableField(question: string): string | undefined {
   if (/["`]/.test(question)) return undefined;
-  if (isEmployerStart(question)) return "an exact employment start date";
   if (dateQuestion.test(question)) {
+    if (namesEmployerInStartDateQuestion(question)) return "an exact employment start date";
     if (/\b(?:teach(?:ing)?|taught|faculty|professor|instructor)\b/i.test(question) &&
-        /\b(?:rit|rochester institute of technology|johns hopkins|georgia (?:tech|institute of technology))\b/i.test(question)) {
+        mentionsProfileInstitution(question)) {
       return "a teaching appointment date";
     }
     if (/\bintern(?:ship)?\b/i.test(question)) return "an internship date";

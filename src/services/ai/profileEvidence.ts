@@ -4,62 +4,133 @@ import { PROFILE_SECTIONS, PROFILE_SUBJECT } from "@/config/site";
 import type { ConversationTurn } from "@/types";
 
 const facts = new Map(PROFILE_SECTIONS.flatMap(({ facts }) => facts.map((fact) => [fact.id, fact] as const)));
-const undergraduateInstitution = /\b(?:rit|rochester institute of technology)\b/i;
-const education = /\b(?:rit|rochester institute of technology|undergrad(?:uate)?|bachelor(?:'s)?|major(?:ed)? in)\b/i;
-const enrollmentEvent = /\b(?:(?:start(?:ed)?|begin|began|finish(?:ed)?|end(?:ed)?) (?:at|(?:his )?(?:undergrad(?:uate)?(?: studies| program| degree)?|bachelor(?:'s)?(?: degree)?))|(?:attend(?:ed)?|enroll(?:ed)?|graduate(?:d)?) (?:at|from|in)|terminal month|(?:rit|rochester institute of technology) (?:start date|graduation date))\b/i;
-const undergraduateField = /\b(?:major(?:ed)? in|(?:did|does) (?:justin|he) stud(?:y|ied)|(?:what|which) degree|which (?:university|school).*bachelor|was (?:justin's|his) bachelor(?:'s)? in)\b/i;
-const hopkins = /\bjohns hopkins\b/i;
-const georgiaTech = /\bgeorgia (?:tech|institute of technology)\b/i;
-const pastEmployer = /\b(?:defense unicorns|(?:after|out of|leaving|separat\w* from) (?:the |his )?(?:military|service)|between his military tenure and openai)\b/i;
-const currentEmployment = /^(?:where does (?:justin|he) work|who employs (?:justin|him))\s*(?:now|today)?[?.]?$/i;
-const explicitTitle = /^(?:(?:what is|what's) (?:his|justin's) (?:current (?:job title|title|job|role|employer)|(?:job|role|title|employer) (?:now|today))(?: at openai)?|is (?:his|justin's) current title (?:a |an )?senior software engineer(?: at openai)?)[?.]?$/i;
-const currentScope = /^what (?:does (?:his|justin's) current (?:job|role) (?:involve|entail)|are the (?:duties|responsibilities) of (?:his|justin's) current (?:job|role))[?.]?$/i;
-const nonAtomic = /\b(?:and|or|as well as|then|versus)\b|[?;]\s*\S/i;
-const profileQuestion = /^(?:what|when|where|who|which|is|was|did|does|has|tell|give|name|compare|contrast|whether)\b/i;
-const publicBenefit = /\b(?:weather forecasting|weather research|public[- ]benefit|volunteer work)\b/i;
 
 function escapePattern(term: string): string {
   return term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
-const subjectNames = [PROFILE_SUBJECT.name, PROFILE_SUBJECT.shortName].map(escapePattern).join("|");
-const subjectPossessive = `(?:(?:${subjectNames})'s|${escapePattern(PROFILE_SUBJECT.possessivePronoun)})`;
-const personalNameQuestion = new RegExp(
-  `^(?:what is|what's) (?:${subjectPossessive} full name|the full name of (?:${subjectNames}))(?: on this (?:site|profile))?[?.]?$`,
-  "i",
+function alternation(terms: readonly string[]): string {
+  const alternatives = [...new Set(terms)]
+    .filter((term) => term.trim().length > 0)
+    .sort((left, right) => right.length - left.length)
+    .map(escapePattern);
+  return alternatives.length ? `(?:${alternatives.join("|")})` : "(?!)";
+}
+
+function aliases(id: string, field: string): readonly string[] {
+  return facts.get(id)?.entityAliases?.[field] ?? [];
+}
+
+const currentEmployers = aliases("current_role_title", "employer");
+const previousEmployers = aliases("experience_previous_role", "employer");
+const undergraduateNames = aliases("education_rit", "institution");
+const graduateAliasGroups = ["institutionOne", "institutionTwo"]
+  .map((field) => aliases("education_graduate", field))
+  .filter((terms) => terms.length > 0)
+  .map((terms) => ({ name: terms[0], pattern: new RegExp(`\\b${alternation(terms)}\\b`, "i") }));
+const undergraduate = alternation(undergraduateNames);
+const undergraduateInstitution = new RegExp(`\\b${undergraduate}\\b`, "i");
+const education = (question: string): boolean =>
+  undergraduateInstitution.test(question) || /\b(?:undergrad(?:uate)?|bachelor(?:'s)?|major(?:ed)? in)\b/i.test(question);
+
+const names = [PROFILE_SUBJECT.name, PROFILE_SUBJECT.shortName];
+const subjectNames = alternation(names);
+const subject = alternation([...names, PROFILE_SUBJECT.subjectPronoun]);
+const object = alternation([...names, PROFILE_SUBJECT.objectPronoun]);
+const possessive = alternation([...names.map((name) => `${name}'s`), PROFILE_SUBJECT.possessivePronoun]);
+const currentEmployer = alternation(currentEmployers);
+const previousEmployer = alternation(previousEmployers);
+const previousTitle = alternation(aliases("experience_previous_role", "title"));
+const allEmployers = alternation([...currentEmployers, ...previousEmployers]);
+
+const enrollmentEvent = new RegExp(
+  `\\b(?:(?:start(?:ed)?|begin|began|finish(?:ed)?|end(?:ed)?) (?:at|(?:${possessive} )?(?:undergrad(?:uate)?(?: studies| program| degree)?|bachelor(?:'s)?(?: degree)?))|(?:attend(?:ed)?|enroll(?:ed)?|graduate(?:d)?) (?:at|from|in)|terminal month|${undergraduate} (?:start date|graduation date))\\b`, "i",
 );
-const undergraduateSchoolName = /^(?:what is|what's) (?:rit's full name|the full name of rit|the full name of the (?:school|university) where (?:justin|he) earned (?:his|a) bachelor(?:'s)?(?: degree)?)[?.]?$/i;
+const undergraduateField = new RegExp(
+  `\\b(?:major(?:ed)? in|(?:did|does) ${subject} study|(?:what|which) degree|which (?:university|school).*bachelor|was ${possessive} bachelor(?:'s)? in)\\b`, "i",
+);
+const careerBetween = `between ${possessive} military tenure and ${currentEmployer}`;
+const pastEmployer = new RegExp(
+  `\\b(?:${previousEmployer}|(?:after|out of|leaving|separat\\w* from) (?:the |${possessive} )?(?:military|service)|${careerBetween})\\b`, "i",
+);
+const employmentContrast = new RegExp(
+  `^(?:contrast|compare) ${possessive} (?:job|role|work)(?: today| now)? (?:with|to|and) (?:${possessive} )?(?:work|role|job) at ${previousEmployer}[?.]?$`, "i",
+);
+const employersBeforeAndAfter = new RegExp(
+  `^(?:give me |what (?:is|was) )?${possessive} employer (?:now|today) and (?:right )?after (?:the )?military[?.]?$`, "i",
+);
+const currentEmployment = new RegExp(
+  `^(?:where does ${subject} work|who employs ${object})\\s*(?:now|today)?[?.]?$`, "i",
+);
+const explicitTitle = new RegExp(
+  `^(?:(?:what is|what's) ${possessive} (?:current (?:job title|title|job|role|employer)|(?:job|role|title|employer) (?:now|today))(?: at ${currentEmployer})?|is ${possessive} current title (?:a |an )?${previousTitle}(?: at ${currentEmployer})?)[?.]?$`, "i",
+);
+const currentScope = new RegExp(
+  `^what (?:does ${possessive} current (?:job|role) (?:involve|entail)|are the (?:duties|responsibilities) of ${possessive} current (?:job|role))[?.]?$`, "i",
+);
+const personalNameQuestion = new RegExp(
+  `^(?:what is|what's) (?:${possessive} full name|the full name of ${subjectNames})(?: on this (?:site|profile))?[?.]?$`, "i",
+);
+const undergraduateSchoolName = new RegExp(
+  `^(?:what is|what's) (?:${undergraduate}'s full name|the full name of ${undergraduate}|the full name of the (?:school|university) where ${subject} earned (?:${possessive}|a) bachelor(?:'s)?(?: degree)?)[?.]?$`, "i",
+);
+const locationQuestion = new RegExp(
+  `^(?:where (?:is|does) ${subject} (?:based|live)|is ${subject} based in\\b|what (?:is ${possessive} home state|state does ${subject} live in|does the public profile list as ${possessive} home state))`, "i",
+);
+const priorMilitaryWork = new RegExp(
+  `^(?:name|list|give me) ${possessive} (?:two |both )?(?:service|military) branches and (?:the )?(?:military )?(?:applications|tools|projects) ${subject} built\\b[^?;]*[?.]?$`, "i",
+);
+const implicitGraduation = new RegExp(
+  `^(?:when|what (?:month|year|date)) (?:did|was) ${subject} (?:graduate|finish|complete (?:${possessive} )?degree)[?.]?$`, "i",
+);
+const educationComparison = new RegExp(
+  `^(?:what (?:did ${subject} study|fields did ${subject} study|areas did)|compare ${possessive} (?:fields|studies))\\b`, "i",
+);
+const intratopicCoordination = new RegExp(`\\b(?:month and year|year and month|${careerBetween})\\b`, "gi");
+const employerNounDate = new RegExp(`\\b${allEmployers}(?:'s)?\\s+start date[?.]?$`, "i");
+const employerAfterVerb = new RegExp(`^${allEmployers}(?=[\\s?.!,]|$)`, "i");
+const startTarget = /\b(?:start(?:ed)?|join(?:ed)?|began|begin)(?:\s+(?:work|working))?(?:\s+(?:at|with|for))?\s+(.+)/i;
+const nonAtomic = /\b(?:and|or|as well as|then|versus)\b|[?;]\s*\S/i;
+const profileQuestion = /^(?:what|when|where|who|which|is|was|did|does|has|tell|give|name|compare|contrast|whether)\b/i;
+const publicBenefit = /\b(?:weather forecasting|weather research|public[- ]benefit|volunteer work)\b/i;
 
 function evidence(...ids: string[]): string | undefined {
   const selected = ids.map((id) => facts.get(id)?.text);
   return selected.every(Boolean) ? selected.join(" ") : undefined;
 }
 
-function previousUniversity(turns: readonly ConversationTurn[]): string | undefined {
-  const previousQuestion = turns.findLast((turn) => turn.role === "user")?.content ?? "";
-  if (education.test(previousQuestion) || hopkins.test(previousQuestion) === georgiaTech.test(previousQuestion)) {
-    return undefined;
-  }
-  return hopkins.test(previousQuestion) ? "Johns Hopkins" : "Georgia Tech";
+function matchingGraduateInstitutions(question: string): typeof graduateAliasGroups {
+  return graduateAliasGroups.filter(({ pattern }) => pattern.test(question));
+}
+
+export function mentionsProfileInstitution(question: string): boolean {
+  return undergraduateInstitution.test(question) || matchingGraduateInstitutions(question).length > 0;
+}
+
+export function namesEmployerInStartDateQuestion(question: string): boolean {
+  const target = startTarget.exec(question)?.[1]?.trim() ?? "";
+  return employerNounDate.test(question) || employerAfterVerb.test(target);
 }
 
 export function credentialFollowUp(
   question: string,
   turns: readonly ConversationTurn[],
 ): string {
-  if (!/^did (?:that|it|he) (?:lead to|result in|get|earn|finish|complete)\b[^?;]{0,50}\b(?:degree|master(?:'s)?|program)\??$/i.test(question)) {
+  if (!/^did (?:that|it|he|she|they) (?:lead to|result in|get|earn|finish|complete)\b[^?;]{0,50}\b(?:degree|master(?:'s)?|program)\??$/i.test(question)) {
     return question;
   }
-  const institution = previousUniversity(turns);
-  return institution ? `${question.replace(/\?$/, "")} at ${institution}?` : question;
+  const previousQuestion = turns.findLast((turn) => turn.role === "user")?.content ?? "";
+  const institutions = matchingGraduateInstitutions(previousQuestion);
+  return institutions.length === 1 && !education(previousQuestion)
+    ? `${question.replace(/\?$/, "")} at ${institutions[0].name}?`
+    : question;
 }
 
 export function scopeGraduationClause(question: string, earlierClauses: readonly string[]): string {
   const preceding = earlierClauses.join(" ");
-  const implicitGraduation = /^(?:when|what (?:month|year|date)) (?:did|was) (?:he|justin) (?:graduate|finish|complete (?:his )?degree)[?.]?$/i;
   if (implicitGraduation.test(question) && undergraduateInstitution.test(preceding) &&
-      !hopkins.test(preceding) && !georgiaTech.test(preceding)) {
-    return `${question.replace(/[?.]$/, "")} at RIT?`;
+      matchingGraduateInstitutions(preceding).length === 0) {
+    return `${question.replace(/[?.]$/, "")} at ${undergraduateNames[0]}?`;
   }
   return question;
 }
@@ -67,36 +138,30 @@ export function scopeGraduationClause(question: string, earlierClauses: readonly
 export function directProfileEvidence(question: string): string | undefined {
   if (!profileQuestion.test(question) || /["`]/.test(question)) return undefined;
 
-  // A comparison or a shared predicate can ask for both jobs without
+  // Shared predicates can request two distinct profile facts without
   // forming two standalone questions.
-  if (/^(?:contrast|compare) (?:his|justin's) (?:job|role|work)(?: today| now)? (?:with|to|and) (?:his )?(?:work|role|job) at defense unicorns[?.]?$/i.test(question) ||
-      /^(?:give me |what (?:is|was) )?(?:his|justin's) employer (?:now|today) and (?:right )?after (?:the )?military[?.]?$/i.test(question)) {
+  if (employmentContrast.test(question) || employersBeforeAndAfter.test(question)) {
     return evidence("current_role_title", "experience_previous_role");
   }
-  if (/^(?:name|list|give me) (?:justin's|his) (?:two |both )?(?:service|military) branches and (?:the )?(?:military )?(?:applications|tools|projects) he built\b[^?;]*[?.]?$/i.test(question)) {
-    return evidence("experience_veteran", "projects_service");
-  }
+  if (priorMilitaryWork.test(question)) return evidence("experience_veteran", "projects_service");
 
-  if (/^(?:what (?:did he study|fields did he study|areas did)|compare his (?:fields|studies))\b/i.test(question) &&
-      /\b(?:versus|compared (?:to|with)|and)\b/i.test(question) && education.test(question) &&
-      (hopkins.test(question) !== georgiaTech.test(question))) {
-    const institution = hopkins.test(question) ? hopkins : georgiaTech;
+  const institutions = matchingGraduateInstitutions(question);
+  if (educationComparison.test(question) && /\b(?:versus|compared (?:to|with)|and)\b/i.test(question) &&
+      education(question) && institutions.length === 1) {
     const studies = facts.get("education_graduate")?.text.split(/(?<=\.)\s+/)
-      .find((sentence) => institution.test(sentence));
-    const undergraduate = evidence("education_rit");
-    if (studies && undergraduate) return `${studies} ${undergraduate}`;
+      .find((sentence) => institutions[0].pattern.test(sentence));
+    const undergraduateEvidence = evidence("education_rit");
+    if (studies && undergraduateEvidence) return `${studies} ${undergraduateEvidence}`;
   }
 
-  const atomic = question.replace(/\b(?:month and year|year and month|enterprise and web development|between his military tenure and openai)\b/gi, "");
-  if (nonAtomic.test(atomic)) return undefined;
-
+  if (nonAtomic.test(question.replace(intratopicCoordination, ""))) return undefined;
   if (personalNameQuestion.test(question)) return PROFILE_SUBJECT.name;
   if (undergraduateSchoolName.test(question)) return evidence("education_rit");
-  if (/^(?:where (?:is|does) (?:justin|he) (?:based|live)|is (?:justin|he) based in\b|what (?:is (?:his|justin's) home state|state does (?:justin|he) live in|does the public profile list as his home state))/i.test(question) &&
+  if (locationQuestion.test(question) &&
       !/\b(?:previously|before|formerly|years? ago|when|in \d{4})\b/i.test(question)) {
     return evidence("identity_location");
   }
-  if (!hopkins.test(question) && !georgiaTech.test(question) && education.test(question) &&
+  if (institutions.length === 0 && education(question) &&
       (enrollmentEvent.test(question) || undergraduateField.test(question)) &&
       !/\b(?:employ(?:ment|ed)?|intern(?:ship)?|teach(?:ing)?|taught|faculty|professor|instructor|ceremony)\b/i.test(question)) {
     return evidence("education_rit");
@@ -113,7 +178,7 @@ export function directProfileEvidence(question: string): string | undefined {
       !/\b(?:date|year|how long|specifically|rank of|service number|deployment|combat|deployed|built|developed)\b/i.test(question)) {
     return evidence("experience_veteran");
   }
-  if (/\btracing standard\b/i.test(question) && /\b(?:python|codex|tracing package)\b/i.test(question)) {
+  if (/\btracing standard\b/i.test(question) && /\b(?:python|tracing package|tracing library)\b/i.test(question)) {
     return evidence("current_role_evals");
   }
   if ((publicBenefit.test(question) || /\b(?:the lab's university|which university lab)\b/i.test(question)) &&

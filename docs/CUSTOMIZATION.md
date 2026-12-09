@@ -80,6 +80,7 @@ is derived compatibility text.
 | Identity `subject` | Name, short name, and subject/object/possessive pronouns for prompts and synthetic data |
 | Section `id`, `title`, `priority`, `alwaysInclude`, `keywords` | Generic categories and retrieval order |
 | Fact `id`, `text`, `keywords` | Public evidence and retrieval terms |
+| Fact `entityAliases` | Published names and abbreviations used to recognize narrowly grounded questions |
 | Fact `terms`, named `termGroups` | Minimum-complete evidence used by deterministic evaluation |
 
 - Prioritize current role, experience, projects, education, recommendations,
