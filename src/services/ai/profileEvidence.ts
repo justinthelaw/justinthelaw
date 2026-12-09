@@ -106,11 +106,16 @@ const priorMilitaryWork = new RegExp(
 const implicitGraduation = new RegExp(
   `^(?:when|what (?:month|year|date)) (?:did|was) ${subject} (?:graduate|finish|complete (?:${possessive} )?degree)[?.]?$`, "i",
 );
-const educationComparison = new RegExp(
-  `^(?:what (?:did ${subject} study|fields did ${subject} study|areas did)|compare ${possessive} (?:fields|studies))\\b`, "i",
+const studyComparisonHead = new RegExp(
+  `^(?:what (?:did ${subject} study|fields did ${subject} study)|compare ${possessive} (?:fields|studies))\\s+`, "i",
 );
-const comparisonTarget = new RegExp(
-  `^(?:as (?:an? )?undergrad(?:uate)?|(?:at )?${alternation([...undergraduateNames, ...graduateNames.flat()])}(?: correspond(?:ed)? to)?)[?.]?$`, "i",
+const genericUndergraduate = /^as (?:an? )?undergrad(?:uate)?$/i;
+const veteranQuestion = new RegExp(`^(?:is|was) ${subject} (?:a |an )?(?:(?:U\\.S\\. )?military )?veteran[?.]?$|^(?:is|was) ${subject} an officer[?.]?$`, "i");
+const militaryBranches = new RegExp(
+  `^(?:(?:which|what) (?:military branches|service branches|branches of the military) did ${subject} (?:join|serve in)|what (?:are|were) ${possessive} (?:military|service) branches)[?.]?$`, "i",
+);
+const relativeService = new RegExp(
+  `^(?:is|was) (${possessive} (?:father|mother|parent|spouse|partner|brother|sister)) (?:a |an )?(?:military )?veteran[?.]?$`, "i",
 );
 const contrastSeparator = /\s+(?:versus|compared (?:to|with)|and)\s+/i;
 const earlierMilitaryRole = new RegExp(
@@ -156,6 +161,8 @@ export function unavailableEntityField(question: string): string | undefined {
       return `${namedStudy ? "studies" : "enrollment dates"} at ${institution}`;
     }
   }
+  const relative = relativeService.exec(question)?.[1];
+  if (relative) return `${relative}'s military service`;
   const employer = roleAfterEmployer.exec(question)?.[1];
   if (employer) return `the first job after ${employer}`;
   if (managerTitle.test(question)) return "the manager's job title";
@@ -203,6 +210,21 @@ function graduateStudies(institution: (typeof graduateAliasGroups)[number]): str
     .find((sentence) => institution.pattern.test(sentence));
 }
 
+function comparisonStudy(target: string): string | undefined {
+  const study = target.trim().replace(/[?.]$/, "");
+  if (genericUndergraduate.test(study)) return evidence("education_rit");
+  const school = study.replace(/^at /i, "").split(studyQualifier, 1)[0].trim();
+  if (knownInstitution.test(school)) {
+    if (undergraduateInstitution.test(school)) return evidence("education_rit");
+    const [institution] = matchingGraduateInstitutions(school);
+    if (institution) return graduateStudies(institution);
+  }
+  if (/^at /i.test(study) && /^[A-Z][\w'.-]*(?:\s+(?:[A-Z][\w'.-]*|of|the|and)){0,8}$/.test(school)) {
+    return `The public profile does not list studies at ${school}.`;
+  }
+  return undefined;
+}
+
 export function directProfileEvidence(question: string): string | undefined {
   if (!profileQuestion.test(question) || /["`]/.test(question) || unavailableEntityField(question)) return undefined;
 
@@ -215,12 +237,12 @@ export function directProfileEvidence(question: string): string | undefined {
   if (earlierMilitaryRole.test(question)) return evidence("experience_veteran");
 
   const institutions = matchingGraduateInstitutions(question);
-  const comparisonParts = question.split(contrastSeparator);
-  if (comparisonParts.length === 2 && educationComparison.test(comparisonParts[0]) &&
-      comparisonTarget.test(comparisonParts[1]) && education(question) && institutions.length === 1) {
-    const studies = graduateStudies(institutions[0]);
-    const undergraduateEvidence = evidence("education_rit");
-    if (studies && undergraduateEvidence) return `${studies} ${undergraduateEvidence}`;
+  if (studyComparisonHead.test(question)) {
+    const targets = question.replace(studyComparisonHead, "").split(contrastSeparator);
+    if (targets.length === 2) {
+      const answers = targets.map(comparisonStudy);
+      if (answers.every(Boolean)) return [...new Set(answers)].join(" ");
+    }
   }
 
   if (nonAtomic.test(question.replace(intratopicCoordination, ""))) return undefined;
@@ -247,8 +269,7 @@ export function directProfileEvidence(question: string): string | undefined {
   if (currentEmployment.test(question) || explicitTitle.test(question)) {
     return evidence("current_role_title");
   }
-  if (/\b(?:veteran|military branches|service branches|branches of the military|rank category|an officer)\b/i.test(question) &&
-      !/\b(?:date|year|how long|specifically|rank of|service number|deployment|combat|deployed|built|developed)\b/i.test(question)) {
+  if (veteranQuestion.test(question) || militaryBranches.test(question)) {
     return evidence("experience_veteran");
   }
   if (/\btracing standard\b/i.test(question) && /\b(?:python|tracing package|tracing library)\b/i.test(question)) {

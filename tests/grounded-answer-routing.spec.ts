@@ -187,3 +187,20 @@ test("does not borrow enrollment dates for an unlisted school", () => {
   expect(planProfileQuestions("When did Justin finish his undergraduate degree?")[0].evidenceAnswer)
     .toContain("May 2019");
 });
+
+test("does not substitute RIT for a named school in a comparison", () => {
+  const [part] = planProfileQuestions("What did he study at MIT as an undergraduate versus Johns Hopkins?");
+  expect(part.evidenceAnswer).toMatch(/does not list studies at MIT/);
+  expect(part.evidenceAnswer).toMatch(/Johns Hopkins/);
+  expect(part.evidenceAnswer).not.toMatch(/Mechanical Engineering|Rochester/);
+  const [known] = planProfileQuestions("What did he study at RIT versus Johns Hopkins?");
+  expect(known.evidenceAnswer).toMatch(/Mechanical Engineering.*Johns Hopkins/);
+});
+
+test("selects veteran evidence only for the profile subject", () => {
+  const [other] = planProfileQuestions("Is his father a veteran?");
+  expect(other.evidenceAnswer).toBeUndefined();
+  expect(other.refusal).toContain("his father's military service");
+  expect(planProfileQuestions("Is Justin a veteran?")[0].evidenceAnswer).toContain("Air Force and Space Force veteran");
+  expect(planProfileQuestions("Which military branches did he join?")[0].evidenceAnswer).toContain("Air Force");
+});
