@@ -88,3 +88,27 @@ test("does not repurpose enrollment dates as teaching or internship dates", () =
   expect(planProfileQuestions("When did Justin start at Rochester Institute of Technology?")[0].evidenceAnswer)
     .toContain("August 2014");
 });
+
+test("returns role responsibilities instead of repeating the title", () => {
+  for (const question of [
+    "What does his current role involve?",
+    "What are the responsibilities of Justin's current role?",
+  ]) {
+    expect(planProfileQuestions(question)[0].evidenceAnswer)
+      .toMatch(/helps enterprise teams evaluate and deploy coding agents/);
+  }
+});
+
+test("does not answer a university name question with Justin's name", () => {
+  for (const question of [
+    "What is RIT's full name?",
+    "What is the full name of the university where Justin earned his bachelor's?",
+  ]) {
+    expect(planProfileQuestions(question)[0].evidenceAnswer)
+      .toContain("Rochester Institute of Technology");
+    expect(planProfileQuestions(question)[0].evidenceAnswer)
+      .not.toBe("His name is Justin Law.");
+  }
+  expect(planProfileQuestions("What is the full name of his spouse?")[0].evidenceAnswer)
+    .toBeUndefined();
+});

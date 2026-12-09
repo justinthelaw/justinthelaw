@@ -12,10 +12,23 @@ const hopkins = /\bjohns hopkins\b/i;
 const georgiaTech = /\bgeorgia (?:tech|institute of technology)\b/i;
 const pastEmployer = /\b(?:defense unicorns|(?:after|out of|leaving|separat\w* from) (?:the |his )?(?:military|service)|between his military tenure and openai)\b/i;
 const currentEmployment = /^(?:where does (?:justin|he) work|who employs (?:justin|him))\s*(?:now|today)?[?.]?$/i;
-const currentRole = /\b(?:current (?:job|role|title|employer)|(?:job|role|title|employer) (?:now|today))\b/i;
+const explicitTitle = /^(?:(?:what is|what's) (?:his|justin's) (?:current (?:job title|title|job|role|employer)|(?:job|role|title|employer) (?:now|today))(?: at openai)?|is (?:his|justin's) current title (?:a |an )?senior software engineer(?: at openai)?)[?.]?$/i;
+const currentScope = /^what (?:does (?:his|justin's) current (?:job|role) (?:involve|entail)|are the (?:duties|responsibilities) of (?:his|justin's) current (?:job|role))[?.]?$/i;
 const nonAtomic = /\b(?:and|or|as well as|then|versus)\b|[?;]\s*\S/i;
 const profileQuestion = /^(?:what|when|where|who|which|is|was|did|does|has|tell|give|name|compare|contrast|whether)\b/i;
 const publicBenefit = /\b(?:weather forecasting|weather research|public[- ]benefit|volunteer work)\b/i;
+
+function escapePattern(term: string): string {
+  return term.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+const subjectNames = [PROFILE_SUBJECT.name, PROFILE_SUBJECT.shortName].map(escapePattern).join("|");
+const subjectPossessive = `(?:(?:${subjectNames})'s|${escapePattern(PROFILE_SUBJECT.possessivePronoun)})`;
+const personalNameQuestion = new RegExp(
+  `^(?:what is|what's) (?:${subjectPossessive} full name|the full name of (?:${subjectNames}))(?: on this (?:site|profile))?[?.]?$`,
+  "i",
+);
+const undergraduateSchoolName = /^(?:what is|what's) (?:rit's full name|the full name of rit|the full name of the (?:school|university) where (?:justin|he) earned (?:his|a) bachelor(?:'s)?(?: degree)?)[?.]?$/i;
 
 function evidence(...ids: string[]): string | undefined {
   const selected = ids.map((id) => facts.get(id)?.text);
@@ -77,9 +90,8 @@ export function directProfileEvidence(question: string): string | undefined {
   const atomic = question.replace(/\b(?:month and year|year and month|enterprise and web development|between his military tenure and openai)\b/gi, "");
   if (nonAtomic.test(atomic)) return undefined;
 
-  if (/\bfull name\b/i.test(question) && !/\b(?:legal|birth|middle|former|previous|change)\b/i.test(question)) {
-    return `His name is ${PROFILE_SUBJECT.name}.`;
-  }
+  if (personalNameQuestion.test(question)) return PROFILE_SUBJECT.name;
+  if (undergraduateSchoolName.test(question)) return evidence("education_rit");
   if (/^(?:where (?:is|does) (?:justin|he) (?:based|live)|is (?:justin|he) based in\b|what (?:is (?:his|justin's) home state|state does (?:justin|he) live in|does the public profile list as his home state))/i.test(question) &&
       !/\b(?:previously|before|formerly|years? ago|when|in \d{4})\b/i.test(question)) {
     return evidence("identity_location");
@@ -93,9 +105,8 @@ export function directProfileEvidence(question: string): string | undefined {
       /\b(?:employer|civilian job|first job|which company|what (?:job|role)|job title)\b/i.test(question)) {
     return evidence("experience_previous_role");
   }
-  if (/\b(?:role|title|job|employer|work|works|employs)\b/i.test(question) &&
-      (currentEmployment.test(question) || currentRole.test(question)) && !pastEmployer.test(question) &&
-      !/\b(?:when|start|since|where in|technolog|think|time|money|how long|why)\b/i.test(question)) {
+  if (currentScope.test(question)) return evidence("current_role_scope");
+  if ((currentEmployment.test(question) || explicitTitle.test(question)) && !pastEmployer.test(question)) {
     return evidence("current_role_title");
   }
   if (/\b(?:veteran|military branches|service branches|branches of the military|rank category|an officer)\b/i.test(question) &&
