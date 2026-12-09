@@ -44,6 +44,7 @@ def test_compound_truth_controls_reject_false_claims_and_keyword_lists():
     military = next(row for row in rows if row["question"].startswith("Is Justin a veteran?"))
     for row, wrong in [
         (schools, "Justin earned a master's from Johns Hopkins and degrees from Georgia Tech and Rochester Institute of Technology."),
+        (schools, "Justin graduated from Rochester Institute of Technology, Johns Hopkins and Georgia Tech."),
         (military, "Justin never served in the Air Force or the Space Force, and his first job was not at Defense Unicorns."),
         (military, "Air Force. Space Force. Defense Unicorns."),
     ]:
@@ -57,3 +58,17 @@ def test_exact_corpus_size():
     assert sum(row["split"] == "train" for row in rows) == 760
     assert sum(row["split"] == "validation" for row in rows) == 116
     assert sum(row["split"] == "test" for row in rows) == 124
+
+
+def test_compound_questions_follow_configured_subject(monkeypatch):
+    from llm.persona.public_profile import PROFILE_SUBJECT
+
+    monkeypatch.setitem(PROFILE_SUBJECT, "shortName", "Ada")
+    monkeypatch.setitem(PROFILE_SUBJECT, "name", "Ada Lovelace")
+    monkeypatch.setitem(PROFILE_SUBJECT, "subjectPronoun", "she")
+    monkeypatch.setitem(PROFILE_SUBJECT, "objectPronoun", "her")
+    monkeypatch.setitem(PROFILE_SUBJECT, "possessivePronoun", "her")
+    rows = generate()
+    assert any(row["question"] == "Where did she go to school?" for row in rows)
+    assert any(row["question"].startswith("Is Ada a veteran?") for row in rows)
+    assert not any("Justin" in row["question"] for row in rows)

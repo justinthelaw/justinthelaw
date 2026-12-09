@@ -296,6 +296,11 @@ def test_staged_cpu_export_produces_self_contained_precisions(tiny_model, tmp_pa
     model, model_dir = tiny_model
     output = tmp_path / "browser-staged"
     export(model_dir, output)
+    merged_lineage = json.loads((model_dir / LINEAGE_FILENAME).read_text())
+    validate_artifact_lineage(
+        output, source_lineage=merged_lineage, stage="browser",
+        required_parent_stages=BROWSER_PARENT_ARTIFACT_STAGES,
+    )
     ids = np.array([[2, 3, 1]], dtype=np.int64)
     mask = np.ones_like(ids)
     for dtype in ("int8", "uint8"):
@@ -331,3 +336,14 @@ def test_staged_cpu_export_produces_self_contained_precisions(tiny_model, tmp_pa
         )
         assert first.shape == second.shape == (1, 1, model.config.vocab_size)
         assert np.isfinite(first).all() and np.isfinite(second).all()
+
+
+def test_staged_export_rejects_symlink_alias_into_input(tmp_path):
+    from llm.persona.export_cpu import export
+
+    source = tmp_path / "source"
+    source.mkdir()
+    alias = tmp_path / "alias"
+    alias.symlink_to(source, target_is_directory=True)
+    with pytest.raises(RuntimeError, match="must not overlap"):
+        export(source, alias / "browser")

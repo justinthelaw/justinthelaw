@@ -14,7 +14,7 @@ from .compound_data import ANSWER_POLICY, format_prompt, generate, score
 from .config import PRIMARY_BASE_MODEL_ID, PRIMARY_BASE_MODEL_REVISION
 from .provenance import (
     EXPECTED_LINEAGE_PIPELINE, LINEAGE_FILENAME, LINEAGE_SCHEMA_VERSION,
-    directory_sha256,
+    canonical_json_sha256, directory_sha256, file_sha256,
 )
 
 
@@ -65,10 +65,14 @@ def main() -> None:
     torch.manual_seed(args.seed)
     rng = random.Random(args.seed)
     checkpoint = args.output / "progress.pt"
-    if checkpoint.exists() and not (args.resume or args.evaluate):
+    selected_checkpoint = args.output / "best.pt"
+    if (checkpoint.exists() or selected_checkpoint.exists()) and not (args.resume or args.evaluate):
         raise RuntimeError("Output already has a checkpoint; use --resume or a new directory.")
-    if (args.resume or args.evaluate) and not checkpoint.is_file():
-        raise FileNotFoundError(checkpoint)
+    resume_checkpoint = checkpoint if checkpoint.is_file() else selected_checkpoint
+    if args.resume and not resume_checkpoint.is_file():
+        raise FileNotFoundError(resume_checkpoint)
+    if args.evaluate and not selected_checkpoint.is_file():
+        raise FileNotFoundError(selected_checkpoint)
     args.output.mkdir(parents=True, exist_ok=True)
     if args.model:
         validate_local_base(args.model)
@@ -117,10 +121,15 @@ def main() -> None:
                 trainable[name].copy_(tensor)
 
     if args.resume:
-        state = torch.load(checkpoint, map_location="cpu", weights_only=True)
+        state = torch.load(resume_checkpoint, map_location="cpu", weights_only=True)
         restore(state)
         optimizer.load_state_dict(state["optimizer"])
         start, best = state["step"], state["best"]
+        if selected_checkpoint.exists():
+            selected = torch.load(selected_checkpoint, map_location="cpu", weights_only=True)
+            if selected["contract"] != contract:
+                raise RuntimeError("Best checkpoint differs from the current training contract.")
+            best = min(best, selected["best"])
         rng.setstate(state["rng"])
         torch.set_rng_state(state["torch_rng"])
 
@@ -176,10 +185,30 @@ def main() -> None:
         splits["validation"][4:], min(args.validation_size, len(splits["validation"]) - 4)
     )
     if args.evaluate:
-        selected = torch.load(args.output / "best.pt", map_location="cpu", weights_only=True)
+        selected_hash = file_sha256(selected_checkpoint)
+        selected = torch.load(selected_checkpoint, map_location="cpu", weights_only=True)
+        if selected_hash != file_sha256(selected_checkpoint):
+            raise RuntimeError("Selected checkpoint changed while loading it.")
         restore(selected)
         report = eval_rows(splits["test"], generate_answers=True)
-        (args.output / "test-results.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        report["provenance"] = {
+            "checkpoint_step": selected["step"],
+            "checkpoint_sha256": selected_hash,
+            "dataset_sha256": digest,
+            "evaluation_prompt_sha256": canonical_json_sha256(
+                [format_prompt(row) for row in splits["test"]]
+            ),
+            "split": "test",
+            "base_model": PRIMARY_BASE_MODEL_ID,
+            "base_model_revision": PRIMARY_BASE_MODEL_REVISION,
+            "generation": {"max_new_tokens": 128, "do_sample": False,
+                           "repetition_penalty": 1.5, "dtype": str(dtype)},
+            "scorer": {"name": "compound-score", "version": 2},
+        }
+        report_path = args.output / "test-results.json"
+        temporary = report_path.with_suffix(".tmp")
+        temporary.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+        temporary.replace(report_path)
         print(f"Test: {report['loss']:.4f}; {sum(r['pass'] for r in report['outputs'])}/{report['examples']} passed", flush=True)
         if args.merge:
             output = args.merge.resolve()
@@ -236,7 +265,7 @@ def main() -> None:
                      "adapter": {name: p.detach() for name, p in trainable.items()},
                      "optimizer": optimizer.state_dict(), "rng": rng.getstate(),
                      "torch_rng": torch.get_rng_state()}
-            for path in [checkpoint, *([args.output / "best.pt"] if val < best else [])]:
+            for path in [*([selected_checkpoint] if val < best else []), checkpoint]:
                 temporary = path.with_suffix(".tmp")
                 torch.save(state, temporary)
                 temporary.replace(path)

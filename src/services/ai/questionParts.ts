@@ -7,7 +7,7 @@ export function splitIndependentQuestions(input: string): string[] {
   const parts = input.split(
     /(?<=\?)\s+(?=(?:what|when|where|who|which|why|how|is|was|were|does|did|do|has|have|can|could)\b)/i,
   );
-  if (parts.length > 4 || parts.some((part) => /\b(?:that|those|then|it)\b/i.test(part))) {
+  if (parts.length > 4 || parts.some((part) => /\b(?:that|those|then|there|former|latter|it)\b/i.test(part))) {
     return [input];
   }
   return parts;

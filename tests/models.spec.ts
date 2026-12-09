@@ -382,6 +382,7 @@ test.describe("Model prompt policy", () => {
       "Where did Justin study and what degree did he earn?",
       'What does "Where is he? What is his role?" mean?',
       "Did he work at Defense Unicorns? What did he build there, and how did it help?",
+      "What did Justin study at Johns Hopkins? Did he graduate from there?",
     ]) expect(splitIndependentQuestions(question)).toEqual([question]);
   });
 

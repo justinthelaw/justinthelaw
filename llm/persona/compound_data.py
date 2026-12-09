@@ -10,7 +10,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .config import PROJECT_ROOT
-from .public_profile import PROFILE_SECTIONS, fact_index, possessive, profile_subject_name
+from .public_profile import (
+    PROFILE_SECTIONS, fact_index, possessive, profile_subject_name,
+    profile_subject_pronouns, profile_subject_short_name,
+)
 from .synthetic_data import build_records
 
 
@@ -77,10 +80,27 @@ def _answer(topic: Topic) -> str:
     return " ".join(str(index[key]["text"]) for key in topic.evidence)
 
 
+def render_question(question: str) -> str:
+    """Keep default published text stable while supporting portfolio forks."""
+    subject, obj, possessive_pronoun = profile_subject_pronouns()
+    mapping = {
+        "justin": profile_subject_short_name(),
+        "he": subject,
+        "him": obj,
+        "his": possessive_pronoun,
+    }
+    def replace(match: re.Match[str]) -> str:
+        token = match.group()
+        out = mapping[token.casefold()]
+        return out[:1].upper() + out[1:] if token[0].isupper() else out
+    value = re.sub(r"\b(?:Justin|he|him|his)\b", replace, question, flags=re.IGNORECASE)
+    return value
+
+
 def _row(split: str, question: str, topics: tuple[Topic, ...], unknown: bool = False) -> dict:
     return {
         "split": split,
-        "question": question,
+        "question": render_question(question),
         "answer": " ".join([*map(_answer, topics), *([REFUSAL] if unknown else [])]),
         "evidence": [list(key) for topic in topics for key in topic.evidence],
         "terms": [term for topic in topics for term in topic.terms],
@@ -225,8 +245,9 @@ def score(row: dict, answer: str) -> bool:
         for sentence in sentences:
             if not re.search(r"johns hopkins|georgia (?:tech|institute)", sentence):
                 continue
-            if (re.search(r"(?:earned|received|completed|graduated|holds?)\b.{0,28}"
-                          r"(?:master|degree|program)", sentence)
+            if ((re.search(r"(?:earned|received|completed|graduated|holds?)\b.{0,28}"
+                           r"(?:master|degree|program)", sentence)
+                 or re.search(r"\bgraduated\s+(?:from|at)\b", sentence))
                     and not re.search(r"did not|didn't|never|no degree|not complete", sentence)):
                 return False
     if {"service", "first-job"} <= topics:
