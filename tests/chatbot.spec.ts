@@ -275,6 +275,30 @@ test.describe("Chatbot UI Tests", () => {
     await expect(page.getByTestId("chat-input")).toBeEnabled();
   });
 
+  test("fits the chat dialog and its touch targets on a compact viewport", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 560 });
+    await openChatWithoutLoading(page);
+
+    const dialog = page.getByRole("dialog", { name: "AI Chatbot" });
+    await expect(dialog.getByRole("heading", { name: "AI Chatbot" })).toBeFocused();
+    const start = dialog.getByRole("button", { name: "Start chat", exact: true });
+    await expect(start).toBeInViewport({ ratio: 1 });
+
+    const bounds = await dialog.boundingBox();
+    expect(bounds).not.toBeNull();
+    expect(bounds!.x).toBeGreaterThanOrEqual(0);
+    expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(321);
+    for (const control of [start, dialog.getByRole("button", { name: "Close chat" })]) {
+      const target = await control.boundingBox();
+      expect(target?.height).toBeGreaterThanOrEqual(44);
+      expect(target?.width).toBeGreaterThanOrEqual(44);
+    }
+
+    await start.click();
+    await expect(dialog.getByTestId("chat-input")).toBeEnabled();
+    await expect(dialog.getByTestId("chat-send-button")).toBeInViewport({ ratio: 1 });
+  });
+
   test("should not duplicate a pending model load after close and reopen", async ({
     page,
   }) => {
