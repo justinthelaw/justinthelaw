@@ -92,7 +92,7 @@ export default function Home(): React.ReactElement {
         />
       </Head>
 
-      <div className="relative grid min-h-svh grid-rows-[auto_minmax(0,1fr)_auto] gap-3 overflow-hidden bg-background px-3 pb-4 pt-8 text-foreground max-[400px]:pt-20 sm:px-6">
+      <div className="relative grid min-h-svh grid-rows-[auto_minmax(min(21rem,82svh),1fr)_auto] gap-3 bg-background px-3 pt-8 text-foreground max-[440px]:pt-[72px] sm:gap-4 sm:px-6">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-[radial-gradient(ellipse_at_top,oklch(0.24_0.008_285.95_/_0.38),transparent_68%)]"
@@ -100,9 +100,9 @@ export default function Home(): React.ReactElement {
 
         <ArcadePortal />
 
-        <header className="relative z-10 flex flex-col items-center gap-3">
+        <header className="relative z-10 mx-auto flex w-full min-w-0 max-w-4xl flex-col items-center gap-3 text-center">
           <h1
-            className="font-heading text-center text-4xl font-semibold tracking-[-0.04em] text-foreground sm:text-5xl"
+            className="page-title font-heading text-foreground"
             data-testid="main-header"
           >
             {SITE_CONFIG.fullName}
@@ -110,39 +110,41 @@ export default function Home(): React.ReactElement {
           <GitHubProfile description={SITE_CONFIG.profileDescription} />
         </header>
 
-        <main className="relative z-10 flex min-h-0 items-center justify-center overflow-hidden">
+        <main className="relative z-10 flex min-h-0 min-w-0 justify-center">
           <ResumeViewer />
         </main>
 
-        <footer
-          className="relative z-10 mx-auto flex items-center justify-center gap-1 rounded-xl border border-border/70 bg-card/70 p-1 shadow-sm backdrop-blur-sm md:gap-2"
-          data-testid="social-footer"
-        >
-          {socialLinks.map((link) => (
-            <LinkIconButton
-              key={link.filename}
-              link={link.href}
-              altText={link.altText}
-              filename={link.filename}
-              tooltip={link.tooltip}
-            />
-          ))}
-        </footer>
-
-        {!showChatBox && (
-          <CornerIconButton
-            ref={chatButtonRef}
-            type="button"
-            edge="bottom"
-            onClick={() => setShowChatBox(true)}
-            aria-label="Open AI chatbot"
-            tooltip="Open AI chat"
-            tooltipSide="left"
-            data-testid="ai-chatbot-button"
+        <footer className="sticky bottom-0 z-20 -mx-3 flex justify-center bg-linear-to-t from-background via-background/95 to-background/0 pb-[16px] pt-2 sm:-mx-6">
+          <nav
+            aria-label="Social profiles"
+            className="flex max-w-[calc(100%-104px)] flex-wrap items-center justify-center gap-[4px] rounded-xl border border-border/70 bg-card/90 p-[4px] shadow-sm md:gap-[8px]"
+            data-testid="social-footer"
           >
-            <BotIcon viewBox="1 1 22 22" className={cn(responsiveIconStyles.icon, "fill-[#4c7fa7] text-[#acd6e7]")} aria-hidden="true" />
-          </CornerIconButton>
-        )}
+            {socialLinks.map((link) => (
+              <LinkIconButton
+                key={link.filename}
+                link={link.href}
+                altText={link.altText}
+                filename={link.filename}
+                tooltip={link.tooltip}
+              />
+            ))}
+          </nav>
+          {!showChatBox && (
+            <CornerIconButton
+              ref={chatButtonRef}
+              type="button"
+              edge="bottom"
+              onClick={() => setShowChatBox(true)}
+              aria-label="Open AI chatbot"
+              tooltip="Open AI chat"
+              tooltipSide="left"
+              data-testid="ai-chatbot-button"
+            >
+              <BotIcon viewBox="1 1 22 22" className={cn(responsiveIconStyles.icon, "fill-[#4c7fa7] text-[#acd6e7]")} aria-hidden="true" />
+            </CornerIconButton>
+          )}
+        </footer>
 
         {showChatBox && <ChatContainer onClose={closeChatBox} />}
       </div>

@@ -47,7 +47,7 @@
   --secondary: oklch(0.22 0.007 285.89);
   --secondary-foreground: oklch(0.9 0.004 286.32);
   --muted: oklch(0.21 0.006 285.89);
-  --muted-foreground: oklch(0.64 0.008 286.12);
+  --muted-foreground: oklch(0.70 0.008 286.12);
   --accent: oklch(0.25 0.008 285.95);
   --accent-foreground: oklch(0.94 0.004 286.32);
   --destructive: oklch(0.62 0.16 25.33);
@@ -128,29 +128,23 @@ body > div {
   flex-grow: 1;
 }
 
-main {
-  flex-grow: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  max-height: calc(100vh - 60px); /* Footer stays visible */
-}
+@layer components {
+  .page-title {
+    font-size: clamp(2rem, 1.55rem + 2vw, 3rem);
+    font-weight: 600;
+    letter-spacing: -0.04em;
+    line-height: 1.08;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
+  }
 
-main > div {
-  flex-grow: 1;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  max-height: 100%;
-}
-
-iframe {
-  width: 100%;
-  flex-grow: 1;
-  height: 100%;
-  border: none;
-  overflow-y: auto; /* Enables scrolling inside iframe */
+  .page-intro {
+    max-inline-size: 60ch;
+    font-size: 1rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+    color: var(--muted-foreground);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

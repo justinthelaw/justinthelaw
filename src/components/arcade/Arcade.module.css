@@ -1,17 +1,10 @@
-/* The portfolio's global main styles constrain the resume; this page scrolls. */
-.main {
-  display: block;
-  flex-grow: 0;
-  max-height: none;
-}
-
 .preview {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 218px;
+  height: clamp(5rem, 20vw, 8rem);
   margin: 16px 16px 0;
-  padding: 24px;
+  padding: 8px;
   overflow: hidden;
   border-radius: var(--radius-lg);
   background: radial-gradient(ellipse at bottom, var(--blob-tint), transparent 70%), var(--background);
@@ -20,6 +13,18 @@
 .blue { --blob-tint: #78add217; }
 .lavender { --blob-tint: #b09bc917; }
 .apricot { --blob-tint: #dbad7d17; }
+
+.previewSprite {
+  width: 64px;
+  height: 64px;
+}
+
+@media (min-width: 640px) {
+  .previewSprite {
+    width: 96px;
+    height: 96px;
+  }
+}
 
 .imagePreview {
   height: auto;
@@ -62,14 +67,16 @@
   display: flex;
   flex-shrink: 0;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 8px max(12px, env(safe-area-inset-left));
   border-bottom: 1px solid var(--border);
 }
 
 .gameTitle {
   min-width: 0;
-  font-size: clamp(0.75rem, 2vw, 1rem);
+  font-size: clamp(0.875rem, 2vw, 1rem);
+  font-weight: 600;
+  text-wrap: pretty;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }

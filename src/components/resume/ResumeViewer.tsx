@@ -23,7 +23,7 @@ function GoogleDriveIcon(): React.ReactElement {
   return (
     <svg
       aria-hidden="true"
-      className="size-5"
+      className="size-[20px]"
       focusable="false"
       viewBox="0 0 24 24"
     >
@@ -104,16 +104,16 @@ export function ResumeViewer(): React.ReactElement {
   };
 
   return (
-    <div className="flex h-full w-full max-w-5xl flex-col items-center gap-3 p-4">
+    <div className="flex w-full min-w-0 max-w-4xl flex-col">
       <Card
-        className="relative min-h-0 w-full max-w-4xl flex-1 gap-0 overflow-hidden rounded-xl border border-border/70 bg-card/60 py-0 shadow-sm ring-0"
+        className="flex min-h-0 w-full flex-1 flex-col gap-0 overflow-hidden rounded-xl border border-border/70 bg-card/60 py-0 shadow-sm ring-0"
         data-testid="resume-viewer"
       >
-        <div className="absolute left-2 top-2 z-20 sm:left-3 sm:top-3">
+        <div className="flex flex-wrap items-center gap-x-[10px] gap-y-1 border-b border-border/70 bg-card px-[12px] py-[8px]">
           <Button
             asChild
-            className="min-h-11 min-w-11 border-border/80 bg-background/90 shadow-md backdrop-blur-sm hover:bg-muted"
-            size="icon-lg"
+            className="h-auto min-h-[44px] border-border/80 bg-background/90 px-[10px] py-[6px] text-sm hover:bg-muted"
+            size="lg"
             variant="outline"
             tooltip="Open in Google Drive"
             tooltipSide="right"
@@ -127,50 +127,54 @@ export function ResumeViewer(): React.ReactElement {
               target="_blank"
             >
               <GoogleDriveIcon />
+              Open PDF
             </a>
           </Button>
+          <h2 className="text-base font-medium leading-tight text-foreground">Résumé</h2>
         </div>
-        {isLoading && !hasError && (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-card/95 backdrop-blur-sm">
-            <div className="text-center">
-              <div className="mb-2 flex justify-center">
-                <Spinner className="size-5 text-muted-foreground" />
-              </div>
-              <p className="text-sm text-muted-foreground">
-                Loading {SITE_CONFIG.fullName}&apos;s resume...
-              </p>
-              {retryCount > 0 && (
-                <p className="mt-2 text-xs text-muted-foreground/70">
-                  Retry attempt {retryCount}/{MAX_RETRIES}
+        <div className="relative min-h-0 flex-1 bg-card">
+          {isLoading && !hasError && (
+            <div className="absolute inset-0 z-10 flex items-center justify-center bg-card/95 backdrop-blur-sm">
+              <div className="text-center">
+                <div className="mb-2 flex justify-center">
+                  <Spinner className="size-5 text-muted-foreground" />
+                </div>
+                <p className="text-sm text-muted-foreground">
+                  Loading {SITE_CONFIG.fullName}&apos;s resume...
                 </p>
-              )}
-            </div>
-          </div>
-        )}
-        {hasError ? (
-          <div className="absolute inset-0 z-10 flex items-center justify-center bg-card/95 px-4 backdrop-blur-sm">
-            <Alert className="max-w-sm border-border/70 bg-muted/30 text-center">
-              <AlertDescription className="text-muted-foreground">
-                Unable to display PDF in browser.
-              </AlertDescription>
-              <div className="mt-3 flex justify-center">
-                <Button onClick={handleRetry} size="sm" variant="secondary" tooltip="Reload resume">
-                  Try Again
-                </Button>
+                {retryCount > 0 && (
+                  <p className="mt-2 text-xs text-muted-foreground">
+                    Retry attempt {retryCount}/{MAX_RETRIES}
+                  </p>
+                )}
               </div>
-            </Alert>
-          </div>
-        ) : (
-          <iframe
-            key={key}
-            src={PDF_PREVIEW_URL}
-            title={`${SITE_CONFIG.fullName}'s resume`}
-            className="w-full h-full"
-            onLoad={handleIframeLoad}
-            onError={handleIframeError}
-            referrerPolicy="no-referrer"
-          />
-        )}
+            </div>
+          )}
+          {hasError ? (
+            <div className="absolute inset-0 z-10 flex items-center justify-center bg-card/95 px-4 backdrop-blur-sm">
+              <Alert className="max-w-sm border-border/70 bg-muted/30 text-center">
+                <AlertDescription className="text-muted-foreground">
+                  Unable to display PDF in browser.
+                </AlertDescription>
+                <div className="mt-3 flex justify-center">
+                  <Button onClick={handleRetry} size="lg" className="min-h-[44px]" variant="secondary" tooltip="Reload resume">
+                    Try Again
+                  </Button>
+                </div>
+              </Alert>
+            </div>
+          ) : (
+            <iframe
+              key={key}
+              src={PDF_PREVIEW_URL}
+              title={`${SITE_CONFIG.fullName}'s resume`}
+              className="absolute inset-0 block size-full border-0"
+              onLoad={handleIframeLoad}
+              onError={handleIframeError}
+              referrerPolicy="no-referrer"
+            />
+          )}
+        </div>
       </Card>
     </div>
   );

@@ -48,8 +48,9 @@ export function GamePlayer({ game, onClose }: GamePlayerProps): React.ReactEleme
         {game?.entryPoint && (
           <>
             <header className={styles.gameToolbar}>
-              <Button variant="outline" size="lg" className="min-h-11" onClick={onClose} tooltip="Back to games">
-                <ArrowLeftIcon aria-hidden="true" />Back to games
+              <Button variant="outline" size="lg" aria-label="Back to games" className="min-h-[44px] min-w-[44px] max-[440px]:px-0" onClick={onClose} tooltip="Back to games">
+                <ArrowLeftIcon className="size-5" aria-hidden="true" />
+                <span className="max-[440px]:sr-only">Back to games</span>
               </Button>
               <DialogTitle className={styles.gameTitle}>{game.title}</DialogTitle>
               <DialogDescription className="sr-only">{game.description}</DialogDescription>
