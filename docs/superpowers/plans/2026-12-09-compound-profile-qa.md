@@ -19,7 +19,6 @@ checkpoint rather than pretending to resume the released adapter.
 Keep one PR branch. Do not replace the model pin or publish to Hugging Face
 until the browser candidate passes review and the owner approves publication.
 
-
 ## Experiment status
 
 - The uploaded 1,000-example corpus has 760/116/124 train/validation/test rows.

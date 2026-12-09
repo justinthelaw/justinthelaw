@@ -46,6 +46,7 @@ def arguments() -> argparse.Namespace:
     parser.add_argument("--max-input", type=int, default=ANSWER_POLICY["contextLimit"])
     parser.add_argument("--learning-rate", type=float, default=0.0006)
     parser.add_argument("--validation-size", type=int, default=32)
+    parser.add_argument("--eval-batch-size", type=int, choices=(1, 2, 4), default=4)
     parser.add_argument("--resume", action="store_true")
     parser.add_argument("--evaluate", action="store_true")
     parser.add_argument("--merge", type=Path)
@@ -136,16 +137,36 @@ def main() -> None:
     def eval_rows(sample: list[dict], generate_answers: bool = False) -> dict:
         model.eval()
         sum_loss, count, outputs = 0.0, 0, []
+        # Keep checkpoint-selection loss per example for exact resume parity.
+        batch_size = args.eval_batch_size if generate_answers else 1
         with torch.no_grad():
-            for row in sample:
-                inputs, labels = encode(row)
+            for offset in range(0, len(sample), batch_size):
+                batch = sample[offset:offset + batch_size]
+                encoded = [encode(row) for row in batch]
+                inputs = tokenizer.pad(
+                    [{key: values[0].tolist() for key, values in item.items()}
+                     for item, _ in encoded],
+                    padding=True,
+                    return_tensors="pt",
+                )
+                labels = torch.nn.utils.rnn.pad_sequence(
+                    [target[0] for _, target in encoded], batch_first=True, padding_value=-100
+                )
                 loss = model(**inputs, labels=labels, use_cache=False).loss.item()
-                sum_loss += loss * labels.numel()
-                count += labels.numel()
+                tokens = int(labels.ne(-100).sum())
+                sum_loss += loss * tokens
+                count += tokens
                 if generate_answers:
-                    ids = model.generate(**inputs, do_sample=False, max_new_tokens=128, repetition_penalty=1.5)
-                    answer = tokenizer.decode(ids[0], skip_special_tokens=True)
-                    outputs.append({"question": row["question"], "answer": answer, "pass": score(row, answer)})
+                    ids = model.generate(
+                        **inputs, do_sample=False, max_new_tokens=128, repetition_penalty=1.5
+                    )
+                    answers = tokenizer.batch_decode(ids, skip_special_tokens=True)
+                    outputs.extend(
+                        {"question": row["question"], "answer": answer, "pass": score(row, answer)}
+                        for row, answer in zip(batch, answers)
+                    )
+                    if offset == 0 or offset % 20 == 0:
+                        print(f"Test generation {offset+len(batch)}/{len(sample)}", flush=True)
         return {"loss": sum_loss / count, "examples": len(sample), "outputs": outputs}
 
     validation = splits["validation"][:4] + random.Random(19).sample(
