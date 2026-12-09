@@ -6,6 +6,7 @@
 import { PROFILE_SECTIONS } from "@/config/site";
 import type { ConversationTurn } from "@/types";
 import type { PromptBudgetOptions } from "./contextProvider";
+import { credentialFollowUp, directProfileEvidence } from "./profileEvidence";
 import { splitIndependentQuestions } from "./questionParts";
 
 interface ProfileQuestion {
@@ -18,6 +19,8 @@ interface ProfileQuestion {
 const facts = PROFILE_SECTIONS.flatMap((section) => section.facts);
 
 const unavailableFields: ReadonlyArray<readonly [RegExp, string]> = [
+  [/\b(?:birthdate|birth date|date of birth|birthday)\b/i, "a birth date"],
+  [/\b(?:home|street) address\b/i, "a street address"],
   [/\b(?:salary|compensation|pay rate)\b/i, "compensation"],
   [/\b(?:gpa|grade point average)\b/i, "a GPA"],
   [/\b(?:phone|cell|mobile)\s+number\b/i, "a personal phone number"],
@@ -28,7 +31,7 @@ const unavailableFields: ReadonlyArray<readonly [RegExp, string]> = [
 
 const dateQuestion = /\b(?:when|what\s+(?:month|year|date)|start date)\b/i;
 const startTarget = /\b(?:start(?:ed)?|join(?:ed)?|began|begin)(?:\s+(?:work|working))?(?:\s+(?:at|with|for))?\s+(.+)/i;
-const independentStart = /(?:,?\s+\band\s+)(?=(?:what|when|where|who|which|why|how|is|was|were|does|did|do|has|have|can|could|(?:his|her|their|the)\s+(?:salary|compensation|gpa|grade point average|phone number))\b)/i;
+const independentStart = /(?:,?\s+and\s+|,\s+(?:then\s+)?)(?=(?:what|when|where|who|which|why|how|is|was|were|does|did|do|has|have|can|could|whether|(?:his|her|their|the)\s+(?:salary|compensation|gpa|grade point average|phone number))\b)/i;
 const coordination = /\b(?:and|or|as well as)\b/i;
 const sharedQuestion = /^(what (?:is|was|are|were)\s+(?:(?:his|her|their|the)\s+)?)(.+?)\s+and\s+(.+?)[?!.]?$/i;
 const tracingCoordination = /\b(?:take in and produce|inputs? and outputs?|logs? and (?:live )?telemetry)\b/gi;
@@ -91,11 +94,12 @@ export function planProfileQuestions(
   const plannedQuestions = splitIndependentQuestions(input).flatMap((question) => {
     if (/["`]/.test(question)) return [question];
     const clauses = question.split(independentStart);
-    // Only split coordination where a clause needs an explicit abstention.
-    // Keep references and ordinary compound facts intact.
-    if (clauses.length === 2 && (unavailableField(clauses[0]) || unavailableField(clauses[1])) &&
-        !dependentReference.test(clauses[1])) {
-      return [clauses[0].replace(/[.,;!?\s]+$/, "") + "?", clauses[1]];
+    // Separate clauses only when the parts are individually grounded or one
+    // requests an unavailable field. Preserve unresolved references.
+    if (clauses.length > 1 && clauses.length <= 4 &&
+        !clauses.slice(1).some((clause) => dependentReference.test(clause)) &&
+        (clauses.some(unavailableField) || clauses.every(directProfileEvidence))) {
+      return clauses.map((clause) => clause.replace(/[.,;!?\s]+$/, "") + "?");
     }
     const shared = sharedQuestion.exec(question);
     if (shared && !coordination.test(shared[2]) && !coordination.test(shared[3]) &&
@@ -116,7 +120,12 @@ export function planProfileQuestions(
     if (unavailable) {
       return { question, options: {}, refusal: `The public profile does not list ${unavailable}.` };
     }
-    const { options, evidenceAnswer } = compound ? { options: {}, evidenceAnswer: undefined } : focusFor(question);
+    const direct = directProfileEvidence(question);
+    if (direct) return { question, options: {}, evidenceAnswer: direct };
+
+    const { options, evidenceAnswer } = compound
+      ? { options: {}, evidenceAnswer: undefined }
+      : focusFor(credentialFollowUp(question, conversationTurns));
     return {
       question,
       options: options.focusFactIds ? options : { conversationTurns },

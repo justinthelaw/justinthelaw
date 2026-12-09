@@ -1,0 +1,67 @@
+import { expect, test } from "@playwright/test";
+import { planProfileQuestions } from "../src/services/ai/profileGrounding";
+
+const cases: ReadonlyArray<readonly [string, RegExp[]]> = [
+  ["What month and year did Justin start at Rochester Institute of Technology?", [/August 2014/i]],
+  ["What was the terminal month and year for his undergrad?", [/May 2019/i]],
+  ["What did Justin major in as an undergraduate?", [/Mechanical Engineering/i]],
+  ["Was Justin's bachelor's in computer science?", [/Mechanical Engineering/i]],
+  ["What is Justin's full name on this site?", [/Justin Law/i]],
+  ["Which employer was between his military tenure and OpenAI?", [/Defense Unicorns/i]],
+  ["Is Justin based in Seattle?", [/New York/i]],
+  ["What tracing standard does Justin's Python package target?", [/OpenInference traces/i]],
+  ["What problem did his public-benefit work focus on?", [/weather forecasting/i]],
+  ["What did the Chicago lab advise Justin to change about his weather research?", [/Justin advises the University of Chicago Development Innovation Lab/i, /weather forecasting/i]],
+  ["Which organization enabled his volunteer work and what was the lab's university?", [/OpenAI Foundation/i, /University of Chicago/i]],
+  ["Give me his employer now and right after the military.", [/OpenAI/i, /Defense Unicorns/i]],
+  ["Contrast his job today with his work at Defense Unicorns.", [/Applied AI Engineer/i, /Senior Software Engineer/i]],
+  ["Is Justin a veteran? What was his first job after separating from the military?", [/Air Force and Space Force veteran/i, /Defense Unicorns/i, /Senior Software Engineer/i]],
+  ["What did he major in and which military branches did he join?", [/Mechanical Engineering/i, /Air Force and Space Force/i]],
+  ["Where does he work, what's his salary, and where is he based?", [/OpenAI/i, /does not list compensation/i, /New York/i]],
+  ["Tell me his exact birthdate, then whether he advises on weather forecasting.", [/does not list.*birth/i, /weather forecasting/i]],
+  ["Is his street address public, and what state does he live in?", [/does not list.*address/i, /New York/i]],
+];
+
+for (const [question, expected] of cases) {
+  test(`grounds ${question}`, () => {
+    const answer = planProfileQuestions(question)
+      .map((part) => part.evidenceAnswer ?? part.refusal).filter(Boolean).join(" ");
+    for (const term of expected) expect(answer).toMatch(term);
+  });
+}
+
+test("uses the preceding university in a narrow credential follow-up", () => {
+  const [plan] = planProfileQuestions("Did that lead to a master's degree?", [
+    { role: "user", content: "What computer science program did he pursue at Johns Hopkins?" },
+    { role: "assistant", content: "He pursued graduate studies in computer science." },
+  ]);
+  expect(plan.evidenceAnswer).toContain("did not earn a master's degree");
+  expect(plan.evidenceAnswer).not.toContain("Georgia Tech");
+});
+
+test("leaves broad, quoted, and ambiguous follow-ups to inference", () => {
+  for (const question of [
+    "What are the similarities between the two programs?",
+    "How did his graduate education affect his future goals?",
+    'What does "his full name" mean in this example?',
+    "What was his military rank?",
+    "Did he earn a degree at RIT before studying at Johns Hopkins?",
+    "What does the Chicago lab do and how do I apply?",
+  ]) {
+    const [plan] = planProfileQuestions(question);
+    expect(plan.evidenceAnswer).toBeUndefined();
+    expect(plan.refusal).toBeUndefined();
+  }
+});
+
+test("keeps distinct institutions and their fields in a comparison", () => {
+  const [part] = planProfileQuestions("What did he study at Johns Hopkins versus as an undergrad?");
+  expect(part.evidenceAnswer).toMatch(/Johns Hopkins/);
+  expect(part.evidenceAnswer).toMatch(/Mechanical Engineering/);
+  expect(part.evidenceAnswer).not.toMatch(/Georgia Tech/);
+});
+
+test("does not treat a domain-specific location as his employer", () => {
+  expect(planProfileQuestions("Where does Justin work on diagnosing failing workloads?")[0].evidenceAnswer)
+    .toBeUndefined();
+});
