@@ -80,12 +80,16 @@ is derived compatibility text.
 | Identity `subject` | Name, short name, and subject/object/possessive pronouns for prompts and synthetic data |
 | Section `id`, `title`, `priority`, `alwaysInclude`, `keywords` | Generic categories and retrieval order |
 | Fact `id`, `text`, `keywords` | Public evidence and retrieval terms |
+| Fact `entityAliases` | Published names and abbreviations used to recognize narrowly grounded questions |
 | Fact `terms`, named `termGroups` | Minimum-complete evidence used by deterministic evaluation |
 
 - Prioritize current role, experience, projects, education, recommendations,
   skills, then interests. Keep names/employers in facts and keywords. The prompt
-  builder always includes identity, retrieves facts using the question and recent
-  turns, and budgets context/history before trimming user input.
+  builder keeps identity and the full current question. It prioritizes matching
+  profile facts, then adds a contiguous suffix of recent exchanges that fit
+  the model's tokenizer limit. Earlier messages stay visible in the chat.
+- The profile warning appears only if relevant evidence cannot fit. Skipping
+  unrelated sections or older exchanges does not show a profile warning.
 
 - When changed facts invalidate question/history wording, update corresponding
   entries in `llm/persona/synthetic_data.py`. Scoring terms must express what each

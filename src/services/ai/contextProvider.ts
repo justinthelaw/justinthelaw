@@ -18,7 +18,6 @@ const ESTIMATED_CHARS_PER_TOKEN = 4;
 const PROMPT_SAFETY_MARGIN_TOKENS = 48;
 const TOKEN_DENSE_CHARACTER_WEIGHT = 4;
 const MAX_HISTORY_TURNS = 6;
-const MAX_HISTORY_TURN_CHARACTERS = 220;
 const MAX_RETRIEVAL_QUESTION_CHARACTERS = 320;
 const PROFILE_CONTEXT_SECTIONS: readonly ProfileSection[] = PROFILE_SECTIONS;
 
@@ -211,10 +210,7 @@ function sanitizeConversationTurns(
     .slice(-MAX_HISTORY_TURNS)
     .map((turn) => ({
       role: turn.role,
-      content: trimInputToBudget(
-        cleanRawInput(turn.content),
-        MAX_HISTORY_TURN_CHARACTERS
-      ).text,
+      content: cleanRawInput(turn.content),
     }))
     .filter((turn) => turn.content.length > 0);
 }
@@ -298,22 +294,30 @@ function canFitPrompt(
   return prompt.length <= getMaxPromptCharacters(contextLimit);
 }
 
-function fitConversationTurns(
+/** Keep a contiguous suffix of whole exchanges; never replay an orphaned reply. */
+function fitRecentExchanges(
   turns: readonly ConversationTurn[],
-  selectedSections: readonly ProfileSection[],
-  question: string,
-  contextLimit: number
+  fits: (history: readonly ConversationTurn[]) => boolean,
 ): ConversationTurn[] {
-  const selectedTurns: ConversationTurn[] = [];
-
-  for (let index = turns.length - 1; index >= 0; index -= 1) {
-    const candidateTurns = [turns[index], ...selectedTurns];
-    if (canFitPrompt(selectedSections, question, candidateTurns, contextLimit)) {
-      selectedTurns.unshift(turns[index]);
-    }
+  const exchanges: ConversationTurn[][] = [];
+  for (const turn of turns) {
+    if (turn.role === "user") exchanges.push([turn]);
+    else exchanges.at(-1)?.push(turn);
   }
 
-  return selectedTurns;
+  let kept: ConversationTurn[] = [];
+  for (let index = exchanges.length - 1; index >= 0; index -= 1) {
+    const exchange = exchanges[index];
+    const candidate = [...exchange, ...kept];
+    if (!fits(candidate)) {
+      // If just the latest answer is too large, preserve the recent user
+      // question as a follow-up anchor rather than admitting older turns.
+      if (!kept.length && fits([exchange[0]])) return [exchange[0]];
+      break;
+    }
+    kept = candidate;
+  }
+  return kept;
 }
 
 function buildPromptContext(
@@ -335,11 +339,9 @@ function buildPromptContext(
     selectedSections.push(section);
   }
 
-  const selectedConversationTurns = fitConversationTurns(
+  const selectedConversationTurns = fitRecentExchanges(
     conversationTurns,
-    selectedSections,
-    "",
-    contextLimit
+    (history) => canFitPrompt(selectedSections, "", history, contextLimit),
   );
 
   for (const { section } of rankedSections) {
@@ -363,7 +365,10 @@ function buildPromptContext(
   return {
     personalContextBudget: getSelectedContextBudget(selectedSections),
     conversationTurns: selectedConversationTurns,
-    trimmedHistoryTurns: conversationTurns.length - selectedConversationTurns.length,
+    trimmedHistoryTurns: Math.max(
+      0,
+      (options.conversationTurns?.length ?? 0) - selectedConversationTurns.length,
+    ),
   };
 }
 
@@ -451,9 +456,14 @@ export function buildTokenBoundedPrompt(
   );
   const turns = sanitizeConversationTurns(options.conversationTurns);
   const focus = new Set(options.focusFactIds ?? []);
-  const ranked = rankProfileSections(
-    trimInputToBudget(question, MAX_RETRIEVAL_QUESTION_CHARACTERS).text,
-    turns,
+  const retrievalQuestion = trimInputToBudget(question, MAX_RETRIEVAL_QUESTION_CHARACTERS).text;
+  const currentMatches = rankProfileSections(retrievalQuestion);
+  const isFollowUp = /\b(?:there|that (?:company|role|school|program|project)|those|former|latter)\b/i.test(question);
+  const hasCurrentMatch = currentMatches.some(({ section, score }) => !section.alwaysInclude && score >= 3);
+  const latestQuestion = turns.findLast((turn) => turn.role === "user");
+  const ranked = (latestQuestion && (isFollowUp || !hasCurrentMatch)
+    ? rankProfileSections(retrievalQuestion, [latestQuestion])
+    : currentMatches
   ).flatMap((selection) => {
     if (!focus.size || selection.section.alwaysInclude) return [selection];
     const facts = selection.section.facts.filter((fact) => focus.has(fact.id));
@@ -462,37 +472,33 @@ export function buildTokenBoundedPrompt(
   const sections = ranked
     .filter(({ section }) => section.alwaysInclude)
     .map(({ section }) => section);
-  const selectedTurns: ConversationTurn[] = [];
   const fits = (context: readonly ProfileSection[], history: readonly ConversationTurn[]) =>
     tokenizer.encode(buildPrompt(getProfileContextText(context), question, history)).length <= limit;
 
-  if (!fits(sections, selectedTurns)) {
+  if (!fits(sections, [])) {
     throw new RangeError("The question exceeds the model's token limit. Try a shorter question.");
   }
 
-  const addSection = (section: ProfileSection) => {
-    if (!sections.includes(section) && fits([...sections, section], selectedTurns)) {
+  const addSection = (section: ProfileSection, history: readonly ConversationTurn[]) => {
+    if (!sections.includes(section) && fits([...sections, section], history)) {
       sections.push(section);
     }
   };
 
-  // Keep the strongest matched evidence ahead of optional history and context.
-  const bestMatch = ranked.find(({ section, score }) => !section.alwaysInclude && score >= 3);
-  if (bestMatch) addSection(bestMatch.section);
+  // Requested evidence gets first claim on space. Dropping unrelated
+  // background is routine retrieval, not a profile warning.
+  const required = ranked
+    .filter(({ section, score }) => !section.alwaysInclude && (focus.size > 0 || score >= 3))
+    .map(({ section }) => section);
+  for (const section of required) addSection(section, []);
 
-  for (let index = turns.length - 1; index >= 0; index -= 1) {
-    if (fits(sections, [turns[index], ...selectedTurns])) {
-      selectedTurns.unshift(turns[index]);
-    }
-  }
+  const selectedTurns = fitRecentExchanges(turns, (history) => fits(sections, history));
+  for (const { section } of ranked) addSection(section, selectedTurns);
 
-  for (const { section } of ranked) addSection(section);
-
-  const budget = getSelectedContextBudget(sections);
+  const omittedRequired = required.filter((section) => !sections.includes(section));
   return {
-    prompt: buildPrompt(budget.text, question, selectedTurns),
-    // Deliberate evidence scoping is not a token-budget trim.
-    trimmedProfileCharacters: focus.size ? 0 : budget.trimmedCharacters,
+    prompt: buildPrompt(getProfileContextText(sections), question, selectedTurns),
+    trimmedProfileCharacters: getProfileContextText(omittedRequired).length,
   };
 }
 

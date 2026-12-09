@@ -114,6 +114,7 @@ export interface ProfileFact {
   keywords: readonly string[];
   terms: readonly string[];
   termGroups?: Readonly<Partial<Record<string, readonly string[]>>>;
+  entityAliases?: Readonly<Partial<Record<string, readonly string[]>>>;
 }
 
 export interface ProfileSubject {

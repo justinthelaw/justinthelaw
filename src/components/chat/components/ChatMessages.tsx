@@ -27,6 +27,10 @@ export interface ChatMessagesProps {
   onRetryModelLoad: () => void;
 }
 
+const bubbleStyles = "relative min-w-0 max-w-[85%] gap-0 rounded-2xl py-0 ring-1 [--card-spacing:0]";
+const assistantBubbleStyles = "rounded-tl-sm bg-card text-card-foreground ring-white/8";
+const userBubbleStyles = "rounded-tr-sm bg-secondary text-secondary-foreground ring-sky-200/12";
+
 function GenerationStatus(): React.ReactElement {
   const [message] = useState(
     () =>
@@ -67,7 +71,7 @@ export function ChatMessages({
   return (
     <div
       className={
-        showModelStatus ? "flex min-h-full flex-col items-center" : "space-y-4"
+        showModelStatus ? "flex min-h-full flex-col items-center" : "space-y-3.5"
       }
     >
       {showModelStatus ? (
@@ -127,11 +131,7 @@ export function ChatMessages({
                 key={message.id}
               >
                 <Card
-                  className={`relative min-w-0 max-w-[80%] gap-0 rounded-lg py-0 ring-1 [--card-spacing:0] ${
-                    message.type === "user"
-                      ? "bg-secondary/85 ring-border/80"
-                      : "bg-card ring-border/60"
-                  }`}
+                  className={`${bubbleStyles} ${message.type === "user" ? userBubbleStyles : assistantBubbleStyles}`}
                   data-testid={
                     message.type === "user"
                       ? "chat-message-user"
@@ -170,7 +170,7 @@ export function ChatMessages({
               className="flex justify-start"
               role="status"
             >
-              <Card className="max-w-[80%] gap-0 rounded-lg bg-card py-0 ring-1 ring-border/60 [--card-spacing:0]">
+              <Card className={`${bubbleStyles} ${assistantBubbleStyles}`}>
                 <CardContent className="p-3">
                   <div className="sr-only">
                     AI Assistant

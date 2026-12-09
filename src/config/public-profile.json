@@ -41,6 +41,7 @@
     "facts": [
       {
         "id": "current_role_title",
+        "entityAliases": { "employer": ["OpenAI"] },
         "text": "Justin Law is an Applied AI Engineer at OpenAI.",
         "keywords": ["openai", "applied ai engineer", "job title", "where does justin work"],
         "terms": ["Applied AI Engineer", "OpenAI"]
@@ -85,6 +86,7 @@
     "facts": [
       {
         "id": "experience_previous_role",
+        "entityAliases": { "employer": ["Defense Unicorns"], "title": ["Senior Software Engineer"] },
         "text": "Justin joined Defense Unicorns after military service. He worked as a Senior Software Engineer across 40+ Kubernetes, AI/ML, and full-stack repositories and led forward-deployed engineering.",
         "keywords": ["senior software engineer", "defense unicorns", "after military", "separating", "40+"],
         "terms": ["Senior Software Engineer", "Defense Unicorns", "40+"],
@@ -96,7 +98,7 @@
       {
         "id": "experience_veteran",
         "text": "Justin is a U.S. Air Force and Space Force veteran and one of the Space Force's first certified Supra Coders. He served as an officer.",
-        "keywords": ["air force", "space force", "veteran", "supra coders"],
+        "keywords": ["air force", "space force", "veteran", "supra coders", "service branches", "military branches"],
         "terms": ["Air Force", "Space Force", "Supra Coders"],
         "termGroups": {
           "serviceBranches": ["Air Force", "Space Force"]
@@ -202,6 +204,7 @@
     "facts": [
       {
         "id": "education_rit",
+        "entityAliases": { "institution": ["Rochester Institute of Technology", "RIT"] },
         "text": "Justin earned a B.S. in Mechanical Engineering from Rochester Institute of Technology (RIT), attending August 2014 to May 2019.",
         "keywords": ["mechanical engineering", "rit", "degree"],
         "terms": ["B.S. in Mechanical Engineering", "RIT"],
@@ -211,6 +214,10 @@
       },
       {
         "id": "education_graduate",
+        "entityAliases": {
+          "institutionOne": ["Johns Hopkins University", "Johns Hopkins"],
+          "institutionTwo": ["Georgia Institute of Technology", "Georgia Tech"]
+        },
         "text": "Justin pursued graduate studies in computer science at Johns Hopkins University, focused on Enterprise and Web Development; he did not earn a master's degree there. He studied computer science at Georgia Institute of Technology (Georgia Tech) but did not complete the program.",
         "keywords": ["graduate cs", "johns hopkins", "georgia tech", "complete", "master", "master's"],
         "terms": ["graduate studies", "Johns Hopkins", "Georgia Tech", "did not complete the program"],

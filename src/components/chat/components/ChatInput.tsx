@@ -8,7 +8,6 @@ import React, { KeyboardEvent, useId, useRef, useState } from "react";
 import { ArrowUpIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { Separator } from "@/components/ui/separator";
 import { Textarea } from "@/components/ui/textarea";
 import { getMessageInputBudget } from "@/services/ai/contextProvider";
 
@@ -55,56 +54,53 @@ export function ChatInput({
   }
 
   return (
-    <div className="bg-card/55">
-      <Separator />
-      <div className="p-4">
-        <div className="flex items-end gap-2">
-          <div className="min-w-0 flex-1">
-            <label htmlFor={inputId} className="sr-only">
-              Message to AI assistant
-            </label>
-            <Textarea
-              aria-describedby={
-                showInputLimitWarning ? "chat-input-limit-warning" : undefined
-              }
-              className="field-sizing-fixed min-h-11! max-h-24 resize-none bg-background/55 px-3 py-2.5 text-sm placeholder:text-muted-foreground"
-              data-testid="chat-input"
-              disabled={isInputDisabled}
-              id={inputId}
-              onChange={(event) => setInputText(event.target.value)}
-              onKeyDown={handleKeyDown}
-              placeholder={placeholder}
-              ref={inputRef}
-              rows={2}
-              value={inputText}
-            />
-          </div>
-          <div className="relative flex h-11 w-11 shrink-0 items-end justify-center">
-            {showInputLimitWarning && (
-              <LimitWarning
-                className="absolute bottom-full left-1/2 mb-2 -translate-x-1/2"
-                id="chat-input-limit-warning"
-                message={`Message trimmed: ${inputBudget.trimmedCharacters} characters`}
-                testId="chat-input-limit-warning"
-              />
-            )}
-            <Button
-              className="size-11"
-              aria-label="Send message"
-              tooltip="Send message"
-              data-testid="chat-send-button"
-              disabled={isSendDisabled || !inputText.trim()}
-              onClick={handleSend}
-              type="button"
-            >
-              <ArrowUpIcon aria-hidden="true" className="size-5" />
-            </Button>
-          </div>
+    <div className="shrink-0 border-t border-white/8 bg-popover px-3 pt-3 pb-2.5 sm:px-4">
+      <div className="flex items-end gap-2 rounded-2xl border border-white/10 bg-background/55 p-1.5 transition-colors focus-within:border-sky-200/35">
+        <div className="min-w-0 flex-1">
+          <label htmlFor={inputId} className="sr-only">
+            Message to AI assistant
+          </label>
+          <Textarea
+            aria-describedby={
+              showInputLimitWarning ? "chat-input-limit-warning" : undefined
+            }
+            className="field-sizing-fixed min-h-11! max-h-24 resize-none border-transparent bg-transparent px-2.5 py-2 text-sm placeholder:text-muted-foreground focus-visible:border-transparent focus-visible:ring-0 dark:bg-transparent dark:disabled:bg-transparent"
+            data-testid="chat-input"
+            disabled={isInputDisabled}
+            id={inputId}
+            onChange={(event) => setInputText(event.target.value)}
+            onKeyDown={handleKeyDown}
+            placeholder={placeholder}
+            ref={inputRef}
+            rows={2}
+            value={inputText}
+          />
         </div>
-        <p className="mt-2 text-center text-xs text-muted-foreground">
-          AI answers may be inaccurate.
-        </p>
+        <div className="relative flex h-11 w-11 shrink-0 items-end justify-center">
+          {showInputLimitWarning && (
+            <LimitWarning
+              className="absolute bottom-full left-1/2 mb-2 -translate-x-1/2"
+              id="chat-input-limit-warning"
+              message={`Message trimmed: ${inputBudget.trimmedCharacters} characters`}
+              testId="chat-input-limit-warning"
+            />
+          )}
+          <Button
+            className="size-11 rounded-xl bg-sky-100 text-slate-950 hover:bg-white disabled:bg-muted disabled:text-muted-foreground"
+            aria-label="Send message"
+            tooltip="Send message"
+            data-testid="chat-send-button"
+            disabled={isSendDisabled || !inputText.trim()}
+            onClick={handleSend}
+            type="button"
+          >
+            <ArrowUpIcon aria-hidden="true" className="size-5" />
+          </Button>
+        </div>
       </div>
+      <p className="mt-2 text-center text-[0.69rem] tracking-wide text-muted-foreground">
+        AI answers may be inaccurate.
+      </p>
     </div>
   );
 }
