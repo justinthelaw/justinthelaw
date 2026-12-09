@@ -4,6 +4,7 @@ import { PROFILE_SECTIONS, PROFILE_SUBJECT } from "@/config/site";
 import type { ConversationTurn } from "@/types";
 
 const facts = new Map(PROFILE_SECTIONS.flatMap(({ facts }) => facts.map((fact) => [fact.id, fact] as const)));
+const undergraduateInstitution = /\b(?:rit|rochester institute of technology)\b/i;
 const education = /\b(?:rit|rochester institute of technology|undergrad(?:uate)?|bachelor(?:'s)?|major(?:ed)? in)\b/i;
 const hopkins = /\bjohns hopkins\b/i;
 const georgiaTech = /\bgeorgia (?:tech|institute of technology)\b/i;
@@ -36,6 +37,16 @@ export function credentialFollowUp(
   }
   const institution = previousUniversity(turns);
   return institution ? `${question.replace(/\?$/, "")} at ${institution}?` : question;
+}
+
+export function scopeGraduationClause(question: string, earlierClauses: readonly string[]): string {
+  const preceding = earlierClauses.join(" ");
+  const implicitGraduation = /^(?:when|what (?:month|year|date)) (?:did|was) (?:he|justin) (?:graduate|finish|complete (?:his )?degree)[?.]?$/i;
+  if (implicitGraduation.test(question) && undergraduateInstitution.test(preceding) &&
+      !hopkins.test(preceding) && !georgiaTech.test(preceding)) {
+    return `${question.replace(/[?.]$/, "")} at RIT?`;
+  }
+  return question;
 }
 
 export function directProfileEvidence(question: string): string | undefined {

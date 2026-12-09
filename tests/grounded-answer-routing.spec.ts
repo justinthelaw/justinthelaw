@@ -20,6 +20,8 @@ const cases: ReadonlyArray<readonly [string, RegExp[]]> = [
   ["Where does he work, what's his salary, and where is he based?", [/OpenAI/i, /does not list compensation/i, /New York/i]],
   ["Tell me his exact birthdate, then whether he advises on weather forecasting.", [/does not list.*birth/i, /weather forecasting/i]],
   ["Is his street address public, and what state does he live in?", [/does not list.*address/i, /New York/i]],
+  ["What was his RIT GPA and when did he graduate?", [/does not list a GPA/i, /May 2019/i]],
+  ["What is his OpenAI start date and what month did he start at RIT?", [/does not list an exact employment start date/i, /August 2014/i]],
 ];
 
 for (const [question, expected] of cases) {

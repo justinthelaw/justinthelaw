@@ -6,7 +6,7 @@
 import { PROFILE_SECTIONS } from "@/config/site";
 import type { ConversationTurn } from "@/types";
 import type { PromptBudgetOptions } from "./contextProvider";
-import { credentialFollowUp, directProfileEvidence } from "./profileEvidence";
+import { credentialFollowUp, directProfileEvidence, scopeGraduationClause } from "./profileEvidence";
 import { splitIndependentQuestions } from "./questionParts";
 
 interface ProfileQuestion {
@@ -39,6 +39,7 @@ const dependentReference = /\b(?:there|former|latter|that (?:school|program|comp
 
 function isEmployerStart(question: string): boolean {
   if (!dateQuestion.test(question)) return false;
+  if (/\b(?:openai|defense unicorns)(?:'s)?\s+start date[?.]?$/i.test(question)) return true;
   const target = startTarget.exec(question)?.[1]?.trim().toLowerCase() ?? "";
   return facts.some((fact) =>
     ["current_role_title", "experience_previous_role"].includes(fact.id) &&
@@ -99,7 +100,10 @@ export function planProfileQuestions(
     if (clauses.length > 1 && clauses.length <= 4 &&
         !clauses.slice(1).some((clause) => dependentReference.test(clause)) &&
         (clauses.some(unavailableField) || clauses.every(directProfileEvidence))) {
-      return clauses.map((clause) => clause.replace(/[.,;!?\s]+$/, "") + "?");
+      return clauses.map((clause, index) => scopeGraduationClause(
+        clause.replace(/[.,;!?\s]+$/, "") + "?",
+        clauses.slice(0, index),
+      ));
     }
     const shared = sharedQuestion.exec(question);
     if (shared && !coordination.test(shared[2]) && !coordination.test(shared[3]) &&
