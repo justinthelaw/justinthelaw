@@ -289,9 +289,12 @@ test.describe("Chatbot UI Tests", () => {
     expect(bounds!.x).toBeGreaterThanOrEqual(0);
     expect(bounds!.x + bounds!.width).toBeLessThanOrEqual(321);
     for (const control of [start, dialog.getByRole("button", { name: "Close chat" })]) {
-      const target = await control.boundingBox();
-      expect(target?.height).toBeGreaterThanOrEqual(44);
-      expect(target?.width).toBeGreaterThanOrEqual(44);
+      // The dialog's entrance briefly scales the rendered targets below their
+      // settled size, so verify the real bounds once the animation completes.
+      await expect.poll(async () => {
+        const target = await control.boundingBox();
+        return target ? Math.min(target.height, target.width) : 0;
+      }).toBeGreaterThanOrEqual(44);
     }
 
     await start.click();
