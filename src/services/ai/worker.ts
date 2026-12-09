@@ -13,7 +13,7 @@ import { GENERATION_PARAMS } from "@/config/prompts";
 import { createLogger, LOG_AREAS } from "@/utils";
 import { buildTokenBoundedPrompt, cleanInput } from "./contextProvider";
 import { loadModel, type LoadedGenerationPipeline } from "./modelLoader";
-import { splitIndependentQuestions } from "./questionParts";
+import { planProfileQuestions } from "./profileGrounding";
 
 env.allowLocalModels = false;
 env.remoteHost = "https://huggingface.co";
@@ -105,16 +105,20 @@ self.addEventListener("message", async (event: MessageEvent<WorkerRequest>) => {
 
     const generationParams = { ...GENERATION_PARAMS };
     try {
-      const prompts = splitIndependentQuestions(cleanedInput).map((part) =>
-        buildTokenBoundedPrompt(part, { conversationTurns }, tokenizer),
-      );
+      const parts = planProfileQuestions(cleanedInput, conversationTurns).map((part) => {
+        const directAnswer = part.refusal ?? part.evidenceAnswer;
+        return directAnswer
+          ? { directAnswer, prompt: "", trimmedProfileCharacters: 0 }
+          : { directAnswer: undefined, ...buildTokenBoundedPrompt(part.question, part.options, tokenizer) };
+      });
       const trimmedProfileCharacters = Math.max(
-        ...prompts.map((part) => part.trimmedProfileCharacters),
+        0,
+        ...parts.map((part) => part.trimmedProfileCharacters),
       );
       self.postMessage({ status: WorkerStatus.INITIATE, trimmedProfileCharacters });
 
       let hasAnswer = false;
-      for (const { prompt } of prompts) {
+      for (const { directAnswer, prompt } of parts) {
         let streamedText = "";
         const sendText = (text: string) => {
           if (!text) return;
@@ -122,6 +126,11 @@ self.addEventListener("message", async (event: MessageEvent<WorkerRequest>) => {
           streamedText += text;
           self.postMessage({ status: WorkerStatus.STREAM, response: separator + text });
         };
+        if (directAnswer) {
+          sendText(directAnswer);
+          hasAnswer = true;
+          continue;
+        }
         const streamer = new TextStreamer(tokenizer, {
           skip_prompt: true,
           skip_special_tokens: true,
@@ -142,6 +151,7 @@ self.addEventListener("message", async (event: MessageEvent<WorkerRequest>) => {
           (output as Text2TextGenerationOutput)[0]?.generated_text.trim() ?? "";
         if (!generatedText) {
           logger.warn("text2text-generation output completed without text");
+          if (!streamedText.trim()) sendText("The context does not say.");
         } else if (!streamedText.trim()) {
           sendText(generatedText);
         }

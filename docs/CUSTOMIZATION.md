@@ -94,6 +94,13 @@ is derived compatibility text.
 
 ## Browser model and responses
 
+- Explicit requests for unpublished fields get an abstention. If an
+  independent clause asks for one alongside a supported fact, the worker
+  answers the supported clause and says which information is missing.
+- Tracing questions use the relevant profile fact. For a precise credential
+  question, the worker can quote the canonical qualification rather than
+  amplify a false premise. It leaves linked follow-ups intact.
+
 `src/config/models.ts` currently selects
 `justinthelaw/teapot-profile-qa-browser-1024`. The default download is about
 820 MB per dtype, and its tokenizer limits input to 512 tokens.

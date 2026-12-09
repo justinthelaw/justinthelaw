@@ -30,6 +30,7 @@ export interface ResponseValidation {
 export interface PromptBudgetOptions {
   conversationTurns?: readonly ConversationTurn[];
   contextLimit?: number;
+  focusFactIds?: readonly string[];
 }
 
 export interface PromptTokenizer {
@@ -449,10 +450,15 @@ export function buildTokenBoundedPrompt(
     tokenizer.model_max_length,
   );
   const turns = sanitizeConversationTurns(options.conversationTurns);
+  const focus = new Set(options.focusFactIds ?? []);
   const ranked = rankProfileSections(
     trimInputToBudget(question, MAX_RETRIEVAL_QUESTION_CHARACTERS).text,
     turns,
-  );
+  ).flatMap((selection) => {
+    if (!focus.size || selection.section.alwaysInclude) return [selection];
+    const facts = selection.section.facts.filter((fact) => focus.has(fact.id));
+    return facts.length ? [{ ...selection, section: { ...selection.section, facts } }] : [];
+  });
   const sections = ranked
     .filter(({ section }) => section.alwaysInclude)
     .map(({ section }) => section);
@@ -485,7 +491,8 @@ export function buildTokenBoundedPrompt(
   const budget = getSelectedContextBudget(sections);
   return {
     prompt: buildPrompt(budget.text, question, selectedTurns),
-    trimmedProfileCharacters: budget.trimmedCharacters,
+    // Deliberate evidence scoping is not a token-budget trim.
+    trimmedProfileCharacters: focus.size ? 0 : budget.trimmedCharacters,
   };
 }
 
