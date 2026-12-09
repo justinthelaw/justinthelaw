@@ -13,6 +13,7 @@ import {
   mentionsProfileInstitution,
   namesEmployerInStartDateQuestion,
   scopeGraduationClause,
+  unavailableEntityField,
 } from "./profileEvidence";
 import { splitIndependentQuestions } from "./questionParts";
 
@@ -45,6 +46,8 @@ const dependentReference = /\b(?:there|former|latter|that (?:school|program|comp
 
 function unavailableField(question: string): string | undefined {
   if (/["`]/.test(question)) return undefined;
+  const missingEntityField = unavailableEntityField(question);
+  if (missingEntityField) return missingEntityField;
   if (asksForUndergraduateProjects(question)) return "projects from the undergraduate period";
   if (dateQuestion.test(question)) {
     if (namesEmployerInStartDateQuestion(question)) return "an exact employment start date";

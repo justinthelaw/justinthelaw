@@ -53,9 +53,23 @@ const undergraduateField = new RegExp(
   `\\b(?:major(?:ed)? in|(?:did|does) ${subject} study|(?:what|which) degree|which (?:university|school).*bachelor|was ${possessive} bachelor(?:'s)? in)\\b`, "i",
 );
 const careerBetween = `between ${possessive} military tenure and ${currentEmployer}`;
-const pastEmployer = new RegExp(
-  `\\b(?:${previousEmployer}|(?:after|out of|leaving|separat\\w* from) (?:the |${possessive} )?(?:military|service)|${careerBetween})\\b`, "i",
+const militaryDeparture = `(?:after (?:separat(?:ing|ion) from |leaving )?|out of )(?:the |${possessive} )?(?:military|service)`;
+const atPreviousEmployer = new RegExp(
+  `^what (?:was|were) ${possessive} (?:job title|role|job) at ${previousEmployer}[?.]?$`, "i",
 );
+const afterMilitary = new RegExp(
+  `^(?:which (?:employer|company) was ${careerBetween}|what (?:was ${possessive} (?:first job|job title|job|role|employer|civilian job)|(?:job|role) did ${subject} (?:take|have)|did ${subject} do) (?:right )?${militaryDeparture})[?.]?$`, "i",
+);
+const roleAfterEmployer = new RegExp(
+  `^what was ${possessive} first job (?:right )?after (?:leaving )?(${previousEmployer})[?.]?$`, "i",
+);
+const managerTitle = new RegExp(
+  `^what (?:is|was) ${possessive} (?:manager|supervisor)'s (?:job title|title|role) at ${allEmployers}[?.]?$`, "i",
+);
+const namedStudyTarget = new RegExp(
+  `^what did ${subject} (?:major in|study) at ([^?.;!]{1,100})[?.!]?$`, "i",
+);
+const knownInstitution = new RegExp(`^${alternation([...undergraduateNames, ...graduateNames.flat()])}$`, "i");
 const employmentContrast = new RegExp(
   `^(?:contrast|compare) ${possessive} (?:job|role|work)(?: today| now)? (?:with|to|and) (?:${possessive} )?(?:work|role|job) at ${previousEmployer}[?.]?$`, "i",
 );
@@ -102,7 +116,6 @@ const graduateStudyQuestion = new RegExp(
 const undergraduateProjects = new RegExp(
   `^(?:what|which) (?:tools|projects|applications|software) did ${subject} (?:build|develop|make) (?:as (?:an? )?undergrad(?:uate)?|during ${possessive} undergrad(?:uate)? studies)[?.]?$`, "i",
 );
-const earlierCareerPeriod = /\b(?:before|prior to|preceding|while (?:serving|in the military))\b/i;
 const intratopicCoordination = new RegExp(`\\b(?:month and year|year and month|${careerBetween})\\b`, "gi");
 const employerNounDate = new RegExp(`\\b${allEmployers}(?:'s)?\\s+start date[?.]?$`, "i");
 const employerAfterVerb = new RegExp(`^${allEmployers}(?=[\\s?.!,]|$)`, "i");
@@ -122,6 +135,15 @@ function matchingGraduateInstitutions(question: string): typeof graduateAliasGro
 
 export function mentionsProfileInstitution(question: string): boolean {
   return undergraduateInstitution.test(question) || matchingGraduateInstitutions(question).length > 0;
+}
+
+export function unavailableEntityField(question: string): string | undefined {
+  const studyTarget = namedStudyTarget.exec(question)?.[1]?.trim();
+  if (studyTarget && !nonAtomic.test(question) && !knownInstitution.test(studyTarget)) return `studies at ${studyTarget}`;
+  const employer = roleAfterEmployer.exec(question)?.[1];
+  if (employer) return `the first job after ${employer}`;
+  if (managerTitle.test(question)) return "the manager's job title";
+  return undefined;
 }
 
 export function asksForUndergraduateProjects(question: string): boolean {
@@ -162,7 +184,7 @@ function graduateStudies(institution: (typeof graduateAliasGroups)[number]): str
 }
 
 export function directProfileEvidence(question: string): string | undefined {
-  if (!profileQuestion.test(question) || /["`]/.test(question)) return undefined;
+  if (!profileQuestion.test(question) || /["`]/.test(question) || unavailableEntityField(question)) return undefined;
 
   // Shared predicates can request two distinct profile facts without
   // forming two standalone questions.
@@ -190,17 +212,16 @@ export function directProfileEvidence(question: string): string | undefined {
     return evidence("identity_location");
   }
   if (institutions.length === 0 && education(question) &&
-      (enrollmentEvent.test(question) || undergraduateField.test(question)) &&
+      (enrollmentEvent.test(question) || (undergraduateField.test(question) &&
+        (undergraduateInstitution.test(question) || !/\b(?:at|from)\b/i.test(question)))) &&
       !/\b(?:employ(?:ment|ed)?|intern(?:ship)?|teach(?:ing)?|taught|faculty|professor|instructor|ceremony)\b/i.test(question)) {
     return evidence("education_rit");
   }
-  if (pastEmployer.test(question) && !earlierCareerPeriod.test(question) &&
-      !/\b(?:now|today|currently)\b/i.test(question) &&
-      /\b(?:employer|civilian job|first job|which company|what (?:job|role)|job title)\b/i.test(question)) {
+  if (atPreviousEmployer.test(question) || afterMilitary.test(question)) {
     return evidence("experience_previous_role");
   }
   if (currentScope.test(question)) return evidence("current_role_scope");
-  if ((currentEmployment.test(question) || explicitTitle.test(question)) && !pastEmployer.test(question)) {
+  if (currentEmployment.test(question) || explicitTitle.test(question)) {
     return evidence("current_role_title");
   }
   if (/\b(?:veteran|military branches|service branches|branches of the military|rank category|an officer)\b/i.test(question) &&

@@ -133,3 +133,22 @@ test("does not turn an independent tools question into a study comparison", () =
   expect(parts[0].evidenceAnswer).toContain("Johns Hopkins");
   expect(parts[1].refusal).toContain("projects from the undergraduate period");
 });
+
+test("keeps majors tied to the named institution", () => {
+  const [unsupported] = planProfileQuestions("What did Justin major in at MIT?");
+  expect(unsupported.evidenceAnswer).toBeUndefined();
+  expect(unsupported.refusal).toMatch(/does not list.*MIT/);
+  expect(planProfileQuestions("What did Justin major in at RIT?")[0].evidenceAnswer)
+    .toContain("Mechanical Engineering");
+});
+
+test("does not confuse a role at an employer with the next role or a manager's role", () => {
+  const [next] = planProfileQuestions("What was Justin's first job after Defense Unicorns?");
+  expect(next.evidenceAnswer).toBeUndefined();
+  expect(next.refusal).toMatch(/does not list the first job after/);
+  const [manager] = planProfileQuestions("What was Justin's manager's job title at Defense Unicorns?");
+  expect(manager.evidenceAnswer).toBeUndefined();
+  expect(manager.refusal).toMatch(/does not list.*manager/);
+  expect(planProfileQuestions("What was Justin's job title at Defense Unicorns?")[0].evidenceAnswer)
+    .toContain("Senior Software Engineer");
+});
