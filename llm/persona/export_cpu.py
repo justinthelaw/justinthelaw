@@ -24,16 +24,10 @@ def _run(stage: str, source: Path, target: Path) -> None:
         return
 
     if stage.startswith("quantize-"):
-        from onnxruntime.quantization import QuantType, quantize_dynamic
+        from .stream_quantize import quantize_graph
 
-        dtype = stage.removeprefix("quantize-")
-        weight_type = QuantType.QInt8 if dtype == "int8" else QuantType.QUInt8
-        quantize_dynamic(
-            model_input=str(source),
-            model_output=str(target),
-            weight_type=weight_type,
-            use_external_data_format=False,
-        )
+        count = quantize_graph(source, target, signed=stage.endswith("-int8"))
+        print(f"Quantized {count} static MatMul weights", flush=True)
         return
 
     import onnx

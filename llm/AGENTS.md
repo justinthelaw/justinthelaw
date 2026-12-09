@@ -164,7 +164,8 @@ python -m llm.persona.export_cpu llm/merged/compound llm/onnx/compound-browser
   run. `--evaluate --merge llm/merged/compound` evaluates the selected
   checkpoint and saves merged tensors and tokenizer for local export.
 - The staged exporter releases each full-precision graph before exporting the
-  next. Temporary external tensors stay local; final int8/uint8 files embed
+  next and quantizes one static weight matrix at a time. Intermediate tensors
+  stay local; final int8/uint8 files embed
   weights and share decoder initializers. Validate these candidates before upload.
 - Report answer completeness, refusal, chronological accuracy, and the three
   loss splits. Use the deployed int8 browser model as a separate baseline.
