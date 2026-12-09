@@ -305,6 +305,29 @@ def test_staged_cpu_export_produces_self_contained_precisions(tiny_model, tmp_pa
         _assert_self_contained_model(decoder_path)
         hidden, = _session(encoder_path).run(None, {"input_ids": ids, "attention_mask": mask})
         assert hidden.shape == (1, 3, model.config.d_model)
-        # ORT verifies the complete merged decoder schema and its declared cache feeds.
         decoder = _session(decoder_path)
-        assert "use_cache_branch" in {parameter.name for parameter in decoder.get_inputs()}
+        cache = [arg.name for arg in decoder.get_inputs() if arg.name.startswith("past_key_values.")]
+        assert len(cache) == model.config.num_decoder_layers * 4
+        empty = {
+            key: np.zeros((1, model.config.num_heads, 0, model.config.d_kv), dtype=np.float32)
+            for key in cache
+        }
+        feed = {
+            "input_ids": np.array([[0]], dtype=np.int64),
+            "encoder_hidden_states": hidden,
+            "encoder_attention_mask": mask,
+            "use_cache_branch": np.array([False]),
+            **empty,
+        }
+        first, *present = decoder.run(None, feed)
+        cached_feed = {
+            arg.name.replace("present.", "past_key_values.", 1): tensor
+            for arg, tensor in zip(decoder.get_outputs()[1:], present)
+        }
+        next_token = np.argmax(first[:, -1, :], axis=-1).reshape(1, 1).astype(np.int64)
+        second, *_ = decoder.run(
+            None, {**feed, "input_ids": next_token, "use_cache_branch": np.array([True]),
+                   **cached_feed}
+        )
+        assert first.shape == second.shape == (1, 1, model.config.vocab_size)
+        assert np.isfinite(first).all() and np.isfinite(second).all()

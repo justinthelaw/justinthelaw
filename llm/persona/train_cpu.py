@@ -162,8 +162,11 @@ def main() -> None:
                     )
                     answers = tokenizer.batch_decode(ids, skip_special_tokens=True)
                     outputs.extend(
-                        {"question": row["question"], "answer": answer, "pass": score(row, answer)}
-                        for row, answer in zip(batch, answers)
+                        {
+                            "question": row["question"], "answer": answer,
+                            "pass": score(row, answer), "input_tokens": int(mask.sum()),
+                        }
+                        for row, answer, mask in zip(batch, answers, inputs["attention_mask"])
                     )
                     if offset == 0 or offset % 20 == 0:
                         print(f"Test generation {offset+len(batch)}/{len(sample)}", flush=True)

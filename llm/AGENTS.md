@@ -2,8 +2,7 @@
 
 Use the [repository documentation style](../AGENTS.md#documentation-style).
 
-Local NVIDIA training and promotion for the browser's 1024-token Profile-QA
-model. See [root instructions](../AGENTS.md) and [system flow](../docs/DIAGRAMS.md).
+CPU and NVIDIA training, evaluation, and browser Profile-QA model promotion. See [root instructions](../AGENTS.md) and [system flow](../docs/DIAGRAMS.md).
 Generated datasets, checkpoints, weights, ONNX files, and reports stay ignored.
 
 ## Scope and Inputs
@@ -27,9 +26,7 @@ Generated datasets, checkpoints, weights, ONNX files, and reports stay ignored.
 ## Environments and Checks
 
 Use repository-pinned Python (`.python-version`) and uv
-(`.github/workflows/llm.test.yml`). Training requires visible NVIDIA devices or
-container passthrough; CUDA-enabled PyTorch wheels suffice without `nvcc` unless
-a dependency compiles CUDA extensions. The smaller export environment uses
+(`.github/workflows/llm.test.yml`). The GPU path requires visible NVIDIA devices or container passthrough. CUDA-enabled PyTorch wheels suffice without `nvcc` unless a dependency compiles CUDA extensions. The CPU path needs no CUDA. The smaller export environment uses
 native `torch.export` and ONNX Runtime, without Optimum.
 
 ```bash
