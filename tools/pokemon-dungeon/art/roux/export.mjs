@@ -39,8 +39,7 @@ async function emit(name, bytes) {
   else await writeFile(new URL(name, output), bytes);
   return { path: name, bytes: bytes.length, sha256: hash(bytes) };
 }
-// A single shared palette retains concept A's chocolate/cream shading without
-// carrying illustration-sized color noise into a 32px game sprite.
+// Keep broad chocolate/cream clusters at the native 32px body scale.
 const palette = ['1c1210','382017','572c18','713a1d','8c4822','a86231','c4874b','dca366',
   'eab983','f8d4a3','ffebc6','fff8e3','ffffff','ac4444','eb8b83','f5b09a']
   .map(hex => [...Buffer.from(hex, 'hex'), 255]);
@@ -87,8 +86,28 @@ function resizeSubject(subject, scale) {
   const width = Math.max(1, Math.round(subject.width * scale)), height = Math.max(1, Math.round(subject.height * scale));
   const result = new Raster(width, height);
   for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-    const sx = Math.floor((x + .5) * subject.width / width), sy = Math.floor((y + .5) * subject.height / height), at = (sy * subject.width + sx) * 4;
-    if (subject.data[at + 3]) result.data.set(nearestColor(subject.data.subarray(at, at + 4)), (y * width + x) * 4);
+    const left=x*subject.width/width,right=(x+1)*subject.width/width;
+    const top=y*subject.height/height,bottom=(y+1)*subject.height/height;
+    const rgb=[0,0,0];let coverage=0;
+    for(let sy=Math.floor(top);sy<Math.min(subject.height,Math.ceil(bottom));sy++){
+      for(let sx=Math.floor(left);sx<Math.min(subject.width,Math.ceil(right));sx++){
+        const at=(sy*subject.width+sx)*4;
+        if(!subject.data[at+3])continue;
+        const weight=(Math.min(right,sx+1)-Math.max(left,sx))*(Math.min(bottom,sy+1)-Math.max(top,sy));
+        for(let channel=0;channel<3;channel++)rgb[channel]+=subject.data[at+channel]*weight;
+        coverage+=weight;
+      }
+    }
+    if(coverage<(right-left)*(bottom-top)*.5)continue;
+    const center=(Math.floor((top+bottom)/2)*subject.width+Math.floor((left+right)/2))*4;
+    const color=rgb.map((value,channel)=>{
+      const mean=value/coverage;
+      return subject.data[center+3] ? mean*.58+subject.data[center+channel]*.42 : mean;
+    });
+    // Hold the bright cream blaze, bib and paws; deepen the coat rather than
+    // letting intermediate illustration colors dominate it at tile scale.
+    if(color[0]<184)for(let channel=0;channel<3;channel++)color[channel]*=.94;
+    result.data.set(nearestColor(color),(y*width+x)*4);
   }
   return connectedSubject(result);
 }
@@ -99,11 +118,25 @@ const bodySubjects = sourceManifest.body.records.map(record => Array.from({ leng
 // Use one scale per direction across rest/walk/attack/sleep, so a crouch stays
 // shorter instead of being enlarged to the standing height.
 const scales = Array.from({ length: 8 }, (_, direction) => Math.min(
-  26 / Math.max(...bodySubjects.map(row => row[direction].width)),
-  25 / Math.max(...bodySubjects.map(row => row[direction].height))));
-const bodyFrames = bodySubjects.map(row => row.map((subject, direction) => {
+  27 / Math.max(...bodySubjects.map(row => row[direction].width)),
+  26 / Math.max(...bodySubjects.map(row => row[direction].height))));
+// Hand-pixel catchlights replace fragile sub-pixel illustration details.
+// The four open-eyed rows use their own anchors so eyes follow the head;
+// back-facing and sleeping frames deliberately get none.
+const eyes = [
+  [[[14,13],[20,13]],[[20,13],[24,13]],[[23,13]],[],[],[],[[7,13]],[[7,12],[11,12]]],
+  [[[14,12],[20,13]],[[20,13],[24,13]],[[24,13]],[],[],[],[[6,13]],[[7,13],[11,12]]],
+  [[[14,12],[20,12]],[[20,12],[24,12]],[[23,12]],[],[],[],[[6,12]],[[6,12],[10,12]]],
+  [[[16,17],[20,17]],[[22,14],[25,14]],[[25,14]],[],[],[],[[6,14]],[[7,15],[11,16]]],
+];
+const bodyFrames = bodySubjects.map((row, artRow) => row.map((subject, direction) => {
   const fitted = resizeSubject(subject, scales[direction]), cell = new Raster(32, 32);
   cell.paste(fitted, Math.floor((32 - fitted.width) / 2), 28 - fitted.height);
+  for(const [x,y] of eyes[artRow]?.[direction]??[]){
+    assert(cell.data[(y*32+x)*4+3]&&cell.data[((y+1)*32+x)*4+3],'Roux eye escapes the painted face');
+    cell.pixel(x,y,'#ffebc6');
+    cell.pixel(x,y+1,'#1c1210');
+  }
   return cell;
 }));
 // A local one-pixel lift in the lower coat suggests breathing while
@@ -171,7 +204,7 @@ const metadata = { schemaVersion: 3, speciesId: 'pokemon-roux', width: atlas.wid
   statusOffsets, effectOffsetSets: [[[0, -14], [0, -22], [0, -8]]], effectOffsetIndices: poses.map(() => 0),
   animations, clips: { idle: alias(7, true), walk: alias(0, true), fly: alias(0, true), 'attack-physical': alias(1, false), 'hit-light': alias(6, false), 'rest-sleep': alias(5, true), 'bide-hold': alias(11, true), 'story-sleep': alias(13, true) }, shadowSize: 1, portraits };
 const records = [await emit('pokemon-roux.png', atlas.png()), await emit('pokemon-roux.json', Buffer.from(JSON.stringify(metadata) + '\n'))];
-const manifest = { schemaVersion: 1, speciesId: 'pokemon-roux', qualification: 'Owner-authored fan addition. User-selected concept A, generated from Roux pet reference, then deterministically isolated, palette-reduced and packed; no original Blue sprite or timing parity claimed.',
+const manifest = { schemaVersion: 1, speciesId: 'pokemon-roux', qualification: 'Owner-authored fan addition. User-selected concept A, generated from Roux pet reference, then isolated, area-reduced, contrast-tuned, and finished with hand-pixel catchlights; no original Blue sprite or timing parity claimed.',
   reference: { petId: 'pet_6acc6b6df5e48191b8f7acf7533d6f15', name: 'Roux', description: 'Chocolate-and-white Pomeranian', sha256: 'ba2467027070cef0e9153bd11943c380c2dfcbe5262e4f664828613ef3389da5' },
   source: { path: 'tools/pokemon-dungeon/art/roux/source.json', sha256: hash(sourceManifestBytes), originalGeneratedSha256: sourceManifest.body.originalGeneratedSha256, decodedSha256: sourceManifest.body.decodedSha256, width: source.width, height: source.height, creation: 'image_gen, 2026-10-13; selected concept A, 8 directions and 5 source poses plus dedicated normal/happy/shocked portraits; breathing derived from rest' },
   additionalPortraits: [{ emotion: 'worried', source: 'tools/pokemon-dungeon/art/roux/worried-source.json', sourceSha256: hash(worriedLedgerBytes), generatedSha256: worriedRecord.sha256 }],

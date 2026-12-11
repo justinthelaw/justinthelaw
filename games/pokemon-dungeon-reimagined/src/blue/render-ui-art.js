@@ -30,15 +30,15 @@ export class UiArtwork {
 
   /** @param {CanvasRenderingContext2D} context @param {number} y @param {boolean} occupied @param {boolean} pink */
   row(context,y,occupied,pink){const image=this.images.get('team-panels.png');if(image)context.drawImage(image,0,occupied?(pink?0:48):96,256,48,0,y,256,48);}
-  /** @param {CanvasRenderingContext2D} context */
-  menu(context){
+  /** @param {CanvasRenderingContext2D} context @param {boolean} showHero */
+  menu(context,showHero){
     const image=this.images.get('../roux/menu-landscape.png');if(image)context.drawImage(image,0,0);
+    const hero=this.images.get('../roux/menu-roux.png');if(showHero&&hero)context.drawImage(hero,184,72);
   }
-  /** A dedicated title illustration preserves detail at native display size.
+  /** Keep the North American Blue logo on its own screen.
    * @param {CanvasRenderingContext2D} context */
   menuLogo(context){
     const image=this.images.get('../roux/menu-title.png');if(image)context.drawImage(image,0,0);
-    const hero=this.images.get('../roux/menu-roux.png');if(hero)context.drawImage(hero,170,136);
   }
   dispose(){if(this.disposed)return;this.disposed=true;this.controller.abort();for(const image of this.images.values())image.close();this.images.clear();}
 }

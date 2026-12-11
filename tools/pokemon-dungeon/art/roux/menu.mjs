@@ -46,7 +46,7 @@ const sources = [
     path: 'tools/pokemon-dungeon/art/roux/concept-a-body-0.png',
     url: new URL('concept-a-body-0.png', import.meta.url),
     bytes: 410698, sha256: '4f5d74d33178d48558e9b0594ea8e5d694b0cc0780bb321654e917ece81ff0b3',
-    role: 'Approved concept A high-resolution rest row. Dedicated title avatar derives directly from the first front-facing cell, not the gameplay atlas.',
+    role: 'Approved concept A high-resolution rest row. The lower-screen figure uses the southwest cell facing the file choices.',
   },
 ];
 const inputs = [];
@@ -76,10 +76,8 @@ function noise(x, y, salt = 0) {
   value = Math.imul(value ^ value >>> 13, 1274126177);
   return (value ^ value >>> 16) >>> 0;
 }
-function sky(image, pale = false) {
-  const colors = pale ?
-    ['#398cce','#4294ce','#4a9cd6','#52a5d6','#5aadd6','#6bb5de','#73bdde','#84c6de','#94cede','#a5d6de','#addee7','#b5e7de'] :
-    ['#2984de','#318cde','#3994e7','#429ce7','#4aa5e7','#52ade7','#63b5e7','#6bbde7','#7bc6e7','#8ccee7','#9cd6e7','#addeef'];
+function sky(image) {
+  const colors = ['#9fc3c0','#a6c7c0','#b1cdc4','#b8d1c9','#c1d6cc','#c8dad0','#ceddd1','#d3dfd1','#d7e2d3','#dde5d5','#e1e8d7','#e6ebda'];
   for (let y = 0; y < 192; y++) rect(image, 0, y, 256, 1, colors[Math.min(colors.length-1, Math.floor(y / 13))]);
 }
 function cloud(image, x, y, size = 1) {
@@ -162,22 +160,22 @@ const alphabet = {
   "'":['11','11','10','00','00','00','00'],
   ' ':['000','000','000','000','000','000','000'],
 };
-function banner(image) {
-  image.polygon([[10,112],[32,109],[224,109],[246,112],[241,123],[246,134],[222,132],[34,132],[10,135],[15,123]],'#4a291d');
-  image.polygon([[13,114],[33,112],[223,112],[242,114],[237,123],[242,131],[223,129],[33,129],[14,132],[18,123]],'#b57b42');
-  image.polygon([[22,109],[234,109],[234,134],[230,138],[26,138],[22,134]],'#4a291d');
-  image.polygon([[24,109],[232,109],[232,133],[229,136],[27,136],[24,133]],'#f7d694');
-  rect(image,26,111,204,2,'#fff7ce');
-  rect(image,26,132,204,2,'#c69452');
-  rect(image,28,134,200,1,'#a56b39');
+function subtitle(image) {
+  const edge=[[27,130],[40,126],[64,121],[91,118],[128,116],[165,118],[192,121],[216,126],[229,130],[228,148],[213,151],[190,149],[161,146],[128,145],[94,146],[65,149],[42,151],[28,148]];
+  image.polygon(edge,'#173c68');
+  image.polygon(edge.map(([x,y])=>[x,y-2]),'#fff1c4');
+  image.polygon([[32,131],[65,124],[93,121],[128,119],[164,121],[191,124],[224,131],[223,145],[191,143],[161,140],[128,139],[95,140],[65,143],[33,145]],'#714329');
   const text="ROUX'S ADVENTURE", scale=2;
-  const total=[...text].reduce((sum,char)=>sum+alphabet[char][0].length*scale+1,0)-1;
+  const total=[...text].reduce((sum,char)=>sum+alphabet[char][0].length*scale+2,0)-2;
   let x=Math.floor((256-total)/2);
   for(const character of text) {
     const glyph=alphabet[character];
-    for(let y=0;y<glyph.length;y++)for(let column=0;column<glyph[y].length;column++)if(glyph[y][column]==='1')rect(image,x+column*scale+1,116+y*scale+1,scale,scale,'#d6a563');
-    for(let y=0;y<glyph.length;y++)for(let column=0;column<glyph[y].length;column++)if(glyph[y][column]==='1')rect(image,x+column*scale,115+y*scale,scale,scale,y<2?'#734229':'#4a291d');
-    x+=glyph[0].length*scale+1;
+    const y0=123+Math.floor(Math.abs(x+glyph[0].length*scale/2-128)/12);
+    for(let y=0;y<glyph.length;y++)for(let column=0;column<glyph[y].length;column++)if(glyph[y][column]==='1'){
+      rect(image,x+column*scale,y0+y*2+1,scale,2,'#382117');
+      rect(image,x+column*scale,y0+y*2,scale,2,y<2?'#fff8dd':'#ffd783');
+    }
+    x+=glyph[0].length*scale+2;
   }
 }
 
@@ -190,10 +188,11 @@ const avatarSourceManifest = JSON.parse(inputs[4]);
 assert.equal(avatarSourceManifest.body.records[0].sha256, sources[5].sha256);
 assert.equal(avatarSourceManifest.body.records[0].path, 'concept-a-body-0.png');
 assert.equal(avatarSourceManifest.bodyRows[0], 'rest');
-assert.equal(avatarSourceManifest.directions[0], 's');
+assert.equal(avatarSourceManifest.directions[7], 'sw');
 const avatarSource = decodePng(inputs[5]);
 assert.deepEqual([avatarSource.width,avatarSource.height],[1586,222]);
-const avatarCell = [0,0,Math.floor(avatarSource.width/8),avatarSource.height];
+const avatarLeft=Math.floor(avatarSource.width*7/8);
+const avatarCell=[avatarLeft,0,avatarSource.width-avatarLeft,avatarSource.height];
 function isolateAvatar(image, rect = [0,0,image.width,image.height]) {
   const [left,top,width,height]=rect,seen=new Uint8Array(width*height);
   const opaque=index=>image.data[((top+Math.floor(index/width))*image.width+left+index%width)*4+3]>=192;
@@ -256,7 +255,7 @@ function titleAvatar(method='nearest') {
   }
   const fitted=isolateAvatar(scaled).image,result=new Raster(64,56);
   assert(fitted.width<=50&&fitted.height<=50);
-  result.ellipse(32,52,17,2,'#572c18');result.ellipse(32,51,13,2,'#713a1d');
+  result.ellipse(32,51,18,3,'#68744a');result.ellipse(32,52,13,2,'#515b3c');
   const left=Math.floor((64-fitted.width)/2),top=52-fitted.height;
   for(let y=0;y<fitted.height;y++)for(let x=0;x<fitted.width;x++) {
     const at=(y*fitted.width+x)*4;
@@ -264,42 +263,20 @@ function titleAvatar(method='nearest') {
   }
   return {image:result,bodyBounds:[left,top,fitted.width,fitted.height]};
 }
-const avatar=titleAvatar();
+const avatar=titleAvatar('area');
 
 function titleArt() {
-  const image=new Raster(256,192);sky(image);
-  cloud(image,-31,35,1);cloud(image,207,47,1);cloud(image,-18,111,1);
-  cloud(image,215,105,1);cloud(image,51,139,1);cloud(image,151,137,.75);
-  distantHills(image,145,['#94c6b5','#7badb5','#6ba5ad']);
-  sea(image,155,192);
-  // Sunlit headland. The upper sprite silhouette sits against sea and sky;
-  // A separate native-size title avatar lands on this calm grass patch.
-  image.polygon([[125,192],[134,184],[145,184],[156,174],[174,172],[186,167],[214,168],[225,165],[243,168],[256,166],[256,192]],'#527b42');
-  image.polygon([[139,192],[148,184],[161,180],[181,178],[195,174],[220,174],[231,171],[256,173],[256,192]],'#7ba54a');
-  image.polygon([[154,192],[165,185],[191,184],[203,180],[230,179],[256,182],[256,192]],'#94b55a');
-  image.polygon([[124,192],[132,184],[140,182],[151,175],[158,174],[154,178],[142,187],[140,192]],'#d6c68c');
-  image.polygon([[132,192],[144,183],[157,177],[166,175],[174,175],[164,178],[149,184],[141,192]],'#a59c6b');
-  for(let x=151;x<256;x+=7) {
-    const y=179+noise(x,0)%12;
-    if(x>175&&x<229&&y>183)continue;
-    grassTuft(image,x,y,'#638c42',2);
+  const image=new Raster(256,192);
+  rect(image,0,0,256,192,'#0069db');
+  for(let y=0;y<109;y++){
+    const offset=y*256*4;
+    nativeLogo.data.copy(image.data,offset,offset,offset+256*4);
   }
-  for(const[x,y]of [[159,184],[238,183],[246,190]])flower(image,x,y,'#fff7ce');
-  for(const[x,y]of [[167,190],[250,179]])flower(image,x,y,'#e7a573');
-  // Remove the single solid native backdrop color. This crops before the
-  // original Blue ribbon first appears at y109; our banner covers y109+.
-  let logoPixels=0;
-  for(let y=0;y<109;y++)for(let x=0;x<256;x++) {
-    const at=(y*256+x)*4;
-    if(nativeLogo.data[at]===0&&nativeLogo.data[at+1]===105&&nativeLogo.data[at+2]===219)continue;
-    nativeLogo.data.copy(image.data,at,at,at+4);logoPixels++;
-  }
-  assert.equal(logoPixels,16850);
-  banner(image);
+  subtitle(image);
   return image;
 }
 function landscapeArt() {
-  const image=new Raster(256,192);sky(image,true);
+  const image=new Raster(256,192);sky(image);
   cloud(image,30,10,.75);cloud(image,128,25,.75);cloud(image,202,3,1);
   distantHills(image,63,['#94bdad','#7ba5a5','#6b9c94']);
   sea(image,93,139);
@@ -319,15 +296,11 @@ function landscapeArt() {
   // Distant forest clusters frame open sky; quieter left center supports UI.
   for(const[x,y,s,seed]of [[5,94,27,1],[25,100,24,3],[47,105,20,5],[74,110,21,7],[104,114,18,11],[137,117,20,13],[165,119,18,17],[239,121,32,19],[259,117,34,23]])shrub(image,x,y,s,seed);
   tree(image,-4,137,1.1,27);
-  tree(image,234,125,1.17,41);
-  tree(image,266,144,1.1,53);
-  // Small trail marker with a cream rescue pennant, intentionally no text.
-  rect(image,205,105,3,23,'#6b5231');rect(image,206,105,1,21,'#bd9c63');
-  image.polygon([[199,108],[218,108],[222,112],[218,116],[199,116]],'#6b5231');
-  image.polygon([[200,109],[217,109],[220,112],[217,114],[200,114]],'#efdeae');
-  rect(image,203,110,7,1,'#c6ad7b');rect(image,203,112,9,1,'#c6ad7b');
-  image.polygon([[207,96],[220,99],[219,107],[207,104]],'#b5634a');
-  image.polygon([[208,97],[218,100],[217,103],[208,102]],'#e7b573');
+  tree(image,266,141,.94,53);
+  // A quiet clearing provides the character's feet a continuous ground line.
+  image.polygon([[171,128],[183,121],[200,118],[221,119],[244,124],[252,131],[245,137],[218,137],[190,136]],'#789452');
+  image.polygon([[177,128],[188,123],[207,121],[224,123],[243,128],[232,133],[210,135],[186,132]],'#acc078');
+  for(const [x,y] of [[180,130],[240,134],[247,119]])grassTuft(image,x,y,'#69854e',2);
   // Seeded clusters sit along the path and front border, leaving the helper
   // window zone free of baked text, ornaments or fake UI frames.
   for(let y=122;y<192;y+=6)for(let x=3;x<256;x+=8) {
@@ -370,19 +343,19 @@ for(const[path,image]of images) {
 const manifest={
   schemaVersion:1,profile:'roux-authored-menu-v1',
   qualification:'Authored fan adaptation inspired by Blue Rescue Team. Only the documented native logo crop retains source pixels; neither complete scene claims native pixel parity.',
-  authoring:'Original integer-grid Raster scenery and banner composition, plus a dedicated uniformly reduced title avatar from approved concept A artwork. No game modules are loaded.',
+  authoring:'Original integer-grid scene and arched subtitle, with a palette-reduced southwest Roux beside the native-style file menu. No game modules are loaded.',
   sources:sources.map(source=>Object.fromEntries(Object.entries(source).filter(([key])=>key!=='url'))),
-  logo:{crop:[0,0,256,109],backdropRemoved:[0,105,219],destination:[0,0],bannerBounds:[10,109,236,29],text:"ROUX'S ADVENTURE",
-    qualification:'The original Blue ribbon begins at y109 and is excluded. The authored banner covers the lowest Mystery Dungeon tips; this overlap is an adaptation, not an original logo reconstruction.'},
+  logo:{crop:[0,0,256,109],backdrop:[0,105,219],destination:[0,0],bannerBounds:[27,114,202,37],text:"ROUX'S ADVENTURE",
+    qualification:'The original Blue ribbon begins at y109 and is excluded. The retained crop is unobstructed; the arched amber subtitle is authored.'},
   titleAvatar:{sourceCell:avatarCell,isolatedSourceBounds:avatarSubject.bounds,alphaThreshold:192,connectedSubject:'Largest 8-connected component before and after reduction.',uniformScale:avatarScale,
-    resampling:'Direct nearest sampling through one uniform scale, then nearest existing chocolate/cream palette color. Compared with covered-area averaging; nearest preserves clearer eyes, nose, cream blaze and paws.',palette:avatarPalette.map(color=>`#${Buffer.from(color.slice(0,3)).toString('hex')}`),bodyBounds:avatar.bodyBounds,
-    shadow:'Authored chocolate ellipses within y49..54, behind paws; no gameplay sprite or native shadow is enlarged.',qualification:'Dedicated title presentation asset derived directly from approved source artwork, separate from the gameplay atlas.'},
-  composition:{titleHero:{x:170,y:136,width:64,height:56,scale:1,clearRegion:[170,138,64,54]},menuChoiceWindow:{x:12,y:27,width:184,rowHeight:22,verticalPadding:16},menuHelperWindow:[12,137,232,38],menuFooter:[0,178,256,14],
+    resampling:'Covered-area sampling through one uniform scale, then nearest existing chocolate/cream palette color.',palette:avatarPalette.map(color=>`#${Buffer.from(color.slice(0,3)).toString('hex')}`),bodyBounds:avatar.bodyBounds,
+    shadow:'Muted grass-colored ellipses behind the paws seat Roux on the landscape rather than the logo.',qualification:'Dedicated title presentation asset derived directly from approved source artwork, separate from the gameplay atlas.'},
+  composition:{menuHero:{x:184,y:72,width:64,height:56,scale:1},menuChoiceWindow:{x:16,y:16,width:152,rowHeight:23,verticalPadding:14},menuHelperWindow:[16,138,224,38],
     qualification:'Window bounds and separate native-size Roux asset placement guide the runtime; UI and avatar are not baked into the backgrounds.'},
   records,
 };
 await emit('menu-manifest.json',Buffer.from(JSON.stringify(manifest,null,2)+'\n'));
-await emit('menu-NOTICE.txt',Buffer.from('Roux menu/title scenery, cream-and-chocolate banner and lettering are authored fan adaptations created with the offline tools/pokemon-dungeon/art/roux/menu.mjs pipeline. The dedicated title avatar is a uniformly reduced cutout of the owner-approved concept A artwork generated with image_gen from the owner\'s Roux reference, separate from the gameplay atlas. The upper Pokemon / Mystery Dungeon logo tiers use a documented crop of the North American English Blue Rescue Team menu export. Original game artwork: Nintendo / The Pokemon Company / Chunsoft. Source captures are credited to Mystery Dungeon Wiki; original menu-capture provenance is incomplete on the hosting wiki. Source URLs, hashes, crop and qualifications are recorded in the authoring manifest. These custom compositions do not claim original native scene or pixel parity. Public artwork and attribution do not establish a publisher reuse grant. Roux character attribution is recorded separately in NOTICE.txt.\n'));
+await emit('menu-NOTICE.txt',Buffer.from('Roux menu scenery, arched amber subtitle and lettering are authored fan adaptations created with the offline tools/pokemon-dungeon/art/roux/menu.mjs pipeline. The lower-screen character is a uniformly reduced southwest cutout of the owner-approved concept A artwork generated with image_gen from the owner\'s Roux reference, separate from the gameplay atlas. The upper Pokemon / Mystery Dungeon logo tiers use a documented crop of the North American English Blue Rescue Team menu export. Original game artwork: Nintendo / The Pokemon Company / Chunsoft. Source captures are credited to Mystery Dungeon Wiki; original menu-capture provenance is incomplete on the hosting wiki. Source URLs, hashes, crop and qualifications are recorded in the authoring manifest. These custom compositions do not claim original native scene or pixel parity. Public artwork and attribution do not establish a publisher reuse grant. Roux character attribution is recorded separately in NOTICE.txt.\n'));
 if(process.argv.includes('--preview')) {
   const preview=new Raster(768,1152);
   images.slice(0,2).forEach(([,image],index)=>{

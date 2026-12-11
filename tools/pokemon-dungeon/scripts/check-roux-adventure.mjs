@@ -99,6 +99,11 @@ for (const path of distribution.files) assert(!/^(?:assets\/blue\/(?:title-(?:bi
 assert(distribution.files.includes('assets/roux/pokemon-roux.png')); assert(distribution.totalBytes < 3*1024*1024);
 const menuArt = await json('assets/roux/menu-manifest.json');
 assert.equal(menuArt.schemaVersion,1); assert.equal(menuArt.profile,'roux-authored-menu-v1');
+const menuRenderer = await readFile(new URL('src/blue/render-ui-art.js',game),'utf8');
+const fileMenuRenderer = await readFile(new URL('src/blue/render-menus.js',game),'utf8');
+assert.match(menuRenderer,/drawImage\(hero,184,72\)/,'Roux belongs beside the bottom-screen file menu, not under the logo');
+assert.doesNotMatch(fileMenuRenderer,/RESCUE MENU|A \/ Start: Select/,'The title menu should not repeat controls or add a disconnected heading');
+assert.match(fileMenuRenderer,/panel\(context,16,16,152,/,'Use the same native panel treatment as the save and dungeon menus');
 assert.deepEqual(menuArt.records.map(record=>record.path).sort(),['menu-landscape.png','menu-roux.png','menu-title.png']);
 assert(distribution.files.includes('assets/roux/menu-NOTICE.txt'));
 for(const record of menuArt.records){
@@ -111,7 +116,13 @@ for(const record of menuArt.records){
   if(avatar){
     assert(image.data.some((value,index)=>index%4===3&&value===255),'Title avatar must be visible');
     for(let y=0;y<image.height;y++)for(let x=0;x<image.width;x++)if(x===0||y===0||x===image.width-1||y===image.height-1)assert.equal(image.data[(y*image.width+x)*4+3],0,'Title avatar needs unclipped transparent margins');
-  }else for(let offset=3;offset<image.data.length;offset+=4)assert.equal(image.data[offset],255,'Menu scenes must fully cover their canvas');
+  }else{
+    for(let offset=3;offset<image.data.length;offset+=4)assert.equal(image.data[offset],255,'Menu scenes must fully cover their canvas');
+    if(record.path==='menu-title.png'){
+      const native=decodePng(await readFile(new URL('assets/blue/menu-logo.png',game)));
+      assert(image.data.subarray(0,109*256*4).equals(native.data.subarray(0,109*256*4)),'Keep the full upper native logo crop unobstructed');
+    }
+  }
 }
 const art = await json('assets/roux/manifest.json'), sprite = await json('assets/roux/pokemon-roux.json');
 assert.equal(art.reference.petId,'pet_6acc6b6df5e48191b8f7acf7533d6f15'); assert.deepEqual(art.directions,['s','se','e','ne','n','nw','w','sw']);
@@ -228,6 +239,14 @@ for(const [index,geometry] of bodyGeometry.entries()) {
   // Its destination should meet the head, not float above a second large gap.
   const iconBottom=head[1]-16+8,gap=top-iconBottom;
   assert(gap>=-4 && gap<=3,`${label}: status icon is detached from the head (${gap}px)`);
+}
+for(const [direction,sequence] of sprite.animations[sprite.clips.walk.animation].entries()) {
+  const idle=bodyGeometry[direction];
+  for(const frame of sequence){
+    const stride=bodyGeometry[frame[0]];
+    assert(Math.abs(stride.centerX-idle.centerX)<=2.5,`Roux walk direction ${direction}: stride drifts sideways`);
+    assert(stride.count/idle.count>=0.72&&stride.count/idle.count<=1.28,`Roux walk direction ${direction}: stride changes apparent body size`);
+  }
 }
 for(const [direction,sequence] of sprite.animations[sprite.clips.idle.animation].entries()) {
   assert(sequence.length>=2,`Roux idle direction ${direction}: missing breathing frame`);

@@ -1,5 +1,16 @@
 # Roux's Adventure review
 
+## Blue-style title and Roux sprite polish, 2026-12-11
+
+The [menu notes](../../../tools/pokemon-dungeon/reference/roux-menu.md) describe
+the unobstructed logo, native menu windows and Roux facing the choices from
+the lower-screen trail. The dungeon atlas and portraits were resampled from
+the same pinned artwork without changing saves, combat or animation timing.
+
+The isolated static checks and the website lint/build passed on Node 26.15.0.
+The static checker covers the logo crop, native menu placement, atlas geometry
+and walking stability. Static art previews are not gameplay acceptance.
+
 ## Title/menu and complete Roux representation, 2026-10-21
 
 This revision starts from `c089ac58e3feda52ea2a909003c935fede294114`.

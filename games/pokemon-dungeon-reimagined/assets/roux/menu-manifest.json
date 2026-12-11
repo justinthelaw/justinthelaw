@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "profile": "roux-authored-menu-v1",
   "qualification": "Authored fan adaptation inspired by Blue Rescue Team. Only the documented native logo crop retains source pixels; neither complete scene claims native pixel parity.",
-  "authoring": "Original integer-grid Raster scenery and banner composition, plus a dedicated uniformly reduced title avatar from approved concept A artwork. No game modules are loaded.",
+  "authoring": "Original integer-grid scene and arched subtitle, with a palette-reduced southwest Roux beside the native-style file menu. No game modules are loaded.",
   "sources": [
     {
       "path": "games/pokemon-dungeon-reimagined/assets/blue/menu-logo.png",
@@ -41,7 +41,7 @@
       "path": "tools/pokemon-dungeon/art/roux/concept-a-body-0.png",
       "bytes": 410698,
       "sha256": "4f5d74d33178d48558e9b0594ea8e5d694b0cc0780bb321654e917ece81ff0b3",
-      "role": "Approved concept A high-resolution rest row. Dedicated title avatar derives directly from the first front-facing cell, not the gameplay atlas."
+      "role": "Approved concept A high-resolution rest row. The lower-screen figure uses the southwest cell facing the file choices."
     }
   ],
   "logo": {
@@ -51,7 +51,7 @@
       256,
       109
     ],
-    "backdropRemoved": [
+    "backdrop": [
       0,
       105,
       219
@@ -61,31 +61,31 @@
       0
     ],
     "bannerBounds": [
-      10,
-      109,
-      236,
-      29
+      27,
+      114,
+      202,
+      37
     ],
     "text": "ROUX'S ADVENTURE",
-    "qualification": "The original Blue ribbon begins at y109 and is excluded. The authored banner covers the lowest Mystery Dungeon tips; this overlap is an adaptation, not an original logo reconstruction."
+    "qualification": "The original Blue ribbon begins at y109 and is excluded. The retained crop is unobstructed; the arched amber subtitle is authored."
   },
   "titleAvatar": {
     "sourceCell": [
+      1387,
       0,
-      0,
-      198,
+      199,
       222
     ],
     "isolatedSourceBounds": [
-      31,
-      52,
-      145,
-      147
+      1411,
+      51,
+      148,
+      149
     ],
     "alphaThreshold": 192,
     "connectedSubject": "Largest 8-connected component before and after reduction.",
-    "uniformScale": 0.3401360544217687,
-    "resampling": "Direct nearest sampling through one uniform scale, then nearest existing chocolate/cream palette color. Compared with covered-area averaging; nearest preserves clearer eyes, nose, cream blaze and paws.",
+    "uniformScale": 0.33557046979865773,
+    "resampling": "Covered-area sampling through one uniform scale, then nearest existing chocolate/cream palette color.",
     "palette": [
       "#1c1210",
       "#382017",
@@ -107,71 +107,59 @@
     "bodyBounds": [
       7,
       2,
-      49,
+      50,
       50
     ],
-    "shadow": "Authored chocolate ellipses within y49..54, behind paws; no gameplay sprite or native shadow is enlarged.",
+    "shadow": "Muted grass-colored ellipses behind the paws seat Roux on the landscape rather than the logo.",
     "qualification": "Dedicated title presentation asset derived directly from approved source artwork, separate from the gameplay atlas."
   },
   "composition": {
-    "titleHero": {
-      "x": 170,
-      "y": 136,
+    "menuHero": {
+      "x": 184,
+      "y": 72,
       "width": 64,
       "height": 56,
-      "scale": 1,
-      "clearRegion": [
-        170,
-        138,
-        64,
-        54
-      ]
+      "scale": 1
     },
     "menuChoiceWindow": {
-      "x": 12,
-      "y": 27,
-      "width": 184,
-      "rowHeight": 22,
-      "verticalPadding": 16
+      "x": 16,
+      "y": 16,
+      "width": 152,
+      "rowHeight": 23,
+      "verticalPadding": 14
     },
     "menuHelperWindow": [
-      12,
-      137,
-      232,
+      16,
+      138,
+      224,
       38
-    ],
-    "menuFooter": [
-      0,
-      178,
-      256,
-      14
     ],
     "qualification": "Window bounds and separate native-size Roux asset placement guide the runtime; UI and avatar are not baked into the backgrounds."
   },
   "records": [
     {
       "path": "menu-title.png",
-      "bytes": 10375,
-      "sha256": "ecc28acf3dcdecea4fb83254b18d7af6735a19eb9acf22bce725a237cef00d56",
+      "bytes": 9200,
+      "sha256": "0cd44e843ba219bc4d295118780313357ba9f098a9aee0d90b325679aa0aa419",
       "width": 256,
       "height": 192,
-      "decodedSha256": "e356ea50e837b4d50645363615ff429522dfc86023bae5b2af059552a5ee4a22"
+      "decodedSha256": "b26f9b932f69aba7f0bedd4ef16e6e6684c27ac9bf8bcd1f6e1dcd8ce02fdffa"
     },
     {
       "path": "menu-landscape.png",
-      "bytes": 3994,
-      "sha256": "50b224621e51c1b85f3b3435422403528d228bcc08a0c4424c727ec20407c6ae",
+      "bytes": 3567,
+      "sha256": "d7548e8fefee0b74be1da755801b888cf64e88308e2733e44574888f267dd69d",
       "width": 256,
       "height": 192,
-      "decodedSha256": "59d982b7ab623285644d989d416bdfba88b718a3a6e2c3dfcdbfe6df752e3cfb"
+      "decodedSha256": "1a3fe05dd3922ec3d63e0ab34243508684130c426e436b1654fb1dd55fd7ac12"
     },
     {
       "path": "menu-roux.png",
       "bytes": 1075,
-      "sha256": "66e2b90db1bd08d9155d5b3a7a7924e28506b2a44e45dfa9d5a2382f2b368283",
+      "sha256": "958f612c6004f994dec69e03e3db7fca903e0c3ae3eb7c2f046fdc3e1e0d48ad",
       "width": 64,
       "height": 56,
-      "decodedSha256": "762829db09d09587da44f67be338ccd334a732aca04722295827857948658eff"
+      "decodedSha256": "c4518e844867f3878c3c43ca0d2dcd3c02201eba161b0cb918140a8695a07e39"
     }
   ]
 }
