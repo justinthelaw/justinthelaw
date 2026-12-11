@@ -9,7 +9,12 @@ the same pinned artwork without changing saves, combat or animation timing.
 
 The isolated static checks and the website lint/build passed on Node 26.15.0.
 The static checker covers the logo crop, native menu placement, atlas geometry
-and walking stability. Static art previews are not gameplay acceptance.
+and walking stability. A manual Chromium run from a fresh local preview
+cleared B1F–B3F with Roux and Pikachu in 136 dungeon turns, received all three
+berries, and verified the cleared save in Continue and Adventure Log.
+The [54-second gameplay reel](../../../docs/reviews/roux-sprite/tiny-woods.mp4)
+shows the revised title, Roux selection, walking, combat, stairs and rescue.
+Only capture controls were added to the local HTML; no game code was scripted.
 
 ## Title/menu and complete Roux representation, 2026-10-21
 
