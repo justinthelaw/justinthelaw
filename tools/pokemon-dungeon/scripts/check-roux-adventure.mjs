@@ -294,14 +294,28 @@ for(let direction=0;direction<8;direction++){
   assert(attack.height<rest.height,'The attack must lean into the lunge');
   assert(sleep.height<=rest.height-4,'Sleep should visibly settle onto the ground');
 }
-assert(sprite.portraits.normal && sprite.portraits.happy && sprite.portraits.shocked && sprite.portraits.worried,'Roux requires all four hero story expressions: normal, happy, shocked and worried');
+assert.deepEqual(Object.keys(sprite.portraits).sort(),['happy','normal','shocked','worried'],'Keep all four authored story expressions');
+const portraitSilhouette = pixelGeometry(sprite.portraits.normal,'Roux normal portrait').mask;
+const portraitFaces = new Set();
 for(const [emotion,rect] of Object.entries(sprite.portraits)) {
   const label=`Roux ${emotion} portrait`,geometry=pixelGeometry(rect,label);
   assert(geometry.minX>=2 && geometry.maxX<=37 && geometry.minY>=2,`${label}: ears or cheeks lack breathing room`);
   assert(geometry.width>=28 && geometry.width<=36 && geometry.height>=32,`${label}: face scale does not match the portrait window`);
   assert(Math.abs((geometry.minX+geometry.maxX)/2-19.5)<=1,`${label}: face is not horizontally centered`);
+  assert.equal(geometry.components,1,`${label}: detached opaque pixels`);
+  assert(geometry.mask.every((pixel,index)=>pixel===portraitSilhouette[index]),`${label}: expression shifts the ears or ruff in its dialogue frame`);
+  const [left,top]=rect,rows=[];
+  for(let y=16;y<33;y++){
+    const start=((top+y)*texture.width+left+9)*4;
+    rows.push(texture.data.subarray(start,start+23*4));
+  }
+  portraitFaces.add(hash(Buffer.concat(rows)));
 }
+assert.equal(portraitFaces.size,4,'Every story expression needs a different face inside the shared silhouette');
 assert(palette.size<=16,`Roux artwork exceeds its compact 16-color palette: ${palette.size}`);
-assert.equal(hash(await readFile(new URL(art.body.path,new URL('../../../',import.meta.url)))),art.body.sha256);
-const source = await readFile(new URL(art.source.path,new URL('../../../',import.meta.url))); assert.equal(hash(source),art.source.sha256);
+assert.equal(art.schemaVersion,2);
+const artworkRoot = 'tools/pokemon-dungeon/art/roux/';
+assert.deepEqual(art.titleReference,{path:artworkRoot+'coast.png',sha256:hash(coast)},'Character art must cite the approved coastal master');
+assert.deepEqual(art.artwork.map(record=>record.path),['body.mjs','portraits.mjs','pixels.mjs'].map(name=>artworkRoot+name));
+for(const {path,sha256} of art.artwork) assert.equal(hash(await readFile(new URL(path,new URL('../../../',import.meta.url)))),sha256);
 console.log('Roux brief verified: starter/quiz unlock, non-evolving growth, canine/Ground moves, original rule preservation, menu-first closure, connected sprites, stable idle, centered portraits, palette and budgets. Static only.');

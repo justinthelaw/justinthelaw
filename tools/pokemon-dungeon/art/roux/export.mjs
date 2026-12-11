@@ -2,114 +2,17 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
-import { decodePng } from '../blue/native-format.mjs';
 import { Raster } from '../pixel/raster.mjs';
 import { drawBody } from './body.mjs';
+import { drawPortrait, portraitEmotions } from './portraits.mjs';
 const output = new URL('../../../../games/pokemon-dungeon-reimagined/assets/roux/', import.meta.url);
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
-const sourceManifestBytes = await readFile(new URL('source.json', import.meta.url));
-const sourceManifest = JSON.parse(sourceManifestBytes);
-assert.equal(sourceManifest.schemaVersion, 2);
-async function readSheet(record) {
-  const sheet = new Raster(record.width, record.height);
-  for (const part of record.records) {
-    const bytes = await readFile(new URL(part.path, import.meta.url));
-    assert.equal(hash(bytes), part.sha256); assert.equal(bytes.length, part.bytes);
-    const strip = decodePng(bytes), [x, y, width, height] = part.rect;
-    assert.deepEqual([strip.width, strip.height], [width, height]);
-    sheet.paste(strip, x, y);
-  }
-  assert.equal(hash(sheet.data), record.decodedSha256);
-  return sheet;
-}
-const portraitSource = await readSheet(sourceManifest.portraits);
-const worriedLedgerBytes = await readFile(new URL('worried-source.json', import.meta.url));
-const worriedLedger = JSON.parse(worriedLedgerBytes), worriedRecord = worriedLedger.source;
-assert.equal(worriedLedger.schemaVersion, 1); assert.equal(worriedLedger.emotion, 'worried');
-assert.equal(hash(await readFile(new URL(worriedLedger.reference.path, import.meta.url))), worriedLedger.reference.sha256);
-const worriedBytes = await readFile(new URL(worriedRecord.path, import.meta.url));
-assert.equal(worriedBytes.length, worriedRecord.bytes); assert.equal(hash(worriedBytes), worriedRecord.sha256);
-const worriedSource = decodePng(worriedBytes);
-assert.deepEqual([worriedSource.width, worriedSource.height], [worriedRecord.width, worriedRecord.height]);
-assert.equal(hash(worriedSource.data), worriedRecord.decodedSha256);
 const check = process.argv.includes('--check');
 if (!check) await mkdir(output, { recursive: true });
 async function emit(name, bytes) {
   if (check) assert((await readFile(new URL(name, output))).equals(bytes), `Stale authored Roux texture: ${name}`);
   else await writeFile(new URL(name, output), bytes);
   return { path: name, bytes: bytes.length, sha256: hash(bytes) };
-}
-// Preserve the approved portrait palette and pack authored faces at 40px.
-const palette = ['1c1210','382017','572c18','713a1d','8c4822','a86231','c4874b','dca366',
-  'eab983','f8d4a3','ffebc6','fff8e3','ffffff','ac4444','eb8b83','f5b09a']
-  .map(hex => [...Buffer.from(hex, 'hex'), 255]);
-function nearestColor(rgba) {
-  let best = palette[0], distance = Infinity;
-  for (const color of palette) {
-    const delta = color.slice(0, 3).reduce((sum, channel, index) => sum + (channel - rgba[index]) ** 2, 0);
-    if (delta < distance) { distance = delta; best = color; }
-  }
-  return best;
-}
-
-// Isolate the subject before measuring/scaling. Fixed whole-row sampling used
-// to admit fragments from a neighboring pose. Repeat after downsampling so a
-// thin fur tip cannot become an independent floating pixel at game resolution.
-function connectedSubject(image, rect = [0, 0, image.width, image.height]) {
-  const [left, top, width, height] = rect, seen = new Uint8Array(width * height);
-  const opaque = index => image.data[((top + Math.floor(index / width)) * image.width + left + index % width) * 4 + 3] >= 192;
-  let largest = [];
-  for (let start = 0; start < seen.length; start++) {
-    if (seen[start] || !opaque(start)) continue;
-    const pending = [start], component = []; seen[start] = 1;
-    while (pending.length) {
-      const current = pending.pop(), x = current % width, y = Math.floor(current / width); component.push(current);
-      for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
-        const nx = x + dx, ny = y + dy, next = ny * width + nx;
-        if (nx < 0 || ny < 0 || nx >= width || ny >= height || seen[next] || !opaque(next)) continue;
-        seen[next] = 1; pending.push(next);
-      }
-    }
-    if (component.length > largest.length) largest = component;
-  }
-  assert(largest.length > 0, 'Empty Roux source cell');
-  let minX = width, minY = height, maxX = -1, maxY = -1;
-  for (const index of largest) { const x = index % width, y = Math.floor(index / width); minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
-  const result = new Raster(maxX - minX + 1, maxY - minY + 1);
-  for (const index of largest) {
-    const x = index % width, y = Math.floor(index / width), at = ((top + y) * image.width + left + x) * 4;
-    result.data.set([...image.data.subarray(at, at + 3), 255], ((y - minY) * result.width + x - minX) * 4);
-  }
-  return result;
-}
-function resizeSubject(subject, scale) {
-  const width = Math.max(1, Math.round(subject.width * scale)), height = Math.max(1, Math.round(subject.height * scale));
-  const result = new Raster(width, height);
-  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
-    const left=x*subject.width/width,right=(x+1)*subject.width/width;
-    const top=y*subject.height/height,bottom=(y+1)*subject.height/height;
-    const rgb=[0,0,0];let coverage=0;
-    for(let sy=Math.floor(top);sy<Math.min(subject.height,Math.ceil(bottom));sy++){
-      for(let sx=Math.floor(left);sx<Math.min(subject.width,Math.ceil(right));sx++){
-        const at=(sy*subject.width+sx)*4;
-        if(!subject.data[at+3])continue;
-        const weight=(Math.min(right,sx+1)-Math.max(left,sx))*(Math.min(bottom,sy+1)-Math.max(top,sy));
-        for(let channel=0;channel<3;channel++)rgb[channel]+=subject.data[at+channel]*weight;
-        coverage+=weight;
-      }
-    }
-    if(coverage<(right-left)*(bottom-top)*.5)continue;
-    const center=(Math.floor((top+bottom)/2)*subject.width+Math.floor((left+right)/2))*4;
-    const color=rgb.map((value,channel)=>{
-      const mean=value/coverage;
-      return subject.data[center+3] ? mean*.58+subject.data[center+channel]*.42 : mean;
-    });
-    // Hold the bright cream blaze, bib and paws; deepen the coat rather than
-    // letting intermediate illustration colors dominate it at tile scale.
-    if(color[0]<184)for(let channel=0;channel<3;channel++)color[channel]*=.94;
-    result.data.set(nearestColor(color),(y*width+x)*4);
-  }
-  return connectedSubject(result);
 }
 const bodyFrames = ['rest','step-a','step-b','attack','sleep'].map(pose =>
   Array.from({length:8},(_,direction)=>drawBody(direction,pose)));
@@ -132,12 +35,9 @@ for (let row = 0; row < 6; row++) for (let direction = 0; direction < 8; directi
   poses.push([x, y, 32, 32, -16, -28]);
 }
 const portraits = {};
-const portraitSubjects = sourceManifest.portraitEmotions.map((emotion,index) => [emotion,connectedSubject(portraitSource, sourceManifest.portraits.records[index].rect)]);
-portraitSubjects.push(['worried',connectedSubject(worriedSource)]);
-for (const [index, [emotion, subject]] of portraitSubjects.entries()) {
-  const fitted = resizeSubject(subject, Math.min(36 / subject.width, 38 / subject.height));
+for (const [index, emotion] of portraitEmotions.entries()) {
   const x = index * 40, y = 192;
-  atlas.paste(fitted, x + Math.floor((40 - fitted.width) / 2), y + 2);
+  atlas.paste(drawPortrait(emotion), x, y);
   portraits[emotion] = [x, y, 40, 40];
 }
 const directions = ['s', 'se', 'e', 'ne', 'n', 'nw', 'w', 'sw'];
@@ -170,20 +70,27 @@ const alias = (animation, loop) => ({ animation, loop });
 // Set0 is a head anchor, not the final status-icon position: StatusSprites
 // adds its own16px lift. Keep the attachment inside each pose, including sleep.
 const statusOffsets = rows.flatMap(row => row.map(cell => {
-  let top=32;
-  for(let y=0;y<32;y++)for(let x=0;x<32;x++)if(cell.data[(y*32+x)*4+3])top=Math.min(top,y);
-  return [0,top-28+10];
+  let top=32,bottom=-1;
+  for(let y=0;y<32;y++)for(let x=0;x<32;x++)if(cell.data[(y*32+x)*4+3]){
+    top=Math.min(top,y);bottom=y;
+  }
+  // The lying pose is short enough that the standing inset could fall below it.
+  return [0,Math.min(top+10,bottom)-28];
 }));
 const metadata = { schemaVersion: 3, speciesId: 'pokemon-roux', width: atlas.width, height: atlas.height, poses,
   statusOffsets, effectOffsetSets: [[[0, -14], [0, -22], [0, -8]]], effectOffsetIndices: poses.map(() => 0),
   animations, clips: { idle: alias(7, true), walk: alias(0, true), fly: alias(0, true), 'attack-physical': alias(1, false), 'hit-light': alias(6, false), 'rest-sleep': alias(5, true), 'bide-hold': alias(11, true), 'story-sleep': alias(13, true) }, shadowSize: 1, portraits };
 const records = [await emit('pokemon-roux.png', atlas.png()), await emit('pokemon-roux.json', Buffer.from(JSON.stringify(metadata) + '\n'))];
-const manifest = { schemaVersion: 1, speciesId: 'pokemon-roux', qualification: 'Original native-grid body poses; portraits derived from approved concept A. No original Blue sprite or timing parity claimed.',
+const sourcePath = 'tools/pokemon-dungeon/art/roux/';
+const artwork = await Promise.all(['body.mjs','portraits.mjs','pixels.mjs'].map(async name => ({
+  path: sourcePath + name,
+  sha256: hash(await readFile(new URL(name, import.meta.url))),
+})));
+const manifest = { schemaVersion: 2, speciesId: 'pokemon-roux',
+  qualification: 'Original body and portrait cels drawn at native resolution after the approved coastal title. No original Blue sprite or timing parity claimed.',
   reference: { petId: 'pet_6acc6b6df5e48191b8f7acf7533d6f15', name: 'Roux', description: 'Chocolate-and-white Pomeranian', sha256: 'ba2467027070cef0e9153bd11943c380c2dfcbe5262e4f664828613ef3389da5' },
-  body: { path: 'tools/pokemon-dungeon/art/roux/body.mjs', sha256: hash(await readFile(new URL('body.mjs', import.meta.url))), creation: 'Original integer-grid shape and palette clusters, drawn at final game resolution' },
-  source: { path: 'tools/pokemon-dungeon/art/roux/source.json', sha256: hash(sourceManifestBytes), decodedSha256: sourceManifest.portraits.decodedSha256, width: portraitSource.width, height: portraitSource.height, creation: 'image_gen, 2026-10-13; approved concept A normal/happy/shocked portraits' },
-  additionalPortraits: [{ emotion: 'worried', source: 'tools/pokemon-dungeon/art/roux/worried-source.json', sourceSha256: hash(worriedLedgerBytes), generatedSha256: worriedRecord.sha256 }],
-  directions, decodedBytes: atlas.width * atlas.height * 4, records };
+  titleReference: { path: sourcePath + 'coast.png', sha256: '0c609b5343099cd6c5d1794cc1bc205bb454b9dacf25d7dd73b1e89ee8b756db' },
+  artwork, directions, decodedBytes: atlas.width * atlas.height * 4, records };
 await emit('manifest.json', Buffer.from(JSON.stringify(manifest) + '\n'));
-await emit('NOTICE.txt', Buffer.from("Roux is an owner-authored fan character based on Justin Law's Roux Work Pet. Body poses hand-authored at native resolution. Portraits derived from artwork generated with image_gen from the owner's pet reference. Original Blue asset attribution is recorded separately in assets/blue/NOTICE.txt. Rebranding does not establish franchise rights or a rights-holder reuse grant.\n"));
+await emit('NOTICE.txt', Buffer.from("Roux is an owner-authored fan character based on Justin Law's Roux Work Pet. Dungeon poses and story portraits were drawn at native resolution from the approved coastal title illustration. Original Blue asset attribution is recorded separately in assets/blue/NOTICE.txt. Rebranding does not establish franchise rights or a rights-holder reuse grant.\n"));
 console.log(`Roux authored atlas ${check ? 'verified' : 'exported'}; ${atlas.width}x${atlas.height}, ${manifest.decodedBytes} decoded bytes.`);

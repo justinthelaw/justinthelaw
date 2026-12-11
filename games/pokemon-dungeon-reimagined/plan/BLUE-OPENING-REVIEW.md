@@ -1,15 +1,25 @@
 # Roux's Adventure review
 
-## Roux's coastal menu and native sprite, 2026-12-11
+## Title-matched field sprite and portraits, 2026-12-11
+
+The owner's approved upper and lower title images, composition, menu layout
+and game code are unchanged. Both title canvases in the new browser capture
+matched the earlier title still pixel for pixel.
+
+- [Manual browser reel](../../../docs/reviews/roux-sprite/tiny-woods.mp4) and [live stills](../../../docs/reviews/roux-sprite/dialogue-and-dungeon.png): all four portraits in-game, Roux/Pikachu beside Wurmple, and the rescue. The reel shortens waits without speeding up playback or changing any game frames.
+- Roux picked up 22 Poké and used Bite on Wurmple for 17 damage. I descended through B1F, B2F and B3F, reunited Caterpie with Butterfree and received Oran, Pecha and Rawst Berries in 78 turns. After reload, Continue showed `Tiny Woods cleared`.
+- [Atlas comparison](../../../docs/reviews/roux-sprite/sprite-scale.png) uses the shipped assets, not browser screenshots. Static checks reject shifted silhouettes across expressions and require each expression to have a distinct face.
+- The preview recorded the actual canvases and used a separate save prefix. There was no game-state injection or automated gameplay. The distribution is 139 files / 2,859,670 bytes.
+
+## Previous coastal title and sprite review, 2026-12-11
 
 The [reference comparison](../../../tools/pokemon-dungeon/reference/roux-menu.md)
-covers the two retail titles and starter scale. The current artwork supersedes
-the earlier menu and body studies below.
+covers the two retail titles and starter scale. This checkpoint covers the approved title and an earlier sprite/portrait atlas.
 
-- [Browser reel](../../../docs/reviews/roux-sprite/tiny-woods.mp4): portfolio header and Arcade stills, then normal-speed excerpts of the two game canvases. The scratch preview used a distinct save prefix and recorder controls only. No scripted gameplay or state injection.
+- [112-turn browser reel](https://github.com/justinthelaw/justinthelaw/blob/87d95cd89057a4592c0483997cb80cd08c9f2fd2/docs/reviews/roux-sprite/tiny-woods.mp4): portfolio header and Arcade stills, then normal-speed excerpts of the two game canvases. The scratch preview used a distinct save prefix and recorder controls only. No scripted gameplay or state injection.
 - Manual Chromium run: chose Roux and Pikachu, used Bite on an adjacent Sunkern (16 damage), collected 26 and 22 Poké, descended all three floors and reunited Caterpie with Butterfree in 112 turns.
 - After reload, Adventure Log listed Oran, Pecha and Rawst Berries. Continue showed `Tiny Woods cleared`. Checked both two- and three-row menus, including the long Delete Save Data label, without deleting a save.
-- [Title still](../../../docs/reviews/roux-sprite/tiny-woods-poster.png) and [common-scale sprite sheet](../../../docs/reviews/roux-sprite/sprite-scale.png): the latter compares shipped idle poses plus Roux's counter-strides, Bite and sleep, not gameplay footage.
+- [Title still](../../../docs/reviews/roux-sprite/tiny-woods-poster.png) and [historical sprite sheet](https://github.com/justinthelaw/justinthelaw/blob/87d95cd89057a4592c0483997cb80cd08c9f2fd2/docs/reviews/roux-sprite/sprite-scale.png): the latter compares shipped idle poses plus Roux's counter-strides, Bite and sleep, not gameplay footage.
 - Local Node 26.15.0 / npm 12.2.2: isolated game checks, site lint and static export passed. The browser installer returned HTTP 403 during `npm run flight-check`; hosted CI covers the website with inert game fixtures.
 - Previous checkpoints: [native-grid draft, B1F to B2F](https://github.com/justinthelaw/justinthelaw/blob/df381ec1d3d3f7738e01a619975c1c46bcb1cd1e/docs/reviews/roux-sprite/tiny-woods.mp4) and [earlier 136-turn rescue](https://github.com/justinthelaw/justinthelaw/blob/d32eb0e979aa27137462fffda7e430ea1496bc9c/docs/reviews/roux-sprite/tiny-woods.mp4).
 

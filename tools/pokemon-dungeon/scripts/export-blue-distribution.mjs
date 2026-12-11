@@ -95,7 +95,7 @@ for (const record of sceneryManifest.records) {
   files.add(`assets/blue/scenery/${record.path}`);
 }
 const roux = JSON.parse(await readFile(path.join(game, 'assets/roux/manifest.json'), 'utf8'));
-if (roux.schemaVersion !== 1 || roux.speciesId !== 'pokemon-roux' || roux.records.length !== 2) throw new Error('Invalid authored Roux manifest');
+if (roux.schemaVersion !== 2 || roux.speciesId !== 'pokemon-roux' || roux.records.length !== 2) throw new Error('Invalid authored Roux manifest');
 for (const record of roux.records) {
   if (!['pokemon-roux.png','pokemon-roux.json'].includes(record.path)) throw new Error('Invalid Roux resource');
   files.add(`assets/roux/${record.path}`);

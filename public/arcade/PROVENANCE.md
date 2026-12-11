@@ -1,11 +1,10 @@
 # Arcade preview provenance
 
-`blue-rescue-team-preview.png` shows Roux, Pikachu and a sleeping Sunkern in
+`blue-rescue-team-preview.png` shows Roux and Pikachu near two Wurmple in
 Tiny Woods B1F. Display the complete 256×192 lower screen at 4:3.
 
-- Captured 2026-12-11 during the [112-turn manual rescue](../../games/pokemon-dungeon-reimagined/plan/BLUE-OPENING-REVIEW.md) with an isolated save and a canvas recorder. No simulated dialogue or sprite replacement.
-- The recorded 2× lower display at 106.5 seconds was reduced by nearest-neighbor sampling. The MP4 review reel trims the intervening footage. Video compression can affect colors; this is not a pixel-fidelity or release claim.
-- Runtime distribution SHA-256: `e70dbd9ff8e54c558dd2ed053ba9cd9aad7caa0e0248c3237bea38e90ee18690`.
-- Opening recording SHA-256: `26a089f7afa051c8172271afa0e3e944f84232f0f8c67bc9c1ffc3c8381a2291`.
-- PNG SHA-256: `5efd8992e283e9474f46d4d2cbf726596b2e8ef9a4543c835bf37df91f8c2102`.
-- Keep the [Blue notices](../../games/pokemon-dungeon-reimagined/assets/blue/NOTICE.txt) and [Roux attribution](../../games/pokemon-dungeon-reimagined/assets/roux/NOTICE.txt). This replaces the [2026-10-14 edited Torchic preview](https://github.com/justinthelaw/justinthelaw/blob/df381ec1d3d3f7738e01a619975c1c46bcb1cd1e/public/arcade/PROVENANCE.md).
+- Captured 2026-12-11 during the [78-turn manual rescue](../../games/pokemon-dungeon-reimagined/plan/BLUE-OPENING-REVIEW.md) with an isolated save. The uncompressed 2× lower canvas was reduced by nearest-neighbor sampling; no sprites or dialogue were replaced.
+- Runtime distribution SHA-256: `8a7598c4462a4fc9d49e7399cbfa9969725b6c47820cba61ec9d3852c5f71ca5`.
+- Two-screen PNG SHA-256: `702fd1a8d34d0beaf9bbec2317f385a5a3edec1c32cdde53a9242c6c77d3df83`.
+- Gallery PNG SHA-256: `0e4901159c2f5d42c2c0b297bf1a513a7e56dca71b37e90d84f8a38d6dc3db65`.
+- Preserve the [Blue notices](../../games/pokemon-dungeon-reimagined/assets/blue/NOTICE.txt) and [Roux attribution](../../games/pokemon-dungeon-reimagined/assets/roux/NOTICE.txt). See the [previous Sunkern capture](https://github.com/justinthelaw/justinthelaw/blob/87d95cd89057a4592c0483997cb80cd08c9f2fd2/public/arcade/PROVENANCE.md) for its original records.

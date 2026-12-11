@@ -1,280 +1,228 @@
-// Original 1:1 pixel cels. Coordinates are relative to a 24px tile; each
-// direction has its own outline, eye placement, ruff, feet and plume.
+// Original integer-grid artwork. Each authored facing stays at tile scale;
+// the opposite three diagonal/side headings use the corresponding mirror.
 import { Raster } from '../pixel/raster.mjs';
+import { stamp } from './pixels.mjs';
 
-const palette = {
-  '#':'#1c1210', d:'#382017', b:'#572c18', r:'#8c4822', t:'#c4874b',
-  g:'#eab983', c:'#ffebc6', w:'#fff8e3', p:'#eb8b83', a:'#ac4444',
-};
-
-// A dot leaves the layer underneath visible. Keep these as pixel maps,
-// rather than reducing a portrait or generating the head from primitives.
 const south = [
-  '...##.......##',
-  '..#rb#.....#br#',
-  '..#rcr#####rcr#',
-  '..#gwbrbrbrbwg#',
-  '.#bbbrbrwrbrbbb#',
-  '..#bbbbrwrrbbb#',
-  '.#bbtgbcwcbgtbb#',
-  '#brbd##bcb##dbbr#',
-  '.#bb#w#bbb#w#bb#',
-  '#brg##dtgtd##grb#',
-  '.#cwgcc###ccgwc#',
-  '#wgwwwcg#gcwwwgw#',
-  '.#cwcw#ppp#wcwc#',
-  '..#wcwwcacwwcw#',
-  '.#wgcwwwwwwwcgw#',
-  '...#gccwwwccg#',
-  '.....cggcggc',
+  '....##........##',
+  '...#rb#......#br#',
+  '...#rgr######rgr#',
+  '..#rbrbbrwbbrrbr#',
+  '..#brrbbrcbrbrbb#',
+  '.#brbbbrbsrbbbrbb#',
+  '##brr##bbbrb##rrb#',
+  '#cbbr#w#btb#w#rbb#',
+  '#wcbbr##gsg##rbb#',
+  '#cc#tgscc##ccsgt#',
+  '#ss#scwccscwccs#',
+  '.###cwwc#p#cwwcc#',
+  '..#scccccccwcsc#',
+  '..#bscccccccs#',
+  '...#bsccsccs#',
+  '...#cc#d#cc#',
+  '...#cc#.#cc#',
+  '....##...##',
 ];
+
 const southeast = [
-  '....##.......##',
-  '...#rb#.....#rb#',
-  '...#rcr##.##grb#',
-  '..#bwgbrb#rbwgb#',
-  '..#rbbbrbrwrbbb#',
-  '.#bbbbrbrcwcrbb#',
-  '..#bbggbbbwbtgb#',
-  '.#bbbd##bbcb###',
-  '#brbb#w#bbbb#w##',
-  '.#brg##dtgggd##g#',
-  '#bgtwccggg###ccc#',
-  '.#wcwwwcccg#gcw#',
-  '..#cwccww#ppp#c#',
-  '.#wgcwwwwwcacw#',
-  '...#cgcwwwwwcg#',
-  '.....gccwwwgg',
-  '.......cggc',
+  '....####.....##...##',
+  '..##wccc#...#rb###rb#',
+  '.#wwcssc#..#rbrbwbrrb#',
+  '#cwwsccc###rbbrbcrbbr#',
+  '#cwsccs#brrbbrrsrbbbbb#',
+  '#ccsc##brrb#dbbr##dbbr#',
+  '#cws#brbbb#w#grrb#wdb#',
+  '#cs#brbbbd##btgrr##rg#',
+  '.#s#rbbbdgcssgg##gscc#',
+  '.###brbbbscccssssccc#',
+  '...#brbbscwcccs#pcc#',
+  '..#rbbbsccwcccc####',
+  '..#rbbd#sccscscc#',
+  '..#bbd#sscscc###',
+  '...#bd#bcc##cc#',
+  '...#ss#.##.#cc#',
+  '...#cc#....####',
+  '....###',
 ];
+
 const east = [
-  '....##....#',
-  '...#rb#..#b#',
-  '...#rtb##rb#',
-  '..#bwwbrbrbb#',
-  '..#rbbrbrbrcb#',
-  '..#bbbbbrbbbg#',
-  '.#bbbbbbbggbb#',
-  '..#bbbbbb###bb#',
-  '.#bbbbbbr#w#gg##',
-  '#bbbrbbtg###ccg##',
-  '.#ggtgcwcggccwc#',
-  '..#wcwwwwwc##p#',
-  '.#gcgcwwwwcc##',
-  '...#gccwwwc#',
-  '.....ggccc',
-  '.......cg',
+  '....###........##',
+  '...#wcc#.....##br#',
+  '..#cwssc#...#brrr#',
+  '.#cwwccs#..#rbrrbr#',
+  '.#ccss#rr##brbbrcb#',
+  '#ccs#rrbbbrbbbbgsb#',
+  '#cs#rbbbbbrb#dbgrb#',
+  '.###rbbbbrrr#w#rgt#',
+  '..#brbbbrb#db#dt##',
+  '..#rbbbbgdcsccscc#',
+  '.#rbbbbbscwccs#p#',
+  '.#rbbbdsccwccc##',
+  '..#rbbdswcsccs#',
+  '..#bbd#scccs##',
+  '...#bs#dsc#cc#',
+  '...#sc#.##.#c#',
+  '...###....###',
 ];
+
 const northeast = [
-  '....##......##',
-  '...#rb#....#rb#',
-  '...#rrb####brr#',
-  '..#brrrbrrbrrb#',
-  '...#brbrrrbrbb#',
-  '..#brrrrrrrrbbb#',
-  '.#brrrbrbbrrrbb#',
-  '..#rbbbbbbbbbbr#',
-  '.#bbbbbbbbbbbbb#',
-  '#brbbbbbbbbbbbgc#',
-  '.#bbbbbbbbbbbww#',
-  '..#bdbbbbbbgwc#',
-  '...#d#bbbcwwc#',
-  '.....#dbbgcc#',
-  '.......#dd#',
+  '............##...##',
+  '...........#rb###rb#',
+  '....###...#rgrrbrgr#',
+  '..##wcc#.#brrrrrbrb#',
+  '.#cwccss##bbrrrrrbb#',
+  '#cwwscs#bbrbbbbbbbb#',
+  '#cwcss#rrbbbbrbbbbb#',
+  '#ccc##rrbbbbbdrrbb#',
+  '#ss#rbbbbbbbdbbtbc#',
+  '.###rbbbbbbdbbtscs#',
+  '..#rbbbbbbdbbtccwc#',
+  '.#rbbbbbbdbbtccws#',
+  '.#rbbbbbddbscccs#',
+  '..#bbbbdb#scss##',
+  '...#bd#dcc##cc#',
+  '...#ss#.##.###',
+  '...#cc#',
+  '....###',
 ];
+
 const north = [
-  '...##.......##',
-  '..#rb#.....#br#',
-  '..#rrb#####brr#',
-  '..#rrrbrbrbrrr#',
-  '.#brbrrrrrrrbrb#',
-  '..#brrrrrrrrrb#',
-  '.#rrrbrrrrrbrrr#',
-  '#brbbbbbrbbbbbrr#',
-  '.#bbbbbbbbbbbbb#',
-  '#bbbbbbbbbbbbbbb#',
-  '.#bdbbbbbbbbbdb#',
-  '..#bbdbbbbbdbb#',
-  '...#dbbdddbbd#',
-  '.....#ddddd#',
-];
-const plume = [
-  '....####',
-  '..##wwww##',
-  '.#cwwwwwwc#',
-  '.#wwwwgcc#',
-  '#wwcwcgwc#',
-  '#wccgccg#',
-  '#ccgcgg#',
-  '#gggcc#',
-  '.#gcc#',
-  '..#g#',
-  '...#',
-];
-const backPlume = [
-  '....#####',
-  '...#cwwww##',
-  '..#wwwwwwgc#',
-  '.#cwwwcgwwg#',
-  '.#wwcgccgwwc#',
-  '#wwcgwwcgcgg#',
-  '.#wcgwcc#gg#',
-  '.#ggcwcg#.#',
-  '..#tcgg#',
-  '...#tg#',
-  '....##',
+  '...##......##',
+  '..#rb#....#br#',
+  '..#rbr####rbr#',
+  '..#brrrrrrrrb#',
+  '.#brrbrbrrrrb#',
+  '.#brbbbbbbbrbb#',
+  '#bbbbbbrbbbbbrr#',
+  '.#bbbbbbbbbbbb#',
+  '.#bbbb####bbbb#',
+  '.#rbb#cwwc#bbd#',
+  '..#b#cwwwcs#bd#',
+  '..#b#cwwcss#b#',
+  '.#rb#ccss#bdd#',
+  '.#rbd#sss#bdd#',
+  '..#bbd###dbbd#',
+  '...#bd#d#db#',
+  '...#cc#.#cc#',
+  '....##...##',
 ];
 
-const front = [
-  '....#########',
-  '...#bbbbbbbbb#',
-  '..#rbbbbbbbbb#',
-  '.#rbdbbdbbdbbb#',
-  '.#bbbccwcwwcbb#',
-  '.#btgccwcwcgtb#',
-  '.#gggcccgcctgg#',
-  '..##tcgggtcg##',
-  '...#gww#d#wwg#',
-  '...#cwc#.#cwc#',
-  '....###...###',
-];
-const quarter = [
-  '......###########',
-  '....##rrbbbbbbbbb#',
-  '..##rrrbbbbbbbbbbb#',
-  '.#brrrbbbbbbwwwwgc#',
-  '#brbbbbbbbbb#cwwwwc#',
-  '#bbbbbbbbdbbggcwwgg#',
-  '.#dbttbbbd#ggggcgtt#',
-  '.#ccg#dttd#tcgc#cwg#',
-  '.#wcg#ggc##cwwc####',
-  '..###.###.#cwc#',
-  '...........###',
-];
-const side = [
-  '.....######',
-  '...##rrrbbb###',
-  '..#rrrbbbbbbbgc#',
-  '.#rrbbbbbbbbgccc#',
-  '#rbbbbbbbbbcwwwcc#',
-  '#bbbbbbbbbdgcwwwg#',
-  '.#dbbtbbdd#ggccgt#',
-  '.#gct#ddtg#tg#gcc#',
-  '.#cwc#ggg##cg####',
-  '..###.###.#cwc#',
-  '...........###',
-];
-const rearQuarter = [
-  '.........#######',
-  '......###brrrrbb#',
-  '....##rrrbbbbbbbg#',
-  '..##rrrbbbbbbbbbcc#',
-  '.#brrbbbbbbbbbbbcg#',
-  '.#bbbbbbbbbbbbdtg#',
-  '..#bbbdbbbdbb#ggc#',
-  '..#gtb#dbtbbg####',
-  '..#gwc#d#gwwg#',
-  '...###..#cwc#',
-  '.........###',
-];
-const rear = [
-  '...###########',
-  '..#bbrbbbbbrbb#',
-  '..#brbbbbbbbrb#',
-  '.#rrbbbbbbbbbrr#',
-  '.#rbbbbbbbbbbbr#',
-  '.#bbbbbbbbbbbbb#',
-  '.#dbbbdbbbdbbbd#',
-  '..#tbtbdddbtbt#',
-  '...#gcc#d#ccg#',
-  '...#cwc#.#cwc#',
-  '....###...###',
-];
-
-const directions = [
-  { head:south,face:[4,2],body:front,base:4,tail:plume,curl:[0,7] },
-  { head:southeast,face:[7,2],body:quarter,base:1,tail:plume,curl:[0,6] },
-  { head:east,face:[7,3],body:side,base:2,tail:plume,curl:[0,6] },
-  { head:northeast,face:[6,2],body:rearQuarter,base:1,tail:plume,curl:[0,9] },
-  { head:north,face:[4,2],body:rear,base:4,tail:backPlume,curl:[6,11] },
-];
-
-function stamp(cell,lines,left,top,mirror){
-  for(const [row,line] of lines.entries())for(const [column,key] of [...line].entries()){
-    if(key==='.')continue;
-    const x=left+column;
-    cell.pixel(4+(mirror?23-x:x),4+top+row,palette[key]);
-  }
-}
-
-// The final five rows of each counter-stride are different drawings. The
-// extended pair bears weight while the other pair tucks under the chest.
-const strides = [
+// The last rows are the two counter-strides. Starting the chest one pixel
+// higher in a stride frees a row for the planted paw without moving the cell.
+const walk = [
   [
-    ['.#gggcccgcttgg#','..#ctggggcwcg#','..#cww#dtcwc#','..#cwc#.####','...###'],
-    ['.#ggtgcgcccggg#','..#gcwcggggtc#','...#cwcgd#wwc#','....####.#cwc#','..........###'],
+    ['...#bscscccsc#','...#cc#db#cs#','..#cc#..#csc#','..###...####','........##'],
+    ['...#bsccsccs#','...#cs#db#cc#','...#csc#..#cc#','...####...###','....##'],
   ],
   [
-    ['.#dbttbbbd#ggggcgtt#','#ggt#dttd##tcgc#cwg#','#cwg#ggc#..#cwc####','.###.###...#cwc#','............###'],
-    ['.#dbbtbbbd#ggggcgtt#','..#ctb#dtg#tcgc#gcwc#','..#cwg#ggg#cwc#.####','...###.###cwc#','..........###'],
+    ['..#bbd#sscscc###','...#bds#bcc#scc#','..#ss#..##.#cc#','..###.......####','.............##'],
+    ['..#bbd#sscscc###','....#bd#bcc##cc#','....#sc##cc#..##','.....###csc#','.........###'],
   ],
   [
-    ['.#dbbtbbdd#ggccgt#','#gct#ddtg#tggggcc#','#cwc#ggg##ggc#cwc#','.###.###.....#cwc#','..............###'],
-    ['.#dbbtbbdd#ggccgt#','..#gct#dtg#gcc#gcg#','..#cwc#gg#cwc#.#cw#','...###.##cwc#...##','.........###'],
+    ['..#bbd#scccs##','...#bs#dsc#cc#','..#sc#.##.#cc#','..###......###','............##'],
+    ['..#bbd#scccs##','....#bs#d#cc##','....#sc##csc#','.....###.###','..........##'],
   ],
   [
-    ['..#bbbdbbbdbb#ggc#','.#gctb#dbtbbg####','.#cwc#ddt#cwc#','..###.###.#cwc#','...........###'],
-    ['..#bbbdbbbdbb#ggc#','...#gtb#dtbg#ggc#','...#gwc#d#cwc###','....#cwc#.###','.....###'],
+    ['..#bbbbdb#scss##','..#bd#dcc##cc#','..#ss#.##.###','..#cc#','...###'],
+    ['..#bbbbdb#scss##','....#bd#dcc##cc#','....#sc#csc####','.....###.###','..........##'],
   ],
   [
-    ['.#dbbbdbbbdbbbd#','..#tbtbdddbtbt#','...#gcc#d#ccg#','....###..#cwc#','..........###'],
-    ['.#dbbbdbbbdbbbd#','..#tbtbdddbtbt#','...#gcc#d#ccg#','...#cwc#..###','....###'],
+    ['..#bbd###dbbd#','...#bd#d#dbs#','..#scc#.#cc#','..####...##','...##'],
+    ['..#bbd###dbbd#','...#bds#d#db#','...#cc#.#ccs#','....##..####','.........##'],
   ],
 ];
 
-// Eyelids follow the muzzle on the three visible face angles. On attack the
-// brow drops and an open mouth replaces the happy tongue.
-const closedEyes = [
-  ['bbbbbbbbr','###bbb###','gtgtgtgtg'],
-  ['bbbbbbbbb','###bbb###','gttgggggg'],
-  ['rbbb','b###','tgcc'],
+const sleep = [
+  [
+    '.....###.....##',
+    '..###brb#####br##',
+    '.#cc#rbrbbwbrbrb#',
+    '#cws#brbbbcrbbbrb#',
+    '#css#bb##bb##bbb#',
+    '#ss#gggss###ssggs#',
+    '.###scwccccsccwcc#',
+    '..#scccwccccwcsc#',
+    '...###sscccs###',
+    '......#####',
+  ],
+  [
+    '....####.....##...##',
+    '..##wccc#...#rb###rb#',
+    '.#cwwcss####brrbwrbr#',
+    '#cwwccs#brbbbrbcrbbr#',
+    '#ccss#brbbbb##bs##br#',
+    '.#s##rbbbbggssgg##t#',
+    '..##rbbbbsccwccsssc#',
+    '...#bbbdscwwcccccc#',
+    '....#bccs#scccs###',
+    '.....####.#####',
+  ],
+  [
+    '....###........##',
+    '...#wcc#.....##rb#',
+    '..#cwcss#####brbrb#',
+    '.#cwwcs#brbrbbrbcrb#',
+    '#ccs##rrbbbrbb##gr#',
+    '#ss#rbbbbbbrgscc##',
+    '.###rbbbbbbdsccscc#',
+    '..#rbbbbbdscccss##',
+    '...#bbcss##ccss#',
+    '....#####..####',
+  ],
+  [
+    '....###.......##...##',
+    '..##wcc#.....#rb###rb#',
+    '.#cwcsss#####brrrrrrb#',
+    '#cwwcs#brbbrrbbbbbbbrb#',
+    '#ccss#rrbbbbbbbrbbbbb#',
+    '#sss#rbbbbbbbbbbbbbbg#',
+    '.###rbbbbbbbbbbdbbbcs#',
+    '..#rbbbbbbdbbbbbbscc#',
+    '...#bbcss###sscs###',
+    '....#####...####',
+  ],
+  [
+    '...##......##',
+    '..#rb#....#br#',
+    '..#rbr####rbr#',
+    '.#brrrrrrrrrrb#',
+    '#brbbbbbbbbbrbb#',
+    '#rbbbb####bbbbd#',
+    '.#rbb#cwwc#bbd#',
+    '..#b#cwcss#bd#',
+    '...#b#sss#bd#',
+    '....##ccc###',
+  ],
 ];
+
+const resting = [south,southeast,east,northeast,north];
+const left = [6,1,2,2,8];
+// A bite compresses the head into its shoulders. Only the three headings
+// with visible eyes and jaws need a facial patch; the rear poses just lean.
 const bite = [
-  ['##gbbg##','d##bb##d','ccg##gcc','ccg##gcc','cc####cc','wc#aa#cw','wccppccw'],
-  ['##gbbg##','d##bb##d','ggg##gcc','ggg##gcc','cc####cc','wc#aa#cw','wwcppccw'],
-  ['##bg','d##g','ccg##','cc###','c#aap','cc##'],
-];
-const bed = [
-  '.....############',
-  '...##rrrrrrbbbbbb##',
-  '..#rrbbbbbbbbbbbbbb#',
-  '.#brbbbbbbbbbbbdbbg#',
-  '.#bbttbbbbbdbbgcgcc#',
-  '..#gccgddgggggccc##',
-  '...##############',
+  { left:6, top:6, rows:['ggs###sgg','ss####sss','sc#p#ccss','cwc##wccs'] },
+  { left:14, top:6, rows:['gg###t#','sc###c#','cc#pcc#','wc####'] },
+  { left:13, top:6, rows:['sg###','c###c#','c#pc#','ccc##'] },
 ];
 
-export function drawBody(direction,pose){
-  const index=Math.min(direction,8-direction),view=directions[index];
-  const cell=new Raster(32,32);
-  const paint=(rows,x,y)=>stamp(cell,rows,x,y,direction>4);
-  const asleep=pose==='sleep',attack=pose==='attack';
-  const step=pose==='step-a'?0:pose==='step-b'?1:-1;
-  const [x,y]=view.face,[tx,ty]=view.curl;
-  const headY=asleep?8:attack?y+2:step>=0?y-1:y;
-  const tailY=asleep?13:ty-(step===0?1:0);
-  if(index<3)paint(view.tail,tx,tailY);
-  if(asleep)paint(bed,1,17);
-  else if(step<0)paint(view.body,view.base,13);
-  else{
-    paint(view.body.slice(0,6),view.base,13);
-    paint(strides[index][step],view.base,19);
+export function drawBody(direction, pose) {
+  const view = Math.min(direction,8-direction);
+  const cel = new Raster(32,32);
+  const mirror = direction>4 ? 31 : null;
+  const body = resting[view], x = left[view];
+  // Feet end on row 27. The atlas uses the same -16,-28 anchor as before.
+  if (pose==='sleep') {
+    stamp(cel,sleep[view],x,28-sleep[view].length,mirror);
+  } else if (pose==='attack') {
+    const lean = [body[0], ...body.slice(2)];
+    const y = 28-lean.length;
+    stamp(cel,lean,x,y,mirror);
+    const face = bite[view];
+    if (face) stamp(cel,face.rows,x+face.left,y+face.top,mirror);
+  } else {
+    const stride = pose==='step-a' ? 0 : pose==='step-b' ? 1 : null;
+    const lines = stride===null ? body : [...body.slice(0,-4),...walk[view][stride]];
+    stamp(cel,lines,x,28-lines.length,mirror);
   }
-  paint(asleep?view.head.slice(0,15):view.head,x,headY);
-  if(index>=3)paint(view.tail,tx,tailY);
-  else if(asleep){
-    paint(closedEyes[index],x+[4,5,8][index],headY+7);
-    paint(['gcccg'],x+[6,9,10][index],headY+12);
-  }else if(attack)paint(bite[index],x+[4,6,9][index],headY+7);
-  return cell;
+  return cel;
 }

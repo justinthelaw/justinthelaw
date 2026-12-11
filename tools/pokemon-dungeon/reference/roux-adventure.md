@@ -57,9 +57,9 @@ No pet record was modified.
 
 ### Current artwork, 2026-12-11
 
-- The [coastal file menu](roux-menu.md) and [native-grid body cels](../art/roux/body.mjs) are separate designs. Neither scales the other for display.
+- The approved [coastal file menu](roux-menu.md) supplies the reference for the [native body cels](../art/roux/body.mjs), not the displayed body pixels. The two title canvases and file-menu layout were left unchanged.
 - Five hand-mapped angles plus mirrors cover eight directions. The rest, breathing, two stride, attack and sleep rows fill the existing 48 body cells without changing animation selectors, timing, ground anchors or save data.
-- Only the four dialogue portraits still use generated source sheets. The exporter retains their original pixels and the shared 16-color palette. The October sampling notes below describe the previous body and menu, not the current art.
+- The [40px portraits](../art/roux/portraits.mjs) share a fluffed silhouette and use separate brows, eyes and mouths for normal, happy, shocked and worried. Bodies and portraits share a 12-color palette; the old Concept A and worried ledgers remain as historical provenance below.
 
 ### October source and motion history
 
