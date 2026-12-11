@@ -64,11 +64,11 @@ were left unchanged.
 | Game art | Source and adaptation |
 | --- | --- |
 | Standing Pomeranian | Fit the 512×512 profile render at native size; retain both source catchlights, stance, ruff and upright cream tail. |
-| Walk and Bite | Register selected Mini right/left runs and jump frames to the same ground anchor. Foreshorten the facing and adjust front paws for frontal strides. The Mini turns its head rather than supplying back views; the rear cels adapt its coat, ground pose and actual tail. |
+| Walk and Bite | Register Mini source poses at the same ground anchor. In both forward diagonals, move the three-quarter head with the bob and alternate paws and tail without swapping to a side-facing drawing. Rear views are adaptations of the Mini coat, ground pose and tail. |
 | Sleep | Lower the drooped-ear pose into a resting stance. |
-| 40px dialogue | Crop the actual profile head for normal, then use the Mini's waving, upward-looking and failed frames for happy, shocked and worried. Keep ears, framing and both catchlights in the normal expression. |
+| 40px dialogue | Use the actual Mini's profile, wave, upward look and lowered ears for the four expressions. Keep their scale and silhouette, with round catchlit eyes, a clear smiling or startled mouth, and two small glints on the worried face. |
 
-- [Game-ready cels](../art/roux/mini-cels.png) hold five directional rows and four dialogue crops. The static exporter adds the idle breathing row, preserving the 48 body cells, animation timing and anchors.
+- The [base Mini cels](../art/roux/mini-cels.png) are unchanged. The aligned [retouch layer](../art/roux/mini-retouch.png) uses transparent pixels for untouched areas and magenta for moving an old contour. The exporter composites that layer before packing the same 48 body cells and four portraits.
 - [Manifest](../../../games/pokemon-dungeon-reimagined/assets/roux/manifest.json) pins the exact avatar and sheet bytes inspected for this change. The full Mini sheet, account details and private download URL are not included.
 - The native crops use binary alpha and a shared compact palette. Historical October assets are not read by the current exporter.
 

@@ -1,19 +1,43 @@
 # Roux's Adventure review
 
-## Current Mini sprite and portrait review, 2026-12-11
+## Current Mini readability and gait review, 2026-12-11
+
+Roux keeps the approved Mini source and title. The visible palette clusters
+separate his eyes, muzzle and ruff at native size, and diagonal steps retain
+a three-quarter head instead of switching to the side-facing pose.
+
+- [38-second browser reel](../../../docs/reviews/roux-sprite/tiny-woods.mp4):
+  the unchanged title and all four dialogue expressions, followed by
+  normal-speed gameplay excerpts. The [1× game stills](../../../docs/reviews/roux-sprite/dialogue-and-dungeon.png)
+  are actual captures; the [still comparison](../../../docs/reviews/roux-sprite/sprite-before-after.png)
+  and [stride comparison](../../../docs/reviews/roux-sprite/diagonal-before-after.gif)
+  are matched offline compositions, not gameplay recordings.
+- Manual Chromium play: entered from Arcade as Roux with Pikachu, walked
+  both forward diagonals, used Bite on Pidgey for 21 damage, collected 34 Poké
+  and took the stairs to Tiny Woods B2F. The completed rescue below belongs
+  to an earlier revision.
+- The isolated preview used an independent save prefix and canvas capture
+  controls, with no state injection or scripted play. Both title canvases
+  matched the approved still exactly. Controls, timing, gameplay and saves
+  are unchanged; the distribution is 139 files / 2,864,863 bytes.
+- Static game checks, site lint and static export passed. The local Playwright
+  installer could not download Chrome (HTTP 403); hosted CI tests the static
+  site separately with inert game fixtures.
+
+## Previous direct-Mini sprite and portrait review, 2026-12-11
 
 Roux's maps and four dialogue expressions use pixel crops adapted from the
 owner's current approved Mini. The title layout and artwork are unchanged;
 both title canvases matched the previous capture pixel for pixel.
 
-- [29-second browser reel](../../../docs/reviews/roux-sprite/tiny-woods.mp4)
+- [29-second browser reel](https://github.com/justinthelaw/justinthelaw/blob/3e4a44b3949b5ab3420891b6d073c250f694099a/docs/reviews/roux-sprite/tiny-woods.mp4)
   holds captured title/dialogue stills for readability, then shows
-  normal-speed Tiny Woods B1F excerpts. The [1× in-game stills](../../../docs/reviews/roux-sprite/dialogue-and-dungeon.png)
-  and [atlas sheet](../../../docs/reviews/roux-sprite/sprite-scale.png)
+  normal-speed Tiny Woods B1F excerpts. The [1× in-game stills](https://github.com/justinthelaw/justinthelaw/blob/3e4a44b3949b5ab3420891b6d073c250f694099a/docs/reviews/roux-sprite/dialogue-and-dungeon.png)
+  and [atlas sheet](https://github.com/justinthelaw/justinthelaw/blob/3e4a44b3949b5ab3420891b6d073c250f694099a/docs/reviews/roux-sprite/sprite-scale.png)
   distinguish actual gameplay from the asset scale comparison.
 - Manual browser test: opened the game from the Arcade, chose Roux and
   Pikachu, saw all four expressions, and moved and used Bite for 18 damage
-  against an adjacent Sunkern. The current review ends on B1F; the full
+  against an adjacent Sunkern. That review ends on B1F; the full
   three-floor rescue below is the earlier revision.
 - Separate save prefix; no scripted play, state injection, or changes to
   gameplay or saves. The distribution is 139 files / 2,864,290 bytes.

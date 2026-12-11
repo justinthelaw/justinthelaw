@@ -287,6 +287,25 @@ for(const [direction,sequence] of sprite.animations[sprite.clips.idle.animation]
     }
   }
 }
+// A 3/4 walk can nod or lean a pixel, but should not swap to a profile head.
+function registeredHeadOverlap([left,top],[stepLeft,stepTop],firstColumn) {
+  let best=0;
+  for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){
+    let matches=0,opaque=0;
+    for(let y=4;y<16;y++) for(let x=firstColumn;x<firstColumn+17;x++){
+      const rest=texture.data.readUInt32BE(((top+y)*texture.width+left+x)*4);
+      const step=texture.data.readUInt32BE(((stepTop+y+dy)*texture.width+stepLeft+x+dx)*4);
+      if(!((rest|step)&255))continue;
+      opaque++;if(rest===step)matches++;
+    }
+    best=Math.max(best,matches/opaque);
+  }
+  return best;
+}
+for(const [direction,firstColumn] of [[1,11],[7,4]]) for(const row of [2,3]){
+  const score=registeredHeadOverlap(sprite.poses[direction],sprite.poses[row*8+direction],firstColumn);
+  assert(score>=0.7,`Roux direction ${direction}, stride ${row}: diagonal head turns into profile (${score.toFixed(2)})`);
+}
 // All eight headings need true counter-strides and an attack silhouette.
 for(let direction=0;direction<8;direction++){
   const [rest,stepA,stepB,attack,sleep]=[0,2,3,4,5].map(row=>bodyGeometry[row*8+direction]);
@@ -300,6 +319,11 @@ const [faceX,faceY] = sprite.portraits.normal;
 for(const [x,y] of [[13,19],[23,20]]) {
   const at = ((faceY+y)*texture.width+faceX+x)*4;
   assert.equal(texture.data.readUInt32BE(at),0xfffdf5ff,'Preserve both approved Mini eye gleams at native scale');
+}
+const [worriedX,worriedY]=sprite.portraits.worried;
+for(const [x,y] of [[13,23],[22,24]]) {
+  const at=((worriedY+y)*texture.width+worriedX+x)*4;
+  assert.equal(texture.data.readUInt32BE(at),0xfff4dcff,'Keep each worried eye readable under its lowered ear');
 }
 const portraitFaces = new Set();
 for(const [emotion,rect] of Object.entries(sprite.portraits)) {
@@ -326,6 +350,7 @@ assert.deepEqual(art.miniReference,{
   profileSha256:'b8f52c00d19880d2e1bc900ca831fbc822f1a0f5b46dca1ce12918c7b996fc1b',
   sheetSha256:'ba2467027070cef0e9153bd11943c380c2dfcbe5262e4f664828613ef3389da5',
 },'Character art must cite the exact approved Mini exports');
-assert.deepEqual(art.artwork.map(record=>record.path),[artworkRoot+'mini-cels.png']);
+assert.deepEqual(art.artwork.map(record=>record.path),['mini-cels.png','mini-retouch.png'].map(name=>artworkRoot+name));
+assert.equal(art.artwork[0].sha256,'b927228a132f68b79e930b7b26f97235b22975fa7ba94397d5d826b3da208be2','Retouch layer must leave original Mini cels intact');
 for(const {path,sha256} of art.artwork) assert.equal(hash(await readFile(new URL(path,new URL('../../../',import.meta.url)))),sha256);
 console.log('Roux brief verified: starter/quiz unlock, non-evolving growth, canine/Ground moves, original rule preservation, menu-first closure, connected sprites, stable idle, centered portraits, palette and budgets. Static only.');

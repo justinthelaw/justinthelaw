@@ -15,10 +15,20 @@ async function emit(name, bytes) {
 }
 // Native game derivatives only. Neither the full Mini sheet nor the user's
 // current profile render is distributed or required to verify an export.
-const sourceName = 'mini-cels.png';
-const sourceBytes = await readFile(new URL(sourceName, import.meta.url));
-const source = decodePng(sourceBytes);
+const artworkNames = ['mini-cels.png', 'mini-retouch.png'];
+const [sourceBytes,retouchBytes] = await Promise.all(artworkNames.map(name=>readFile(new URL(name,import.meta.url))));
+const source = decodePng(sourceBytes), retouch = decodePng(retouchBytes);
 assert.deepEqual([source.width,source.height],[256,200]);
+assert.deepEqual([retouch.width,retouch.height],[source.width,source.height]);
+// The aligned art layer preserves the Mini cels on disk. Transparent pixels
+// keep the source; magenta knocks out pixels moved to another stride contour.
+for(let at=0;at<retouch.data.length;at+=4){
+  const alpha=retouch.data[at+3];
+  if(!alpha)continue;
+  assert.equal(alpha,255,'Roux retouch pixels must have hard edges');
+  if(retouch.data.readUInt32BE(at)===0xff00ffff)source.data.fill(0,at,at+4);
+  else retouch.data.copy(source.data,at,at,at+4);
+}
 function readCell(left,top,size) {
   const cell = new Raster(size,size);
   for(let row=0;row<size;row++){
@@ -102,7 +112,9 @@ const manifest = { schemaVersion: 2, speciesId: 'pokemon-roux',
     profileSha256: 'b8f52c00d19880d2e1bc900ca831fbc822f1a0f5b46dca1ce12918c7b996fc1b',
     sheetSha256: 'ba2467027070cef0e9153bd11943c380c2dfcbe5262e4f664828613ef3389da5',
   },
-  artwork: [{ path: 'tools/pokemon-dungeon/art/roux/' + sourceName, sha256: hash(sourceBytes) }],
+  artwork: artworkNames.map((name,index)=>({
+    path: 'tools/pokemon-dungeon/art/roux/' + name, sha256: hash([sourceBytes,retouchBytes][index]),
+  })),
   directions, decodedBytes: atlas.width * atlas.height * 4, records };
 await emit('manifest.json', Buffer.from(JSON.stringify(manifest) + '\n'));
 await emit('NOTICE.txt', Buffer.from("Roux is an owner-authored fan character based on Justin Law's existing Roux Mini. The dungeon cels and story portraits use native-size derivatives of that Mini. Original Blue asset attribution is recorded separately in assets/blue/NOTICE.txt. Rebranding does not establish franchise rights or a rights-holder reuse grant.\n"));
