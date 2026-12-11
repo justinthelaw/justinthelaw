@@ -96,7 +96,7 @@ const metadata = { schemaVersion: 3, speciesId: 'pokemon-roux', width: atlas.wid
   animations, clips: { idle: alias(7, true), walk: alias(0, true), fly: alias(0, true), 'attack-physical': alias(1, false), 'hit-light': alias(6, false), 'rest-sleep': alias(5, true), 'bide-hold': alias(11, true), 'story-sleep': alias(13, true) }, shadowSize: 1, portraits };
 const records = [await emit('pokemon-roux.png', atlas.png()), await emit('pokemon-roux.json', Buffer.from(JSON.stringify(metadata) + '\n'))];
 const manifest = { schemaVersion: 2, speciesId: 'pokemon-roux',
-  qualification: 'Native-size Mini derivatives. Unpictured rear views are adaptations of the Mini’s coat, tail and stance; no original Blue sprite or timing parity claimed.',
+  qualification: "Native-size Mini derivatives. Unpictured rear views are adaptations of the Mini's coat, tail and stance; no original Blue sprite or timing parity claimed.",
   reference: { name: 'Roux Mini', description: 'Chocolate-and-white Pomeranian' },
   miniReference: {
     profileSha256: 'b8f52c00d19880d2e1bc900ca831fbc822f1a0f5b46dca1ce12918c7b996fc1b',

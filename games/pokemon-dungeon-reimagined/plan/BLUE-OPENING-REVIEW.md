@@ -26,7 +26,7 @@ matched the earlier title still pixel for pixel.
 
 - [78-turn browser reel](https://github.com/justinthelaw/justinthelaw/blob/486d274d900c60f0f896ec4ac8765de4f47516b4/docs/reviews/roux-sprite/tiny-woods.mp4) and [previous stills](https://github.com/justinthelaw/justinthelaw/blob/486d274d900c60f0f896ec4ac8765de4f47516b4/docs/reviews/roux-sprite/dialogue-and-dungeon.png): all four portraits in-game, Roux/Pikachu beside Wurmple, and the rescue. The reel shortens waits without speeding up playback or changing any game frames.
 - Roux picked up 22 Poké and used Bite on Wurmple for 17 damage. I descended through B1F, B2F and B3F, reunited Caterpie with Butterfree and received Oran, Pecha and Rawst Berries in 78 turns. After reload, Continue showed `Tiny Woods cleared`.
-- [Previous atlas comparison](https://github.com/justinthelaw/justinthelaw/blob/486d274d900c60f0f896ec4ac8765de4f47516b4/docs/reviews/roux-sprite/sprite-scale.png) shows that revision’s asset cels, not browser screenshots.
+- [Previous atlas comparison](https://github.com/justinthelaw/justinthelaw/blob/486d274d900c60f0f896ec4ac8765de4f47516b4/docs/reviews/roux-sprite/sprite-scale.png) shows that revision's asset cels, not browser screenshots.
 - The preview recorded the actual canvases and used a separate save prefix. There was no game-state injection or automated gameplay. The distribution is 139 files / 2,859,670 bytes.
 
 ## Previous coastal title and sprite review, 2026-12-11
