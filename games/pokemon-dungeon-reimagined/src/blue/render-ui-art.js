@@ -1,7 +1,7 @@
-/** Bounded native team rows and an authored Blue-inspired Roux coastal menu. */
+/** Bounded native team rows and paired Roux title screens. */
 const ROOT=new URL('../../assets/blue/',import.meta.url),LIMIT=64*1024;
 /** @type {Readonly<Record<string,readonly [number,number]>>} */
-const IMAGES=Object.freeze({'team-panels.png':[256,144],'../roux/menu-title.png':[256,192],'../roux/menu-landscape.png':[256,192],'../roux/menu-roux.png':[64,56]});
+const IMAGES=Object.freeze({'team-panels.png':[256,144],'../roux/menu-title.png':[256,192],'../roux/menu-coast.png':[256,192]});
 
 export class UiArtwork {
   constructor(){
@@ -30,15 +30,12 @@ export class UiArtwork {
 
   /** @param {CanvasRenderingContext2D} context @param {number} y @param {boolean} occupied @param {boolean} pink */
   row(context,y,occupied,pink){const image=this.images.get('team-panels.png');if(image)context.drawImage(image,0,occupied?(pink?0:48):96,256,48,0,y,256,48);}
-  /** @param {CanvasRenderingContext2D} context */
-  menu(context){
-    const image=this.images.get('../roux/menu-landscape.png');if(image)context.drawImage(image,0,0);
-  }
-  /** A dedicated title illustration preserves detail at native display size.
-   * @param {CanvasRenderingContext2D} context */
-  menuLogo(context){
-    const image=this.images.get('../roux/menu-title.png');if(image)context.drawImage(image,0,0);
-    const hero=this.images.get('../roux/menu-roux.png');if(hero)context.drawImage(hero,170,136);
+  /** Each canvas gets its own native-size artwork, including the file menu backdrop.
+   * @param {CanvasRenderingContext2D} top @param {CanvasRenderingContext2D} bottom */
+  menu(top,bottom){
+    const logo=this.images.get('../roux/menu-title.png'),coast=this.images.get('../roux/menu-coast.png');
+    if(logo)top.drawImage(logo,0,0);
+    if(coast)bottom.drawImage(coast,0,0);
   }
   dispose(){if(this.disposed)return;this.disposed=true;this.controller.abort();for(const image of this.images.values())image.close();this.images.clear();}
 }

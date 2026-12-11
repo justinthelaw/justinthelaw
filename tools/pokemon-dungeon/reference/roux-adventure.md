@@ -2,7 +2,7 @@
 
 - The owner's 2026-10-13 brief retains the existing personality test through Caterpie's rescue, adds optional Roux, and retires the original pre-menu sequence.
 - The title is Pokémon Mystery Dungeon: Roux's Adventure.
-- Its chocolate/cream menu uses Roux's own art; other Pokémon, story scenery, controls and saves retain their existing scope.
+- Its coastal file menu uses Roux's own art; other Pokémon, story scenery, controls and saves retain their existing scope.
 - Original Blue boot/title records remain offline evidence and are excluded from the declared runtime distribution.
 
 - Roux is an authored, non-evolving Normal/Ground fan character.
@@ -55,12 +55,31 @@ The inspected reference PNG was 1536x2288, SHA-256
 `ba2467027070cef0e9153bd11943c380c2dfcbe5262e4f664828613ef3389da5`.
 No pet record was modified.
 
+### Current artwork, 2026-12-11
+
+The game uses Justin's exact current Roux Mini, not a redraw of the approved
+[coastal file menu](roux-menu.md). The two title canvases and file-menu layout
+were left unchanged.
+
+| Game art | Source and adaptation |
+| --- | --- |
+| Standing Pomeranian | Fit the 512×512 profile render at native size; retain both source catchlights, stance, ruff and upright cream tail. |
+| Walk and Bite | Register Mini source poses at the same ground anchor. In both forward diagonals, move the three-quarter head with the bob and alternate paws and tail without swapping to a side-facing drawing. Rear views are adaptations of the Mini coat, ground pose and tail. |
+| Sleep | Lower the drooped-ear pose into a resting stance. |
+| 40px dialogue | Use the actual Mini's profile, wave, upward look and lowered ears for the four expressions. Keep their scale and silhouette, with round catchlit eyes, a clear smiling or startled mouth, and two small glints on the worried face. |
+
+- The [base Mini cels](../art/roux/mini-cels.png) are unchanged. The aligned [retouch layer](../art/roux/mini-retouch.png) uses transparent pixels for untouched areas and magenta for moving an old contour. The exporter composites that layer before packing the same 48 body cells and four portraits.
+- [Manifest](../../../games/pokemon-dungeon-reimagined/assets/roux/manifest.json) pins the exact avatar and sheet bytes inspected for this change. The full Mini sheet, account details and private download URL are not included.
+- The native crops use binary alpha and a shared compact palette. Historical October assets are not read by the current exporter.
+
+### October source and motion history
+
 - The owner selected refinement concept A on 2026-10-13.
 - Built-in `image_gen` produced a new eight-direction sheet with rest, two walk strides, attack and sleep poses, plus dedicated normal, happy and shocked face portraits.
 - The [prompt set](../art/roux/concept-a-prompts.json) records the generation requests; [the source ledger](../art/roux/source.json) preserves the approved concept hash, actual image dimensions, generated/decoded hashes, lossless strip rectangles and the previous source provenance.
 - The earlier source strips remain retained as historical evidence and are no longer inputs to the exporter.
 
-- The exporter verifies and reconstructs the source pixels, isolates the largest connected subject in each cell, then fits it to the game's pixel grid with binary alpha and a shared 16-color chocolate/cream palette.
+- The October exporter verified and reconstructed the source pixels, isolated the largest connected subject in each cell, then fitted it to the game's pixel grid with binary alpha and a shared 16-color chocolate/cream palette.
 - It checks connectivity again after resampling.
 - This removes the neighboring-row feet that contaminated the previous second idle frame.
 - One scale per direction preserves the relative height of standing and sleeping poses; all feet share the same ground anchor.
@@ -108,7 +127,7 @@ No pet record was modified.
 
 ### Representation audit, 2026-10-21
 
-- The title uses a separate uniformly scaled source cutout, drawn at its native 64×56 size; see the [menu brief](roux-menu.md).
+- The October title used a separate uniformly scaled source cutout drawn at its native 64×56 size. The [current menu](roux-menu.md) replaces it.
 - Static source tracing confirmed that gameplay bodies and portraits also render at their native sizes, and the two game canvases retain their 4:3 proportions.
 - All 48 poses, eight directions, and the quiz, dialogue, team and status presentation paths were reviewed.
 - Nearest sampling preserves Roux's eye and muzzle detail better than the compared area-averaged alternative, so the approved source palette and sampling remain intact.

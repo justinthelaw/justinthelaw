@@ -99,22 +99,51 @@ for (const path of distribution.files) assert(!/^(?:assets\/blue\/(?:title-(?:bi
 assert(distribution.files.includes('assets/roux/pokemon-roux.png')); assert(distribution.totalBytes < 3*1024*1024);
 const menuArt = await json('assets/roux/menu-manifest.json');
 assert.equal(menuArt.schemaVersion,1); assert.equal(menuArt.profile,'roux-authored-menu-v1');
-assert.deepEqual(menuArt.records.map(record=>record.path).sort(),['menu-landscape.png','menu-roux.png','menu-title.png']);
+const menuRenderer = await readFile(new URL('src/blue/renderer.js',game),'utf8');
+const fileMenuRenderer = await readFile(new URL('src/blue/render-menus.js',game),'utf8');
+assert.match(menuRenderer,/artwork\.menu\(top,bottom\)/,'The two title panels must share their own composition');
+assert.doesNotMatch(menuRenderer,/bottom\.scale\(2,2\)/,'Do not enlarge a dungeon sprite for the title screen');
+assert.doesNotMatch(fileMenuRenderer,/RESCUE MENU|A \/ Start: Select/,'The title menu should not repeat controls or add a disconnected heading');
+assert.match(fileMenuRenderer,/panel\(context,8,top,112,/,'Keep the file window and touch targets clear of the title character');
+assert.match(fileMenuRenderer,/rowHeight=24/,'Keep full-height touch rows');
+assert.deepEqual(menuArt.records.map(record=>record.path),['menu-title.png','menu-coast.png']);
 assert(distribution.files.includes('assets/roux/menu-NOTICE.txt'));
+assert(!distribution.files.includes('assets/roux/menu-roux.png'),'Do not ship a separate overlaid character');
+const coast=await readFile(new URL('../art/roux/coast.png',import.meta.url));
+assert.equal(hash(coast),'0c609b5343099cd6c5d1794cc1bc205bb454b9dacf25d7dd73b1e89ee8b756db','The pinned coastal composition changed');
+const master=decodePng(coast);
+assert.deepEqual([master.width,master.height],[512,384]);
 for(const record of menuArt.records){
   const filename=`assets/roux/${record.path}`,bytes=await readFile(new URL(filename,game));
   assert(distribution.files.includes(filename)); assert.equal(bytes.length,record.bytes); assert(bytes.length<64*1024);
   assert.equal(hash(bytes),record.sha256);
-  const image=decodePng(bytes),avatar=record.path==='menu-roux.png';
-  assert.deepEqual([image.width,image.height],avatar?[64,56]:[256,192]);
+  const image=decodePng(bytes);
+  assert.deepEqual([image.width,image.height],[256,192]);
   assert.equal(hash(image.data),record.decodedSha256);
-  if(avatar){
-    assert(image.data.some((value,index)=>index%4===3&&value===255),'Title avatar must be visible');
-    for(let y=0;y<image.height;y++)for(let x=0;x<image.width;x++)if(x===0||y===0||x===image.width-1||y===image.height-1)assert.equal(image.data[(y*image.width+x)*4+3],0,'Title avatar needs unclipped transparent margins');
-  }else for(let offset=3;offset<image.data.length;offset+=4)assert.equal(image.data[offset],255,'Menu scenes must fully cover their canvas');
+  for(let offset=3;offset<image.data.length;offset+=4)assert.equal(image.data[offset],255,'Menu scenes must fully cover their canvas');
+  if(record.path==='menu-coast.png'){
+    for(let y=0;y<192;y++)for(let x=0;x<256;x++){
+      assert.equal(image.data.readUInt32BE((256*y+x)*4),master.data.readUInt32BE((512*(2*y+1)+2*x+1)*4),'The native coast sample changed');
+    }
+  }
+  if(record.path==='menu-title.png'){
+    const native=decodePng(await readFile(new URL('assets/blue/scenery/title.png',game)));
+    assert(image.data.subarray(0,109*256*4).equals(native.data.subarray(0,109*256*4)),'Keep the full original Blue title lettering and sky unobstructed');
+    assert(image.data.subarray(151*256*4).equals(native.data.subarray(151*256*4)),'Preserve the original horizon and sea below the edition ribbon');
+    const mask=decodePng(await readFile(new URL('assets/blue/menu-logo.png',game)));
+    const flat=mask.data.readUInt32BE((191*256+2)*4);
+    for(let y=109;y<151;y++){
+      const start=y*256*4;
+      let left=0,right=255;
+      while(mask.data.readUInt32BE(start+left*4)===flat)left++;
+      while(mask.data.readUInt32BE(start+right*4)===flat)right--;
+      assert(image.data.subarray(start,start+left*4).equals(native.data.subarray(start,start+left*4)));
+      assert(image.data.subarray(start+(right+1)*4,start+1024).equals(native.data.subarray(start+(right+1)*4,start+1024)));
+    }
+  }
 }
 const art = await json('assets/roux/manifest.json'), sprite = await json('assets/roux/pokemon-roux.json');
-assert.equal(art.reference.petId,'pet_6acc6b6df5e48191b8f7acf7533d6f15'); assert.deepEqual(art.directions,['s','se','e','ne','n','nw','w','sw']);
+assert.equal(art.reference.name,'Roux Mini'); assert.deepEqual(art.directions,['s','se','e','ne','n','nw','w','sw']);
 assert.equal(sprite.schemaVersion,3); assert.equal(sprite.speciesId,'pokemon-roux'); assert.equal(sprite.poses.length,48);
 assert(sprite.animations.length >= 28); assert(sprite.width*sprite.height*4 < 1024*1024);
 for (const record of art.records) { const bytes=await readFile(new URL(`assets/roux/${record.path}`,game)); assert.equal(bytes.length,record.bytes); assert.equal(hash(bytes),record.sha256); }
@@ -182,13 +211,14 @@ assert.deepEqual([texture.width,texture.height],[256,232]);
 assert.deepEqual([sprite.width,sprite.height],[texture.width,texture.height]);
 const palette = new Set();
 function pixelGeometry([left,top,width,height],label) {
-  const mask = new Uint8Array(width*height);
+  const mask = new Uint8Array(width*height), colors=new Set();
   let count=0,minX=width,minY=height,maxX=-1,maxY=-1,sumX=0,sumY=0;
   for(let y=0;y<height;y++) for(let x=0;x<width;x++) {
     const at=((top+y)*texture.width+left+x)*4,alpha=texture.data[at+3];
     assert(alpha===0 || alpha===255,`${label}: partial alpha blurs the pixel edge`);
     if(!alpha)continue;
-    palette.add(texture.data[at]*65536+texture.data[at+1]*256+texture.data[at+2]);
+    const rgb=texture.data[at]*65536+texture.data[at+1]*256+texture.data[at+2];
+    palette.add(rgb);colors.add(rgb);
     mask[y*width+x]=1;count++;sumX+=x;sumY+=y;
     minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);
   }
@@ -208,13 +238,15 @@ function pixelGeometry([left,top,width,height],label) {
       }
     }
   }
-  return {mask,count,components,minX,minY,maxX,maxY,width:maxX-minX+1,height:maxY-minY+1,centerX:sumX/count,centerY:sumY/count};
+  return {mask,count,colors,components,minX,minY,maxX,maxY,width:maxX-minX+1,height:maxY-minY+1,centerX:sumX/count,centerY:sumY/count};
 }
 const bodyGeometry = sprite.poses.map((pose,index) => {
   const label=`Roux body pose ${index}`;
   assert.equal(pose.length,6);assert(pose.every(Number.isInteger));
   assert.deepEqual(pose.slice(2,4),[32,32],`${label}: body cell dimensions changed`);
   const geometry=pixelGeometry(pose,label);
+  assert(geometry.width<=24 && geometry.height<=25,`${label}: silhouette exceeds the native starter envelope`);
+  assert(geometry.colors.size<=10,`${label}: too many colors for readable shading at native size`);
   assert.equal(geometry.components,1,`${label}: detached opaque pixel cluster`);
   return geometry;
 });
@@ -228,6 +260,14 @@ for(const [index,geometry] of bodyGeometry.entries()) {
   // Its destination should meet the head, not float above a second large gap.
   const iconBottom=head[1]-16+8,gap=top-iconBottom;
   assert(gap>=-4 && gap<=3,`${label}: status icon is detached from the head (${gap}px)`);
+}
+for(const [direction,sequence] of sprite.animations[sprite.clips.walk.animation].entries()) {
+  const idle=bodyGeometry[direction];
+  for(const frame of sequence){
+    const stride=bodyGeometry[frame[0]];
+    assert(Math.abs(stride.centerX-idle.centerX)<=2.5,`Roux walk direction ${direction}: stride drifts sideways`);
+    assert(stride.count/idle.count>=0.72&&stride.count/idle.count<=1.28,`Roux walk direction ${direction}: stride changes apparent body size`);
+  }
 }
 for(const [direction,sequence] of sprite.animations[sprite.clips.idle.animation].entries()) {
   assert(sequence.length>=2,`Roux idle direction ${direction}: missing breathing frame`);
@@ -247,13 +287,70 @@ for(const [direction,sequence] of sprite.animations[sprite.clips.idle.animation]
     }
   }
 }
-assert(sprite.portraits.normal && sprite.portraits.happy && sprite.portraits.shocked && sprite.portraits.worried,'Roux requires all four hero story expressions: normal, happy, shocked and worried');
+// A 3/4 walk can nod or lean a pixel, but should not swap to a profile head.
+function registeredHeadOverlap([left,top],[stepLeft,stepTop],firstColumn) {
+  let best=0;
+  for(let dy=-1;dy<=1;dy++) for(let dx=-1;dx<=1;dx++){
+    let matches=0,opaque=0;
+    for(let y=4;y<16;y++) for(let x=firstColumn;x<firstColumn+17;x++){
+      const rest=texture.data.readUInt32BE(((top+y)*texture.width+left+x)*4);
+      const step=texture.data.readUInt32BE(((stepTop+y+dy)*texture.width+stepLeft+x+dx)*4);
+      if(!((rest|step)&255))continue;
+      opaque++;if(rest===step)matches++;
+    }
+    best=Math.max(best,matches/opaque);
+  }
+  return best;
+}
+for(const [direction,firstColumn] of [[1,11],[7,4]]) for(const row of [2,3]){
+  const score=registeredHeadOverlap(sprite.poses[direction],sprite.poses[row*8+direction],firstColumn);
+  assert(score>=0.7,`Roux direction ${direction}, stride ${row}: diagonal head turns into profile (${score.toFixed(2)})`);
+}
+// All eight headings need true counter-strides and an attack silhouette.
+for(let direction=0;direction<8;direction++){
+  const [rest,stepA,stepB,attack,sleep]=[0,2,3,4,5].map(row=>bodyGeometry[row*8+direction]);
+  assert(!stepA.mask.every((pixel,i)=>pixel===stepB.mask[i]),'Counter-strides must differ in silhouette');
+  assert(attack.height<rest.height,'The attack must lean into the lunge');
+  assert(sleep.height<=rest.height-4,'Sleep should visibly settle onto the ground');
+}
+assert.deepEqual(Object.keys(sprite.portraits).sort(),['happy','normal','shocked','worried'],'Keep all four authored story expressions');
+const normalPortrait = pixelGeometry(sprite.portraits.normal,'Roux normal portrait');
+const [faceX,faceY] = sprite.portraits.normal;
+for(const [x,y] of [[13,19],[23,20]]) {
+  const at = ((faceY+y)*texture.width+faceX+x)*4;
+  assert.equal(texture.data.readUInt32BE(at),0xfffdf5ff,'Preserve both approved Mini eye gleams at native scale');
+}
+const [worriedX,worriedY]=sprite.portraits.worried;
+for(const [x,y] of [[13,23],[22,24]]) {
+  const at=((worriedY+y)*texture.width+worriedX+x)*4;
+  assert.equal(texture.data.readUInt32BE(at),0xfff4dcff,'Keep each worried eye readable under its lowered ear');
+}
+const portraitFaces = new Set();
 for(const [emotion,rect] of Object.entries(sprite.portraits)) {
   const label=`Roux ${emotion} portrait`,geometry=pixelGeometry(rect,label);
   assert(geometry.minX>=2 && geometry.maxX<=37 && geometry.minY>=2,`${label}: ears or cheeks lack breathing room`);
-  assert(geometry.width>=28 && geometry.width<=36 && geometry.height>=32,`${label}: face scale does not match the portrait window`);
+  assert(geometry.width>=28 && geometry.width<=36 && geometry.height>=30 && geometry.height<=37,`${label}: face scale does not match the portrait window`);
   assert(Math.abs((geometry.minX+geometry.maxX)/2-19.5)<=1,`${label}: face is not horizontally centered`);
+  assert.equal(geometry.components,1,`${label}: detached opaque pixels`);
+  assert(Math.abs(geometry.centerX-normalPortrait.centerX)<=3 &&
+    Math.abs(geometry.centerY-normalPortrait.centerY)<=4,`${label}: expression drifts from the registered face`);
+  const [left,top]=rect,rows=[];
+  for(let y=16;y<33;y++){
+    const start=((top+y)*texture.width+left+9)*4;
+    rows.push(texture.data.subarray(start,start+23*4));
+  }
+  portraitFaces.add(hash(Buffer.concat(rows)));
 }
+assert.equal(portraitFaces.size,4,'Every story expression needs a different face inside the shared silhouette');
 assert(palette.size<=16,`Roux artwork exceeds its compact 16-color palette: ${palette.size}`);
-const source = await readFile(new URL(art.source.path,new URL('../../../',import.meta.url))); assert.equal(hash(source),art.source.sha256);
+assert.equal(art.schemaVersion,2);
+const artworkRoot = 'tools/pokemon-dungeon/art/roux/';
+// The owner selected the actual Mini, not a second interpretation of the title.
+assert.deepEqual(art.miniReference,{
+  profileSha256:'b8f52c00d19880d2e1bc900ca831fbc822f1a0f5b46dca1ce12918c7b996fc1b',
+  sheetSha256:'ba2467027070cef0e9153bd11943c380c2dfcbe5262e4f664828613ef3389da5',
+},'Character art must cite the exact approved Mini exports');
+assert.deepEqual(art.artwork.map(record=>record.path),['mini-cels.png','mini-retouch.png'].map(name=>artworkRoot+name));
+assert.equal(art.artwork[0].sha256,'b927228a132f68b79e930b7b26f97235b22975fa7ba94397d5d826b3da208be2','Retouch layer must leave original Mini cels intact');
+for(const {path,sha256} of art.artwork) assert.equal(hash(await readFile(new URL(path,new URL('../../../',import.meta.url)))),sha256);
 console.log('Roux brief verified: starter/quiz unlock, non-evolving growth, canine/Ground moves, original rule preservation, menu-first closure, connected sprites, stable idle, centered portraits, palette and budgets. Static only.');

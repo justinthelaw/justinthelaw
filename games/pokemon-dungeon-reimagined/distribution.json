@@ -69,8 +69,7 @@
     "assets/blue/team-panels.png",
     "assets/roux/NOTICE.txt",
     "assets/roux/menu-NOTICE.txt",
-    "assets/roux/menu-landscape.png",
-    "assets/roux/menu-roux.png",
+    "assets/roux/menu-coast.png",
     "assets/roux/menu-title.png",
     "assets/roux/pokemon-roux.json",
     "assets/roux/pokemon-roux.png",
@@ -143,6 +142,6 @@
     "src/domain/rules/type-context.js",
     "src/domain/state/plain.js"
   ],
-  "totalBytes": 2841466,
+  "totalBytes": 2864863,
   "scope": "Roux's Adventure starting menu through Tiny Woods and Caterpie rescue only"
 }

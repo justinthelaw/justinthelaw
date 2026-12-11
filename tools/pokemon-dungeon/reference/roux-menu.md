@@ -1,39 +1,17 @@
-# Roux title and rescue-trail menu
+# Roux title and sprites
 
-The owner-requested menu reimagining uses two authored 256×192 scenes: a bright
-coastal title with a cream/chocolate **ROUX'S ADVENTURE** ribbon, and a glade
-overlooking the sea beside a rescue trail. The runtime adds Roux, choices and
-helper text; those are not baked into the backgrounds. Source pixels and
-composition instructions are recorded in the generated
-[menu manifest](../../../games/pokemon-dungeon-reimagined/assets/roux/menu-manifest.json).
+The browser opens directly on the file menu. It preserves the upper screen's
+existing logo, sea and sky outside the edition ribbon, not a boot sequence.
 
-[`art/roux/menu.mjs`](../art/roux/menu.mjs) exports all three PNGs reproducibly using
-the shared offline Raster/PNG tools. `--check` compares their bytes, the manifest
-and separate attribution notice; it also verifies pinned source hashes, the
-cropped logo against the normalized native menu capture, dimensions, opaque
-backgrounds, binary avatar transparency, lossless PNG roundtrips and the image
-budget. `--preview` writes ignored scene and avatar sampling comparisons beneath
-`.work/roux-menu/`. No game module is loaded or executed.
+| Reference | Design decision |
+| --- | --- |
+| [Blue DS](https://www.mobygames.com/game/24322/pokemon-mystery-dungeon-blue-rescue-team/screenshots/nintendo-ds/287133/) and [Red GBA](https://mysterydungeonwiki.com/wiki/File:Rescue_Team_-_Red_Startup_NA_logo.png) use a tiered wordmark and a curved edition label. Red has a warmer sunset and one screen. | Fit wider cream letters, a gold paw and a cocoa edge into the existing Blue ribbon silhouette. Red supplied comparison only. |
+| [Blue file menu](https://mysterydungeonwiki.com/wiki/File:Rescue_Team_-_Blue_NA_Menu_%26_Controls.png) places blue windows over character art. | Draw a separate lower-screen coastal illustration instead of enlarging a dungeon sprite. Keep choices left of Roux's face, line help up below his paws and retain 24-pixel hit rows. |
+| Eevee, Skitty and Pikachu idle poses span 15–24 pixels wide and 18–26 high, with 4–10 colors per pose. | Fit the actual Mini with its short legs, curled cream tail and broad ruff inside a 24×24 standing envelope. See the [common-scale comparison](../../../docs/reviews/roux-sprite/sprite-scale.png). |
 
-- The separate 64×56 `menu-roux.png` title avatar derives directly from the approved high-resolution concept A front/rest cell `(0,0,198,222)` in `concept-a-body-0.png`.
-- The largest eight-connected subject with alpha≥192 has source bounds `(31,52,145,147)`.
-- One uniform scale `50/147` fits the subject to 49×50 pixels; it is horizontally centered with its opaque bottom at y51.
-- A small authored brown shadow stays within y49–54.
-- The runtime draws this asset at `(170,136)` at its native size, separate from the gameplay atlas.
-- The accompanying [character audit](roux-adventure.md#representation-audit-2026-10-21) documents the body, portrait and attachment corrections.
+## Sources and reproduction
 
-- Direct nearest and covered-area sampling were compared at native and enlarged sizes.
-- Nearest preserves distinct glossy eyes, the nose/muzzle outline, cream blaze, paws and raised tail more clearly; area averaging softens the facial detail.
-- Both candidates use the existing chocolate/cream palette and project both axes through the same scale.
-- The source manifest and source PNG retain their pinned hashes and original image_gen/owner-reference provenance.
-
-- The Pokémon and Mystery Dungeon tiers retain the existing North American English Blue menu export's non-backdrop pixels from `(0,0,256,109)`.
-- The original Blue Rescue Team ribbon first appears at y109, so that row and everything below it are excluded.
-- The new ribbon covers the lowest Mystery Dungeon tips; this is a deliberate adaptation.
-- The native export's mask, palette and title-capture chain remain in the [Blue source ledger](../art/blue/native-ui-sources.json) and [pixel evidence](../art/blue/native-reference/panel-pixel-corroboration.json).
-- The original menu capture's provenance is incomplete on its hosting wiki.
-
-- The sky, clouds, sea, grass, trees, trail, flowers, pennant, ribbon and lettering are new integer-grid composition.
-- Their full scenes have no native pixel-parity claim.
-- Source attribution is preserved without claiming a publisher reuse grant.
-- Static checks and a disposable art inspection do not establish gameplay acceptance.
+- [Blue capture and geometry](../art/blue/native-scenery/title-sources.json) and [sprite corroboration](../art/blue/native-reference/sprite-pixel-corroboration.json) qualify the original exports. Red NA screenshot SHA-256: `8d62d15dafd66ff8d4ceab8481c57bc60324261a9f90b6f8917a29d20b42cc23`. A capture is not a reuse grant.
+- On 2026-12-11, `image_gen` used the owner's darker-chocolate Roux avatar (SHA-256 `b8f52c00d19880d2e1bc900ca831fbc822f1a0f5b46dca1ce12918c7b996fc1b`) for an original 1448×1086 scene: a bounding Pomeranian at right on a flowering cliff, open sea at left, no text. No original-game image was used for the illustration.
+- The [indexed master](../art/roux/coast.png) uses a 512×384 Lanczos reduction (blur 0.79, 224 colors, no dithering). [The offline exporter](../art/roux/menu.mjs) samples the same pixel in each 2×2 block; [the manifest](../../../games/pokemon-dungeon-reimagined/assets/roux/menu-manifest.json) pins the original generation, master and two 256×192 runtime PNGs.
+- The owner approved both title canvases and separately chose the actual Roux Mini as the source for [dungeon and portrait art](roux-adventure.md#current-artwork-2026-12-11). The [opening review](../../../games/pokemon-dungeon-reimagined/plan/BLUE-OPENING-REVIEW.md) separates the manual run from reproducible static checks.
