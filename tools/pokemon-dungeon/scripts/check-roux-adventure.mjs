@@ -101,13 +101,18 @@ const menuArt = await json('assets/roux/menu-manifest.json');
 assert.equal(menuArt.schemaVersion,1); assert.equal(menuArt.profile,'roux-authored-menu-v1');
 const menuRenderer = await readFile(new URL('src/blue/renderer.js',game),'utf8');
 const fileMenuRenderer = await readFile(new URL('src/blue/render-menus.js',game),'utf8');
-assert.match(menuRenderer,/sprites\.draw\(bottom,'pokemon-roux'/,'Title Roux must use the same sprite atlas as gameplay');
+assert.match(menuRenderer,/artwork\.menu\(top,bottom\)/,'The two title panels must share their own composition');
+assert.doesNotMatch(menuRenderer,/bottom\.scale\(2,2\)/,'Do not enlarge a dungeon sprite for the title screen');
 assert.doesNotMatch(fileMenuRenderer,/RESCUE MENU|A \/ Start: Select/,'The title menu should not repeat controls or add a disconnected heading');
-assert.match(fileMenuRenderer,/panel\(context,16,16,152,/,'Use native panels and preserve the touch-sized file menu');
-assert.deepEqual(menuArt.records.map(record=>record.path),['menu-title.png']);
+assert.match(fileMenuRenderer,/panel\(context,8,top,112,/,'Keep the file window and touch targets clear of the title character');
+assert.match(fileMenuRenderer,/rowHeight=24/,'Keep full-height touch rows');
+assert.deepEqual(menuArt.records.map(record=>record.path),['menu-title.png','menu-coast.png']);
 assert(distribution.files.includes('assets/roux/menu-NOTICE.txt'));
-assert(!distribution.files.includes('assets/roux/menu-roux.png'),'Do not ship a second character illustration');
-assert.match(menuRenderer,/terrain\.clearing\(bottom,animationTime\)/,'Reuse the in-game Tiny Woods clearing');
+assert(!distribution.files.includes('assets/roux/menu-roux.png'),'Do not ship a separate overlaid character');
+const coast=await readFile(new URL('../art/roux/coast.png',import.meta.url));
+assert.equal(hash(coast),'0c609b5343099cd6c5d1794cc1bc205bb454b9dacf25d7dd73b1e89ee8b756db','The pinned coastal composition changed');
+const master=decodePng(coast);
+assert.deepEqual([master.width,master.height],[512,384]);
 for(const record of menuArt.records){
   const filename=`assets/roux/${record.path}`,bytes=await readFile(new URL(filename,game));
   assert(distribution.files.includes(filename)); assert.equal(bytes.length,record.bytes); assert(bytes.length<64*1024);
@@ -116,6 +121,11 @@ for(const record of menuArt.records){
   assert.deepEqual([image.width,image.height],[256,192]);
   assert.equal(hash(image.data),record.decodedSha256);
   for(let offset=3;offset<image.data.length;offset+=4)assert.equal(image.data[offset],255,'Menu scenes must fully cover their canvas');
+  if(record.path==='menu-coast.png'){
+    for(let y=0;y<192;y++)for(let x=0;x<256;x++){
+      assert.equal(image.data.readUInt32BE((256*y+x)*4),master.data.readUInt32BE((512*(2*y+1)+2*x+1)*4),'The native coast sample changed');
+    }
+  }
   if(record.path==='menu-title.png'){
     const native=decodePng(await readFile(new URL('assets/blue/scenery/title.png',game)));
     assert(image.data.subarray(0,109*256*4).equals(native.data.subarray(0,109*256*4)),'Keep the full original Blue title lettering and sky unobstructed');
@@ -276,6 +286,13 @@ for(const [direction,sequence] of sprite.animations[sprite.clips.idle.animation]
       assert(texture.data.subarray(firstAt,firstAt+4).equals(texture.data.subarray(nextAt,nextAt+4)),`${label}: breathing changes the face or upper silhouette`);
     }
   }
+}
+// All eight headings need true counter-strides and an attack silhouette.
+for(let direction=0;direction<8;direction++){
+  const [rest,stepA,stepB,attack,sleep]=[0,2,3,4,5].map(row=>bodyGeometry[row*8+direction]);
+  assert(!stepA.mask.every((pixel,i)=>pixel===stepB.mask[i]),'Counter-strides must differ in silhouette');
+  assert(attack.height<rest.height,'The attack must lean into the lunge');
+  assert(sleep.height<=rest.height-4,'Sleep should visibly settle onto the ground');
 }
 assert(sprite.portraits.normal && sprite.portraits.happy && sprite.portraits.shocked && sprite.portraits.worried,'Roux requires all four hero story expressions: normal, happy, shocked and worried');
 for(const [emotion,rect] of Object.entries(sprite.portraits)) {

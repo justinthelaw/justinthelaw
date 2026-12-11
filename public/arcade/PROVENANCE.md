@@ -1,26 +1,11 @@
 # Arcade preview provenance
 
-`blue-rescue-team-preview.png` is a 256×192 edited card preview from
-2026-10-14: Roux in Tiny Woods B3F with Torchic as his companion, the HUD and
-touch toolbar. Display it uncropped at 4:3.
+`blue-rescue-team-preview.png` shows Roux, Pikachu and a sleeping Sunkern in
+Tiny Woods B1F. Display the complete 256×192 lower screen at 4:3.
 
-- Base capture: the 2026-10-10 Psyduck/Charmander screenshot, frozen 112-file,
-  22:43 UTC build recorded in
-  [BLUE-OPENING-REVIEW.md](../../games/pokemon-dungeon-reimagined/plan/BLUE-OPENING-REVIEW.md).
-  Its SHA-256 is
-  `07f600a20c738f84f6afd7bf41528316eea867b2edbcf57c068241df8bf9a865`.
-- References: shipped `assets/roux/pokemon-roux.png` and
-  `assets/blue/pokemon-255.png` under `games/pokemon-dungeon-reimagined/`, at
-  source revision `2e7c1036ba22f56db9d90b24411d1dc1b0addb51`.
-  Preserve their `assets/roux/NOTICE.txt`, `assets/blue/NOTICE.txt` and
-  `tools/pokemon-dungeon/art/` source records.
-- Method: built-in `image_gen` edited the base capture using both sprite atlases
-  as references, replacing the characters and dialogue. The 1448×1086 output
-  was resized to 256×192 with Sharp nearest-neighbor sampling, without cropping.
-  Generated-source SHA-256:
-  `dd27e8ff09feea63693530bc69d06d5ca52cc451137e1975ed48546c85b79099`.
-- Limits: this authored image edit is not a new observed gameplay capture or
-  an exact reproduction of the shipped sprites. It establishes neither
-  original-game fidelity nor release approval. No game modules or automated
-  playthroughs were executed to produce it.
-- SHA-256: `ddb0a219707b14e27b36098546f266b254b8d680e2972b2418d996f5396a52ba`.
+- Captured 2026-12-11 during the [112-turn manual rescue](../../games/pokemon-dungeon-reimagined/plan/BLUE-OPENING-REVIEW.md) with an isolated save and a canvas recorder. No simulated dialogue or sprite replacement.
+- The recorded 2× lower display at 106.5 seconds was reduced by nearest-neighbor sampling. The MP4 review reel trims the intervening footage. Video compression can affect colors; this is not a pixel-fidelity or release claim.
+- Runtime distribution SHA-256: `e70dbd9ff8e54c558dd2ed053ba9cd9aad7caa0e0248c3237bea38e90ee18690`.
+- Opening recording SHA-256: `26a089f7afa051c8172271afa0e3e944f84232f0f8c67bc9c1ffc3c8381a2291`.
+- PNG SHA-256: `5efd8992e283e9474f46d4d2cbf726596b2e8ef9a4543c835bf37df91f8c2102`.
+- Keep the [Blue notices](../../games/pokemon-dungeon-reimagined/assets/blue/NOTICE.txt) and [Roux attribution](../../games/pokemon-dungeon-reimagined/assets/roux/NOTICE.txt). This replaces the [2026-10-14 edited Torchic preview](https://github.com/justinthelaw/justinthelaw/blob/df381ec1d3d3f7738e01a619975c1c46bcb1cd1e/public/arcade/PROVENANCE.md).

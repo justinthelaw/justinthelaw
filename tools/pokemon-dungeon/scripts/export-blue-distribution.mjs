@@ -101,10 +101,10 @@ for (const record of roux.records) {
   files.add(`assets/roux/${record.path}`);
 }
 files.add('assets/roux/NOTICE.txt');
-// The custom title reuses the native clearing and gameplay atlas at runtime.
+// The authored menu consists of exactly two native-size screens.
 const menu = JSON.parse(await readFile(path.join(game, 'assets/roux/menu-manifest.json'), 'utf8'));
-if (menu.schemaVersion !== 1 || menu.profile !== 'roux-authored-menu-v1' || menu.records.length !== 1) throw new Error('Invalid authored menu manifest');
-const menuPaths = new Map([['menu-title.png',[256,192]]]);
+if (menu.schemaVersion !== 1 || menu.profile !== 'roux-authored-menu-v1' || menu.records.length !== 2) throw new Error('Invalid authored menu manifest');
+const menuPaths = new Map([['menu-title.png',[256,192]],['menu-coast.png',[256,192]]]);
 for (const record of menu.records) {
   const dimensions = menuPaths.get(record.path);
   if (!dimensions || record.width !== dimensions[0] || record.height !== dimensions[1]) throw new Error('Invalid authored menu resource');

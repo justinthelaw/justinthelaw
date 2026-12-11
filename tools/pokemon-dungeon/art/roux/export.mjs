@@ -159,7 +159,7 @@ const frame = (row, direction, ticks, forward = 0, flags = 0) => {
 };
 // Preserve the existing renderer's numeric selector interface. These are
 // authored clips, not native animation/timing facts. The contact poses slow
-// walking to a 24-tick cycle without repainting the approved two stride frames.
+// walking to a 24-tick cycle between the two counter-strides.
 const animations = Array.from({ length: 28 }, (_, animation) => Array.from({ length: 8 }, (_, direction) => {
   if (animation === 0) return [frame(0, direction, 4), frame(2, direction, 8), frame(0, direction, 4), frame(3, direction, 8)];
   if (actionFrames[animation]) return actionFrames[animation].map(([row,ticks,forward,flags]) => frame(row,direction,ticks,forward,flags));

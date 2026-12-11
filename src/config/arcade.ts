@@ -8,7 +8,7 @@ export const ARCADE_GAMES: readonly ArcadeGame[] = [
     blobVariant: "blue",
     preview: {
       src: "/arcade/blue-rescue-team-preview.png",
-      alt: "Roux exploring Tiny Woods with Torchic as his companion.",
+      alt: "Roux and Pikachu beside a sleeping Sunkern in Tiny Woods.",
     },
     entryPoint: "/games/pokemon-dungeon-reimagined/index.html",
   },

@@ -2,7 +2,7 @@
 
 - The owner's 2026-10-13 brief retains the existing personality test through Caterpie's rescue, adds optional Roux, and retires the original pre-menu sequence.
 - The title is Pokémon Mystery Dungeon: Roux's Adventure.
-- Its chocolate/cream menu uses Roux's own art; other Pokémon, story scenery, controls and saves retain their existing scope.
+- Its coastal file menu uses Roux's own art; other Pokémon, story scenery, controls and saves retain their existing scope.
 - Original Blue boot/title records remain offline evidence and are excluded from the declared runtime distribution.
 
 - Roux is an authored, non-evolving Normal/Ground fan character.
@@ -54,6 +54,14 @@ a chocolate-and-white Pomeranian with a forehead blaze and fluffy curled tail.
 The inspected reference PNG was 1536x2288, SHA-256
 `ba2467027070cef0e9153bd11943c380c2dfcbe5262e4f664828613ef3389da5`.
 No pet record was modified.
+
+### Current artwork, 2026-12-11
+
+- The [coastal file menu](roux-menu.md) and [native-grid body cels](../art/roux/body.mjs) are separate designs. Neither scales the other for display.
+- Five hand-mapped angles plus mirrors cover eight directions. The rest, breathing, two stride, attack and sleep rows fill the existing 48 body cells without changing animation selectors, timing, ground anchors or save data.
+- Only the four dialogue portraits still use generated source sheets. The exporter retains their original pixels and the shared 16-color palette. The October sampling notes below describe the previous body and menu, not the current art.
+
+### October source and motion history
 
 - The owner selected refinement concept A on 2026-10-13.
 - Built-in `image_gen` produced a new eight-direction sheet with rest, two walk strides, attack and sleep poses, plus dedicated normal, happy and shocked face portraits.
@@ -108,7 +116,7 @@ No pet record was modified.
 
 ### Representation audit, 2026-10-21
 
-- The title uses a separate uniformly scaled source cutout, drawn at its native 64×56 size; see the [menu brief](roux-menu.md).
+- The October title used a separate uniformly scaled source cutout drawn at its native 64×56 size. The [current menu](roux-menu.md) replaces it.
 - Static source tracing confirmed that gameplay bodies and portraits also render at their native sizes, and the two game canvases retain their 4:3 proportions.
 - All 48 poses, eight directions, and the quiz, dialogue, team and status presentation paths were reviewed.
 - Nearest sampling preserves Roux's eye and muzzle detail better than the compared area-averaged alternative, so the approved source palette and sampling remain intact.

@@ -26,9 +26,15 @@ function rows(context,view,x,y,width,rowHeight=12,style={}){
  * @param {CanvasRenderingContext2D} context @param {View} view @returns {ChoiceBounds[]} */
 function rescueMenu(context,view){
   const labels=view.choices??[],selected=view.selectedIndex??0;
-  const rowHeight=23;
-  panel(context,16,16,152,labels.length*rowHeight+14);
-  const bounds=rows(context,view,36,25,120,rowHeight);
+  // The two- and three-row windows share a centerline, left of Roux.
+  const rowHeight=24,top=72-labels.length*rowHeight/2-8;
+  panel(context,8,top,112,labels.length*rowHeight+16);
+  const bounds=labels.map((label,index)=>{
+    const y=top+8+index*rowHeight;
+    if(index===selected)cursor(context,18,y+8);
+    text(context,label,29,y+7,{maxWidth:84,color:index===selected?'#ffed89':'#fbfbfb'});
+    return {index,x:12,y,width:104,height:rowHeight};
+  });
   /** @type {Record<string,string>} */const help={
     'New Game':'Start an entirely new adventure.',
     'Continue':'Resume your saved rescue.',
@@ -37,8 +43,8 @@ function rescueMenu(context,view){
   };
   const description=help[labels[selected]??''];
   if(description){
-    panel(context,16,138,224,38);
-    wrapText(description,200).slice(0,2).forEach((line,index)=>text(context,line,28,148+index*12,{maxWidth:200}));
+    panel(context,8,144,192,32);
+    text(context,description,104,155,{align:'center',maxWidth:176});
   }
   return bounds;
 }

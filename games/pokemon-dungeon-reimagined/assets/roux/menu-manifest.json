@@ -11,28 +11,40 @@
       "path": "assets/blue/menu-logo.png",
       "sha256": "9b17b2a15b2728a9748f0fcf7688da30fa155aed32cd296f91ee288f72c1fc27",
       "role": "Flat blue menu export isolates the native edition-ribbon shape."
+    },
+    {
+      "path": "tools/pokemon-dungeon/art/roux/coast.png",
+      "sha256": "0c609b5343099cd6c5d1794cc1bc205bb454b9dacf25d7dd73b1e89ee8b756db",
+      "generatedSha256": "5072e1a4da7dd5e704b1493c16a0b08a1528fc1094f6c6061cfbf6eb2c3c22f6",
+      "role": "Original Roux coastal illustration; 512x384 indexed master. See reference/roux-menu.md."
     }
   ],
-  "qualification": "Blue title reconstruction outside the original ribbon; new lettering and colors inside. Red is a reference, not a pixel donor.",
+  "qualification": "Existing Blue title outside the edition ribbon. New lettering, colors and coastal illustration. Red is only a reference.",
   "composition": {
     "ribbonPixels": 4731,
     "ribbonRows": [
       109,
       150
     ],
-    "bottomScene": "assets/blue/scenery/tiny-woods-entry.png",
-    "hero": "pokemon-roux",
-    "heroDirection": "sw",
-    "heroScale": 2
+    "bottomScene": "menu-coast.png",
+    "hero": "pokemon-roux"
   },
   "records": [
     {
       "path": "menu-title.png",
-      "bytes": 11644,
-      "sha256": "697d3ae81a7b8c94756f4aa4415c40fbf9490aa75c60eb7ca53822359c117c85",
+      "bytes": 12123,
+      "sha256": "c75ecb65a65331cec3ae9254a96311aea321096d2272d3eff18a2f42230dc1a1",
       "width": 256,
       "height": 192,
-      "decodedSha256": "972e3e15483b6239fa5ca67cd4bfe3d42c66de71382014fdd6c70e9243795180"
+      "decodedSha256": "a43a54efda315bd13bde82015c8ab4b88907422324ca003cb3ebc815f191666a"
+    },
+    {
+      "path": "menu-coast.png",
+      "bytes": 30902,
+      "sha256": "af1b2b7a329e2ab900b707877508ab4c11564cb96df36d92dc62a5deea0981ba",
+      "width": 256,
+      "height": 192,
+      "decodedSha256": "11374993576f200243a5fccd9054412697a9bea03dfc4185ed2718a554f45cfd"
     }
   ]
 }
