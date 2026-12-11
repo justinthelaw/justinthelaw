@@ -1,165 +1,38 @@
 {
   "schemaVersion": 1,
   "profile": "roux-authored-menu-v1",
-  "qualification": "Authored fan adaptation inspired by Blue Rescue Team. Only the documented native logo crop retains source pixels; neither complete scene claims native pixel parity.",
-  "authoring": "Original integer-grid scene and arched subtitle, with a palette-reduced southwest Roux beside the native-style file menu. No game modules are loaded.",
   "sources": [
     {
-      "path": "games/pokemon-dungeon-reimagined/assets/blue/menu-logo.png",
-      "bytes": 11202,
+      "path": "assets/blue/scenery/title.png",
+      "sha256": "b5738dc72ac726b8953dcea5eb065f1fbcfa34986865d5337ffb1c8f2f2b4f1b",
+      "role": "Pinned North American Blue title export; all pixels outside the ribbon remain intact."
+    },
+    {
+      "path": "assets/blue/menu-logo.png",
       "sha256": "9b17b2a15b2728a9748f0fcf7688da30fa155aed32cd296f91ee288f72c1fc27",
-      "role": "Reproducible native menu export; only the two upper logo tiers are composited."
-    },
-    {
-      "path": "tools/pokemon-dungeon/art/blue/native-reference/menu-blue-na.png",
-      "bytes": 30953,
-      "sha256": "39265e9904f19ab2239ce9382a160ec6f73f383b35cd9338a47882629147dad8",
-      "sourceUrl": "https://mysterydungeonwiki.com/images/2/26/Rescue_Team_-_Blue_NA_Menu_%26_Controls.png",
-      "sourcePage": "https://mysterydungeonwiki.com/wiki/File:Rescue_Team_-_Blue_NA_Menu_%26_Controls.png",
-      "role": "North American English Blue menu mask/palette evidence; original capture provenance is missing on the hosting wiki."
-    },
-    {
-      "path": "tools/pokemon-dungeon/art/blue/native-scenery/sources/Rescue_Team_-_Blue_Startup_NA_English_logo.png",
-      "bytes": 12122,
-      "sha256": "0b91d5437ff548fe51e9f51ef92544277baa91ce893494f315b286dea40e35b3",
-      "sourceUrl": "https://mysterydungeonwiki.com/images/4/45/Rescue_Team_-_Blue_Startup_NA_English_logo.png",
-      "role": "North American English Blue title supplies native logo pixels through the observed menu palette mapping."
-    },
-    {
-      "path": "tools/pokemon-dungeon/art/blue/native-reference/panel-pixel-corroboration.json",
-      "bytes": 8705,
-      "sha256": "2d58c11cd54ea29bfad29e2e7568dba9c5081a5c3953f9585f0c38fb6f7be335",
-      "role": "Existing native menu/logo pixel evidence; does not establish parity of these authored compositions."
-    },
-    {
-      "path": "tools/pokemon-dungeon/art/roux/source.json",
-      "bytes": 4148,
-      "sha256": "4c58376cc7194ddeb8a91cb9e8a294343fcda34f38f0d3cdce3063a50aaa00ac",
-      "role": "Approved concept A source manifest; unchanged gameplay authoring inputs and original image_gen provenance."
-    },
-    {
-      "path": "tools/pokemon-dungeon/art/roux/concept-a-body-0.png",
-      "bytes": 410698,
-      "sha256": "4f5d74d33178d48558e9b0594ea8e5d694b0cc0780bb321654e917ece81ff0b3",
-      "role": "Approved concept A high-resolution rest row. The lower-screen figure uses the southwest cell facing the file choices."
+      "role": "Flat blue menu export isolates the native edition-ribbon shape."
     }
   ],
-  "logo": {
-    "crop": [
-      0,
-      0,
-      256,
-      109
-    ],
-    "backdrop": [
-      0,
-      105,
-      219
-    ],
-    "destination": [
-      0,
-      0
-    ],
-    "bannerBounds": [
-      27,
-      114,
-      202,
-      37
-    ],
-    "text": "ROUX'S ADVENTURE",
-    "qualification": "The original Blue ribbon begins at y109 and is excluded. The retained crop is unobstructed; the arched amber subtitle is authored."
-  },
-  "titleAvatar": {
-    "sourceCell": [
-      1387,
-      0,
-      199,
-      222
-    ],
-    "isolatedSourceBounds": [
-      1411,
-      51,
-      148,
-      149
-    ],
-    "alphaThreshold": 192,
-    "connectedSubject": "Largest 8-connected component before and after reduction.",
-    "uniformScale": 0.33557046979865773,
-    "resampling": "Covered-area sampling through one uniform scale, then nearest existing chocolate/cream palette color.",
-    "palette": [
-      "#1c1210",
-      "#382017",
-      "#572c18",
-      "#713a1d",
-      "#8c4822",
-      "#a86231",
-      "#c4874b",
-      "#dca366",
-      "#eab983",
-      "#f8d4a3",
-      "#ffebc6",
-      "#fff8e3",
-      "#ffffff",
-      "#ac4444",
-      "#eb8b83",
-      "#f5b09a"
-    ],
-    "bodyBounds": [
-      7,
-      2,
-      50,
-      50
-    ],
-    "shadow": "Muted grass-colored ellipses behind the paws seat Roux on the landscape rather than the logo.",
-    "qualification": "Dedicated title presentation asset derived directly from approved source artwork, separate from the gameplay atlas."
-  },
+  "qualification": "Blue title reconstruction outside the original ribbon; new lettering and colors inside. Red is a reference, not a pixel donor.",
   "composition": {
-    "menuHero": {
-      "x": 184,
-      "y": 72,
-      "width": 64,
-      "height": 56,
-      "scale": 1
-    },
-    "menuChoiceWindow": {
-      "x": 16,
-      "y": 16,
-      "width": 152,
-      "rowHeight": 23,
-      "verticalPadding": 14
-    },
-    "menuHelperWindow": [
-      16,
-      138,
-      224,
-      38
+    "ribbonPixels": 4731,
+    "ribbonRows": [
+      109,
+      150
     ],
-    "qualification": "Window bounds and separate native-size Roux asset placement guide the runtime; UI and avatar are not baked into the backgrounds."
+    "bottomScene": "assets/blue/scenery/tiny-woods-entry.png",
+    "hero": "pokemon-roux",
+    "heroDirection": "sw",
+    "heroScale": 2
   },
   "records": [
     {
       "path": "menu-title.png",
-      "bytes": 9200,
-      "sha256": "0cd44e843ba219bc4d295118780313357ba9f098a9aee0d90b325679aa0aa419",
+      "bytes": 11644,
+      "sha256": "697d3ae81a7b8c94756f4aa4415c40fbf9490aa75c60eb7ca53822359c117c85",
       "width": 256,
       "height": 192,
-      "decodedSha256": "b26f9b932f69aba7f0bedd4ef16e6e6684c27ac9bf8bcd1f6e1dcd8ce02fdffa"
-    },
-    {
-      "path": "menu-landscape.png",
-      "bytes": 3567,
-      "sha256": "d7548e8fefee0b74be1da755801b888cf64e88308e2733e44574888f267dd69d",
-      "width": 256,
-      "height": 192,
-      "decodedSha256": "1a3fe05dd3922ec3d63e0ab34243508684130c426e436b1654fb1dd55fd7ac12"
-    },
-    {
-      "path": "menu-roux.png",
-      "bytes": 1075,
-      "sha256": "958f612c6004f994dec69e03e3db7fca903e0c3ae3eb7c2f046fdc3e1e0d48ad",
-      "width": 64,
-      "height": 56,
-      "decodedSha256": "c4518e844867f3878c3c43ca0d2dcd3c02201eba161b0cb918140a8695a07e39"
+      "decodedSha256": "972e3e15483b6239fa5ca67cd4bfe3d42c66de71382014fdd6c70e9243795180"
     }
   ]
 }

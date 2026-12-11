@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { decodePng } from '../blue/native-format.mjs';
 import { Raster } from '../pixel/raster.mjs';
+import { drawBody } from './body.mjs';
 const output = new URL('../../../../games/pokemon-dungeon-reimagined/assets/roux/', import.meta.url);
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const sourceManifestBytes = await readFile(new URL('source.json', import.meta.url));
@@ -21,7 +22,6 @@ async function readSheet(record) {
   assert.equal(hash(sheet.data), record.decodedSha256);
   return sheet;
 }
-const source = await readSheet(sourceManifest.body);
 const portraitSource = await readSheet(sourceManifest.portraits);
 const worriedLedgerBytes = await readFile(new URL('worried-source.json', import.meta.url));
 const worriedLedger = JSON.parse(worriedLedgerBytes), worriedRecord = worriedLedger.source;
@@ -39,7 +39,7 @@ async function emit(name, bytes) {
   else await writeFile(new URL(name, output), bytes);
   return { path: name, bytes: bytes.length, sha256: hash(bytes) };
 }
-// Keep broad chocolate/cream clusters at the native 32px body scale.
+// Preserve the approved portrait palette and pack authored faces at 40px.
 const palette = ['1c1210','382017','572c18','713a1d','8c4822','a86231','c4874b','dca366',
   'eab983','f8d4a3','ffebc6','fff8e3','ffffff','ac4444','eb8b83','f5b09a']
   .map(hex => [...Buffer.from(hex, 'hex'), 255]);
@@ -111,34 +111,8 @@ function resizeSubject(subject, scale) {
   }
   return connectedSubject(result);
 }
-const bodySubjects = sourceManifest.body.records.map(record => Array.from({ length: 8 }, (_, direction) => {
-  const left = Math.floor(direction * source.width / 8), right = Math.floor((direction + 1) * source.width / 8);
-  return connectedSubject(source, [left, record.rect[1], right - left, record.rect[3]]);
-}));
-// Use one scale per direction across rest/walk/attack/sleep, so a crouch stays
-// shorter instead of being enlarged to the standing height.
-const scales = Array.from({ length: 8 }, (_, direction) => Math.min(
-  27 / Math.max(...bodySubjects.map(row => row[direction].width)),
-  26 / Math.max(...bodySubjects.map(row => row[direction].height))));
-// Hand-pixel catchlights replace fragile sub-pixel illustration details.
-// The four open-eyed rows use their own anchors so eyes follow the head;
-// back-facing and sleeping frames deliberately get none.
-const eyes = [
-  [[[14,13],[20,13]],[[20,13],[24,13]],[[23,13]],[],[],[],[[7,13]],[[7,12],[11,12]]],
-  [[[14,12],[20,13]],[[20,13],[24,13]],[[24,13]],[],[],[],[[6,13]],[[7,13],[11,12]]],
-  [[[14,12],[20,12]],[[20,12],[24,12]],[[23,12]],[],[],[],[[6,12]],[[6,12],[10,12]]],
-  [[[16,17],[20,17]],[[22,14],[25,14]],[[25,14]],[],[],[],[[6,14]],[[7,15],[11,16]]],
-];
-const bodyFrames = bodySubjects.map((row, artRow) => row.map((subject, direction) => {
-  const fitted = resizeSubject(subject, scales[direction]), cell = new Raster(32, 32);
-  cell.paste(fitted, Math.floor((32 - fitted.width) / 2), 28 - fitted.height);
-  for(const [x,y] of eyes[artRow]?.[direction]??[]){
-    assert(cell.data[(y*32+x)*4+3]&&cell.data[((y+1)*32+x)*4+3],'Roux eye escapes the painted face');
-    cell.pixel(x,y,'#ffebc6');
-    cell.pixel(x,y+1,'#1c1210');
-  }
-  return cell;
-}));
+const bodyFrames = ['rest','step-a','step-b','attack','sleep'].map(pose =>
+  Array.from({length:8},(_,direction)=>drawBody(direction,pose)));
 // A local one-pixel lift in the lower coat suggests breathing while
 // keeping head, feet, silhouette and anchor identical to the resting pose.
 // Both frames come from the same artwork, not independently generated poses.
@@ -204,11 +178,12 @@ const metadata = { schemaVersion: 3, speciesId: 'pokemon-roux', width: atlas.wid
   statusOffsets, effectOffsetSets: [[[0, -14], [0, -22], [0, -8]]], effectOffsetIndices: poses.map(() => 0),
   animations, clips: { idle: alias(7, true), walk: alias(0, true), fly: alias(0, true), 'attack-physical': alias(1, false), 'hit-light': alias(6, false), 'rest-sleep': alias(5, true), 'bide-hold': alias(11, true), 'story-sleep': alias(13, true) }, shadowSize: 1, portraits };
 const records = [await emit('pokemon-roux.png', atlas.png()), await emit('pokemon-roux.json', Buffer.from(JSON.stringify(metadata) + '\n'))];
-const manifest = { schemaVersion: 1, speciesId: 'pokemon-roux', qualification: 'Owner-authored fan addition. User-selected concept A, generated from Roux pet reference, then isolated, area-reduced, contrast-tuned, and finished with hand-pixel catchlights; no original Blue sprite or timing parity claimed.',
+const manifest = { schemaVersion: 1, speciesId: 'pokemon-roux', qualification: 'Original native-grid body poses; portraits derived from approved concept A. No original Blue sprite or timing parity claimed.',
   reference: { petId: 'pet_6acc6b6df5e48191b8f7acf7533d6f15', name: 'Roux', description: 'Chocolate-and-white Pomeranian', sha256: 'ba2467027070cef0e9153bd11943c380c2dfcbe5262e4f664828613ef3389da5' },
-  source: { path: 'tools/pokemon-dungeon/art/roux/source.json', sha256: hash(sourceManifestBytes), originalGeneratedSha256: sourceManifest.body.originalGeneratedSha256, decodedSha256: sourceManifest.body.decodedSha256, width: source.width, height: source.height, creation: 'image_gen, 2026-10-13; selected concept A, 8 directions and 5 source poses plus dedicated normal/happy/shocked portraits; breathing derived from rest' },
+  body: { path: 'tools/pokemon-dungeon/art/roux/body.mjs', sha256: hash(await readFile(new URL('body.mjs', import.meta.url))), creation: 'Original integer-grid shape and palette clusters, drawn at final game resolution' },
+  source: { path: 'tools/pokemon-dungeon/art/roux/source.json', sha256: hash(sourceManifestBytes), decodedSha256: sourceManifest.portraits.decodedSha256, width: portraitSource.width, height: portraitSource.height, creation: 'image_gen, 2026-10-13; approved concept A normal/happy/shocked portraits' },
   additionalPortraits: [{ emotion: 'worried', source: 'tools/pokemon-dungeon/art/roux/worried-source.json', sourceSha256: hash(worriedLedgerBytes), generatedSha256: worriedRecord.sha256 }],
   directions, decodedBytes: atlas.width * atlas.height * 4, records };
 await emit('manifest.json', Buffer.from(JSON.stringify(manifest) + '\n'));
-await emit('NOTICE.txt', Buffer.from("Roux is an owner-authored fan character based on Justin Law's Roux Work Pet. Art generated with image_gen from the owner's pet reference. Original Blue asset attribution is recorded separately in assets/blue/NOTICE.txt. Rebranding does not establish franchise rights or a rights-holder reuse grant.\n"));
+await emit('NOTICE.txt', Buffer.from("Roux is an owner-authored fan character based on Justin Law's Roux Work Pet. Body poses hand-authored at native resolution. Portraits derived from artwork generated with image_gen from the owner's pet reference. Original Blue asset attribution is recorded separately in assets/blue/NOTICE.txt. Rebranding does not establish franchise rights or a rights-holder reuse grant.\n"));
 console.log(`Roux authored atlas ${check ? 'verified' : 'exported'}; ${atlas.width}x${atlas.height}, ${manifest.decodedBytes} decoded bytes.`);

@@ -1,20 +1,16 @@
 # Roux's Adventure review
 
-## Blue-style title and Roux sprite polish, 2026-12-11
+## Blue and Red title and sprite comparison, 2026-12-11
 
-The [menu notes](../../../tools/pokemon-dungeon/reference/roux-menu.md) describe
-the unobstructed logo, native menu windows and Roux facing the choices from
-the lower-screen trail. The dungeon atlas and portraits were resampled from
-the same pinned artwork without changing saves, combat or animation timing.
+The [reference assessment](../../../tools/pokemon-dungeon/reference/roux-menu.md)
+compares both retail titles and the native starter sprites. The revised DS-style
+home screen keeps the Blue sea and sky, fits a new badge into the edition mark,
+and draws the same native-grid Roux over the in-game Tiny Woods clearing.
 
-The isolated static checks and the website lint/build passed on Node 26.15.0.
-The static checker covers the logo crop, native menu placement, atlas geometry
-and walking stability. A manual Chromium run from a fresh local preview
-cleared B1F–B3F with Roux and Pikachu in 136 dungeon turns, received all three
-berries, and verified the cleared save in Continue and Adventure Log.
-The [54-second gameplay reel](../../../docs/reviews/roux-sprite/tiny-woods.mp4)
-shows the revised title, Roux selection, walking, combat, stairs and rescue.
-Only capture controls were added to the local HTML; no game code was scripted.
+- [Browser footage](../../../docs/reviews/roux-sprite/tiny-woods.mp4): New Game, select Roux and Pikachu, awakening, normal-speed walking and combat, then descend to B2F. The scratch preview adds capture controls and an isolated save prefix; no gameplay was scripted or injected.
+- An unmodified-save preview also opened Continue on the earlier completed journal and displayed `Tiny Woods cleared`. The [earlier three-floor reel](https://github.com/justinthelaw/justinthelaw/blob/d32eb0e979aa27137462fffda7e430ea1496bc9c/docs/reviews/roux-sprite/tiny-woods.mp4) shows the first revision's 136-turn rescue and three berry rewards; it does not show the redrawn sprite.
+- [Native-scale atlas comparison](../../../docs/reviews/roux-sprite/sprite-scale.png) uses integer scaling of idle frames; it is a static contact sheet, not browser footage.
+- On Node 26.15.0 / npm 12.2.2, isolated game checks, site lint, and static export passed. The local full Playwright run was blocked by HTTP 403 downloading managed browser binaries; hosted CI runs the web fixture suite.
 
 ## Title/menu and complete Roux representation, 2026-10-21
 

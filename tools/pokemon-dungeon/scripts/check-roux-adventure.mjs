@@ -99,28 +99,36 @@ for (const path of distribution.files) assert(!/^(?:assets\/blue\/(?:title-(?:bi
 assert(distribution.files.includes('assets/roux/pokemon-roux.png')); assert(distribution.totalBytes < 3*1024*1024);
 const menuArt = await json('assets/roux/menu-manifest.json');
 assert.equal(menuArt.schemaVersion,1); assert.equal(menuArt.profile,'roux-authored-menu-v1');
-const menuRenderer = await readFile(new URL('src/blue/render-ui-art.js',game),'utf8');
+const menuRenderer = await readFile(new URL('src/blue/renderer.js',game),'utf8');
 const fileMenuRenderer = await readFile(new URL('src/blue/render-menus.js',game),'utf8');
-assert.match(menuRenderer,/drawImage\(hero,184,72\)/,'Roux belongs beside the bottom-screen file menu, not under the logo');
+assert.match(menuRenderer,/sprites\.draw\(bottom,'pokemon-roux'/,'Title Roux must use the same sprite atlas as gameplay');
 assert.doesNotMatch(fileMenuRenderer,/RESCUE MENU|A \/ Start: Select/,'The title menu should not repeat controls or add a disconnected heading');
-assert.match(fileMenuRenderer,/panel\(context,16,16,152,/,'Use the same native panel treatment as the save and dungeon menus');
-assert.deepEqual(menuArt.records.map(record=>record.path).sort(),['menu-landscape.png','menu-roux.png','menu-title.png']);
+assert.match(fileMenuRenderer,/panel\(context,16,16,152,/,'Use native panels and preserve the touch-sized file menu');
+assert.deepEqual(menuArt.records.map(record=>record.path),['menu-title.png']);
 assert(distribution.files.includes('assets/roux/menu-NOTICE.txt'));
+assert(!distribution.files.includes('assets/roux/menu-roux.png'),'Do not ship a second character illustration');
+assert.match(menuRenderer,/terrain\.clearing\(bottom,animationTime\)/,'Reuse the in-game Tiny Woods clearing');
 for(const record of menuArt.records){
   const filename=`assets/roux/${record.path}`,bytes=await readFile(new URL(filename,game));
   assert(distribution.files.includes(filename)); assert.equal(bytes.length,record.bytes); assert(bytes.length<64*1024);
   assert.equal(hash(bytes),record.sha256);
-  const image=decodePng(bytes),avatar=record.path==='menu-roux.png';
-  assert.deepEqual([image.width,image.height],avatar?[64,56]:[256,192]);
+  const image=decodePng(bytes);
+  assert.deepEqual([image.width,image.height],[256,192]);
   assert.equal(hash(image.data),record.decodedSha256);
-  if(avatar){
-    assert(image.data.some((value,index)=>index%4===3&&value===255),'Title avatar must be visible');
-    for(let y=0;y<image.height;y++)for(let x=0;x<image.width;x++)if(x===0||y===0||x===image.width-1||y===image.height-1)assert.equal(image.data[(y*image.width+x)*4+3],0,'Title avatar needs unclipped transparent margins');
-  }else{
-    for(let offset=3;offset<image.data.length;offset+=4)assert.equal(image.data[offset],255,'Menu scenes must fully cover their canvas');
-    if(record.path==='menu-title.png'){
-      const native=decodePng(await readFile(new URL('assets/blue/menu-logo.png',game)));
-      assert(image.data.subarray(0,109*256*4).equals(native.data.subarray(0,109*256*4)),'Keep the full upper native logo crop unobstructed');
+  for(let offset=3;offset<image.data.length;offset+=4)assert.equal(image.data[offset],255,'Menu scenes must fully cover their canvas');
+  if(record.path==='menu-title.png'){
+    const native=decodePng(await readFile(new URL('assets/blue/scenery/title.png',game)));
+    assert(image.data.subarray(0,109*256*4).equals(native.data.subarray(0,109*256*4)),'Keep the full original Blue title lettering and sky unobstructed');
+    assert(image.data.subarray(151*256*4).equals(native.data.subarray(151*256*4)),'Preserve the original horizon and sea below the edition ribbon');
+    const mask=decodePng(await readFile(new URL('assets/blue/menu-logo.png',game)));
+    const flat=mask.data.readUInt32BE((191*256+2)*4);
+    for(let y=109;y<151;y++){
+      const start=y*256*4;
+      let left=0,right=255;
+      while(mask.data.readUInt32BE(start+left*4)===flat)left++;
+      while(mask.data.readUInt32BE(start+right*4)===flat)right--;
+      assert(image.data.subarray(start,start+left*4).equals(native.data.subarray(start,start+left*4)));
+      assert(image.data.subarray(start+(right+1)*4,start+1024).equals(native.data.subarray(start+(right+1)*4,start+1024)));
     }
   }
 }
@@ -193,13 +201,14 @@ assert.deepEqual([texture.width,texture.height],[256,232]);
 assert.deepEqual([sprite.width,sprite.height],[texture.width,texture.height]);
 const palette = new Set();
 function pixelGeometry([left,top,width,height],label) {
-  const mask = new Uint8Array(width*height);
+  const mask = new Uint8Array(width*height), colors=new Set();
   let count=0,minX=width,minY=height,maxX=-1,maxY=-1,sumX=0,sumY=0;
   for(let y=0;y<height;y++) for(let x=0;x<width;x++) {
     const at=((top+y)*texture.width+left+x)*4,alpha=texture.data[at+3];
     assert(alpha===0 || alpha===255,`${label}: partial alpha blurs the pixel edge`);
     if(!alpha)continue;
-    palette.add(texture.data[at]*65536+texture.data[at+1]*256+texture.data[at+2]);
+    const rgb=texture.data[at]*65536+texture.data[at+1]*256+texture.data[at+2];
+    palette.add(rgb);colors.add(rgb);
     mask[y*width+x]=1;count++;sumX+=x;sumY+=y;
     minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);
   }
@@ -219,13 +228,15 @@ function pixelGeometry([left,top,width,height],label) {
       }
     }
   }
-  return {mask,count,components,minX,minY,maxX,maxY,width:maxX-minX+1,height:maxY-minY+1,centerX:sumX/count,centerY:sumY/count};
+  return {mask,count,colors,components,minX,minY,maxX,maxY,width:maxX-minX+1,height:maxY-minY+1,centerX:sumX/count,centerY:sumY/count};
 }
 const bodyGeometry = sprite.poses.map((pose,index) => {
   const label=`Roux body pose ${index}`;
   assert.equal(pose.length,6);assert(pose.every(Number.isInteger));
   assert.deepEqual(pose.slice(2,4),[32,32],`${label}: body cell dimensions changed`);
   const geometry=pixelGeometry(pose,label);
+  assert(geometry.width<=24 && geometry.height<=25,`${label}: silhouette exceeds the native starter envelope`);
+  assert(geometry.colors.size<=10,`${label}: too many colors for readable shading at native size`);
   assert.equal(geometry.components,1,`${label}: detached opaque pixel cluster`);
   return geometry;
 });
@@ -274,5 +285,6 @@ for(const [emotion,rect] of Object.entries(sprite.portraits)) {
   assert(Math.abs((geometry.minX+geometry.maxX)/2-19.5)<=1,`${label}: face is not horizontally centered`);
 }
 assert(palette.size<=16,`Roux artwork exceeds its compact 16-color palette: ${palette.size}`);
+assert.equal(hash(await readFile(new URL(art.body.path,new URL('../../../',import.meta.url)))),art.body.sha256);
 const source = await readFile(new URL(art.source.path,new URL('../../../',import.meta.url))); assert.equal(hash(source),art.source.sha256);
 console.log('Roux brief verified: starter/quiz unlock, non-evolving growth, canine/Ground moves, original rule preservation, menu-first closure, connected sprites, stable idle, centered portraits, palette and budgets. Static only.');

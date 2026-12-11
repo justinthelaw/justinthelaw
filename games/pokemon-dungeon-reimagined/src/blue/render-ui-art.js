@@ -1,7 +1,7 @@
-/** Bounded native team rows and an authored Blue-inspired Roux coastal menu. */
+/** Bounded native team rows and an authored Roux title ribbon. */
 const ROOT=new URL('../../assets/blue/',import.meta.url),LIMIT=64*1024;
 /** @type {Readonly<Record<string,readonly [number,number]>>} */
-const IMAGES=Object.freeze({'team-panels.png':[256,144],'../roux/menu-title.png':[256,192],'../roux/menu-landscape.png':[256,192],'../roux/menu-roux.png':[64,56]});
+const IMAGES=Object.freeze({'team-panels.png':[256,144],'../roux/menu-title.png':[256,192]});
 
 export class UiArtwork {
   constructor(){
@@ -30,11 +30,6 @@ export class UiArtwork {
 
   /** @param {CanvasRenderingContext2D} context @param {number} y @param {boolean} occupied @param {boolean} pink */
   row(context,y,occupied,pink){const image=this.images.get('team-panels.png');if(image)context.drawImage(image,0,occupied?(pink?0:48):96,256,48,0,y,256,48);}
-  /** @param {CanvasRenderingContext2D} context @param {boolean} showHero */
-  menu(context,showHero){
-    const image=this.images.get('../roux/menu-landscape.png');if(image)context.drawImage(image,0,0);
-    const hero=this.images.get('../roux/menu-roux.png');if(showHero&&hero)context.drawImage(hero,184,72);
-  }
   /** Keep the North American Blue logo on its own screen.
    * @param {CanvasRenderingContext2D} context */
   menuLogo(context){

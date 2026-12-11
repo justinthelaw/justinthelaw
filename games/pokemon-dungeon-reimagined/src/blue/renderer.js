@@ -256,7 +256,14 @@ export async function createRenderer(topCanvas,bottomCanvas,options={}){
       const hero=view.heroSpeciesId??'pokemon-025',partner=view.partnerSpeciesId??'pokemon-004';
       fill(top,'#000000');fill(bottom,'#000000');choiceBounds=[];toolbarVisible=false;
       if(view.scene==='menu'){
-        artwork.menuLogo(top);artwork.menu(bottom,!view.savedProgress&&!view.dialogue&&view.menuTitle==="Roux's Adventure");
+        artwork.menuLogo(top);
+        terrain.clearing(bottom,animationTime);
+        if(!view.savedProgress&&!view.dialogue&&view.menuTitle==="Roux's Adventure"){
+          bottom.save();
+          bottom.translate(208,115);bottom.scale(2,2);
+          sprites.draw(bottom,'pokemon-roux',0,0,{direction:'sw',time:animationTime});
+          bottom.restore();
+        }
       }else if(['quiz','gender','result','partner','name'].includes(view.scene)){
         if(view.scene==='name'&&view.nameTarget==='hero')groundScene(view,time,animationTime);
         else aura.draw(bottom,time,{reducedMotion:view.reducedMotion,mode:'cycle'});
