@@ -3,8 +3,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { Raster } from '../pixel/raster.mjs';
-import { drawBody } from './body.mjs';
-import { drawPortrait, portraitEmotions } from './portraits.mjs';
+import { decodePng } from '../blue/native-format.mjs';
 const output = new URL('../../../../games/pokemon-dungeon-reimagined/assets/roux/', import.meta.url);
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const check = process.argv.includes('--check');
@@ -14,8 +13,22 @@ async function emit(name, bytes) {
   else await writeFile(new URL(name, output), bytes);
   return { path: name, bytes: bytes.length, sha256: hash(bytes) };
 }
-const bodyFrames = ['rest','step-a','step-b','attack','sleep'].map(pose =>
-  Array.from({length:8},(_,direction)=>drawBody(direction,pose)));
+// Native game derivatives only. Neither the full Mini sheet nor the user's
+// current profile render is distributed or required to verify an export.
+const sourceName = 'mini-cels.png';
+const sourceBytes = await readFile(new URL(sourceName, import.meta.url));
+const source = decodePng(sourceBytes);
+assert.deepEqual([source.width,source.height],[256,200]);
+function readCell(left,top,size) {
+  const cell = new Raster(size,size);
+  for(let row=0;row<size;row++){
+    const start=((top+row)*source.width+left)*4;
+    source.data.copy(cell.data,row*size*4,start,start+size*4);
+  }
+  return cell;
+}
+const bodyFrames = Array.from({length:5},(_,row)=>
+  Array.from({length:8},(_,direction)=>readCell(direction*32,row*32,32)));
 // A local one-pixel lift in the lower coat suggests breathing while
 // keeping head, feet, silhouette and anchor identical to the resting pose.
 // Both frames come from the same artwork, not independently generated poses.
@@ -35,9 +48,10 @@ for (let row = 0; row < 6; row++) for (let direction = 0; direction < 8; directi
   poses.push([x, y, 32, 32, -16, -28]);
 }
 const portraits = {};
+const portraitEmotions = ['normal','happy','shocked','worried'];
 for (const [index, emotion] of portraitEmotions.entries()) {
   const x = index * 40, y = 192;
-  atlas.paste(drawPortrait(emotion), x, y);
+  atlas.paste(readCell(x,160,40), x, y);
   portraits[emotion] = [x, y, 40, 40];
 }
 const directions = ['s', 'se', 'e', 'ne', 'n', 'nw', 'w', 'sw'];
@@ -81,16 +95,15 @@ const metadata = { schemaVersion: 3, speciesId: 'pokemon-roux', width: atlas.wid
   statusOffsets, effectOffsetSets: [[[0, -14], [0, -22], [0, -8]]], effectOffsetIndices: poses.map(() => 0),
   animations, clips: { idle: alias(7, true), walk: alias(0, true), fly: alias(0, true), 'attack-physical': alias(1, false), 'hit-light': alias(6, false), 'rest-sleep': alias(5, true), 'bide-hold': alias(11, true), 'story-sleep': alias(13, true) }, shadowSize: 1, portraits };
 const records = [await emit('pokemon-roux.png', atlas.png()), await emit('pokemon-roux.json', Buffer.from(JSON.stringify(metadata) + '\n'))];
-const sourcePath = 'tools/pokemon-dungeon/art/roux/';
-const artwork = await Promise.all(['body.mjs','portraits.mjs','pixels.mjs'].map(async name => ({
-  path: sourcePath + name,
-  sha256: hash(await readFile(new URL(name, import.meta.url))),
-})));
 const manifest = { schemaVersion: 2, speciesId: 'pokemon-roux',
-  qualification: 'Original body and portrait cels drawn at native resolution after the approved coastal title. No original Blue sprite or timing parity claimed.',
-  reference: { petId: 'pet_6acc6b6df5e48191b8f7acf7533d6f15', name: 'Roux', description: 'Chocolate-and-white Pomeranian', sha256: 'ba2467027070cef0e9153bd11943c380c2dfcbe5262e4f664828613ef3389da5' },
-  titleReference: { path: sourcePath + 'coast.png', sha256: '0c609b5343099cd6c5d1794cc1bc205bb454b9dacf25d7dd73b1e89ee8b756db' },
-  artwork, directions, decodedBytes: atlas.width * atlas.height * 4, records };
+  qualification: 'Native-size Mini derivatives. Unpictured rear views are adaptations of the Mini’s coat, tail and stance; no original Blue sprite or timing parity claimed.',
+  reference: { name: 'Roux Mini', description: 'Chocolate-and-white Pomeranian' },
+  miniReference: {
+    profileSha256: 'b8f52c00d19880d2e1bc900ca831fbc822f1a0f5b46dca1ce12918c7b996fc1b',
+    sheetSha256: 'ba2467027070cef0e9153bd11943c380c2dfcbe5262e4f664828613ef3389da5',
+  },
+  artwork: [{ path: 'tools/pokemon-dungeon/art/roux/' + sourceName, sha256: hash(sourceBytes) }],
+  directions, decodedBytes: atlas.width * atlas.height * 4, records };
 await emit('manifest.json', Buffer.from(JSON.stringify(manifest) + '\n'));
-await emit('NOTICE.txt', Buffer.from("Roux is an owner-authored fan character based on Justin Law's Roux Work Pet. Dungeon poses and story portraits were drawn at native resolution from the approved coastal title illustration. Original Blue asset attribution is recorded separately in assets/blue/NOTICE.txt. Rebranding does not establish franchise rights or a rights-holder reuse grant.\n"));
-console.log(`Roux authored atlas ${check ? 'verified' : 'exported'}; ${atlas.width}x${atlas.height}, ${manifest.decodedBytes} decoded bytes.`);
+await emit('NOTICE.txt', Buffer.from("Roux is an owner-authored fan character based on Justin Law's existing Roux Mini. The dungeon cels and story portraits use native-size derivatives of that Mini. Original Blue asset attribution is recorded separately in assets/blue/NOTICE.txt. Rebranding does not establish franchise rights or a rights-holder reuse grant.\n"));
+console.log(`Roux Mini atlas ${check ? 'verified' : 'exported'}; ${atlas.width}x${atlas.height}, ${manifest.decodedBytes} decoded bytes.`);

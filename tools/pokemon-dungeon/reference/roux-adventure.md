@@ -57,9 +57,20 @@ No pet record was modified.
 
 ### Current artwork, 2026-12-11
 
-- The approved [coastal file menu](roux-menu.md) supplies the reference for the [native body cels](../art/roux/body.mjs), not the displayed body pixels. The two title canvases and file-menu layout were left unchanged.
-- Five hand-mapped angles plus mirrors cover eight directions. The rest, breathing, two stride, attack and sleep rows fill the existing 48 body cells without changing animation selectors, timing, ground anchors or save data.
-- The [40px portraits](../art/roux/portraits.mjs) share a fluffed silhouette and use separate brows, eyes and mouths for normal, happy, shocked and worried. Bodies and portraits share a 12-color palette; the old Concept A and worried ledgers remain as historical provenance below.
+The game uses Justin's exact current Roux Mini, not a redraw of the approved
+[coastal file menu](roux-menu.md). The two title canvases and file-menu layout
+were left unchanged.
+
+| Game art | Source and adaptation |
+| --- | --- |
+| Standing Pomeranian | Fit the 512×512 profile render at native size; retain both source catchlights, stance, ruff and upright cream tail. |
+| Walk and Bite | Register selected Mini right/left runs and jump frames to the same ground anchor. Foreshorten the facing and adjust front paws for frontal strides. The Mini turns its head rather than supplying back views; the rear cels adapt its coat, ground pose and actual tail. |
+| Sleep | Lower the drooped-ear pose into a resting stance. |
+| 40px dialogue | Crop the actual profile head for normal, then use the Mini's waving, upward-looking and failed frames for happy, shocked and worried. Keep ears, framing and both catchlights in the normal expression. |
+
+- [Game-ready cels](../art/roux/mini-cels.png) hold five directional rows and four dialogue crops. The static exporter adds the idle breathing row, preserving the 48 body cells, animation timing and anchors.
+- [Manifest](../../../games/pokemon-dungeon-reimagined/assets/roux/manifest.json) pins the exact avatar and sheet bytes inspected for this change. The full Mini sheet, account details and private download URL are not included.
+- The native crops use binary alpha and a shared compact palette. Historical October assets are not read by the current exporter.
 
 ### October source and motion history
 
@@ -68,7 +79,7 @@ No pet record was modified.
 - The [prompt set](../art/roux/concept-a-prompts.json) records the generation requests; [the source ledger](../art/roux/source.json) preserves the approved concept hash, actual image dimensions, generated/decoded hashes, lossless strip rectangles and the previous source provenance.
 - The earlier source strips remain retained as historical evidence and are no longer inputs to the exporter.
 
-- The exporter verifies and reconstructs the source pixels, isolates the largest connected subject in each cell, then fits it to the game's pixel grid with binary alpha and a shared 16-color chocolate/cream palette.
+- The October exporter verified and reconstructed the source pixels, isolated the largest connected subject in each cell, then fitted it to the game's pixel grid with binary alpha and a shared 16-color chocolate/cream palette.
 - It checks connectivity again after resampling.
 - This removes the neighboring-row feet that contaminated the previous second idle frame.
 - One scale per direction preserves the relative height of standing and sleeping poses; all feet share the same ground anchor.

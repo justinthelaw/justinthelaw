@@ -1,14 +1,32 @@
 # Roux's Adventure review
 
-## Title-matched field sprite and portraits, 2026-12-11
+## Current Mini sprite and portrait review, 2026-12-11
+
+Roux's maps and four dialogue expressions use pixel crops adapted from the
+owner's current approved Mini. The title layout and artwork are unchanged;
+both title canvases matched the previous capture pixel for pixel.
+
+- [29-second browser reel](../../../docs/reviews/roux-sprite/tiny-woods.mp4)
+  holds captured title/dialogue stills for readability, then shows
+  normal-speed Tiny Woods B1F excerpts. The [1× in-game stills](../../../docs/reviews/roux-sprite/dialogue-and-dungeon.png)
+  and [atlas sheet](../../../docs/reviews/roux-sprite/sprite-scale.png)
+  distinguish actual gameplay from the asset scale comparison.
+- Manual browser test: opened the game from the Arcade, chose Roux and
+  Pikachu, saw all four expressions, and moved and used Bite for 18 damage
+  against an adjacent Sunkern. The current review ends on B1F; the full
+  three-floor rescue below is the earlier revision.
+- Separate save prefix; no scripted play, state injection, or changes to
+  gameplay or saves. The distribution is 139 files / 2,864,290 bytes.
+
+## Previous title-matched sprite and portrait review, 2026-12-11
 
 The owner's approved upper and lower title images, composition, menu layout
 and game code are unchanged. Both title canvases in the new browser capture
 matched the earlier title still pixel for pixel.
 
-- [Manual browser reel](../../../docs/reviews/roux-sprite/tiny-woods.mp4) and [live stills](../../../docs/reviews/roux-sprite/dialogue-and-dungeon.png): all four portraits in-game, Roux/Pikachu beside Wurmple, and the rescue. The reel shortens waits without speeding up playback or changing any game frames.
+- [78-turn browser reel](https://github.com/justinthelaw/justinthelaw/blob/486d274d900c60f0f896ec4ac8765de4f47516b4/docs/reviews/roux-sprite/tiny-woods.mp4) and [previous stills](https://github.com/justinthelaw/justinthelaw/blob/486d274d900c60f0f896ec4ac8765de4f47516b4/docs/reviews/roux-sprite/dialogue-and-dungeon.png): all four portraits in-game, Roux/Pikachu beside Wurmple, and the rescue. The reel shortens waits without speeding up playback or changing any game frames.
 - Roux picked up 22 Poké and used Bite on Wurmple for 17 damage. I descended through B1F, B2F and B3F, reunited Caterpie with Butterfree and received Oran, Pecha and Rawst Berries in 78 turns. After reload, Continue showed `Tiny Woods cleared`.
-- [Atlas comparison](../../../docs/reviews/roux-sprite/sprite-scale.png) uses the shipped assets, not browser screenshots. Static checks reject shifted silhouettes across expressions and require each expression to have a distinct face.
+- [Previous atlas comparison](https://github.com/justinthelaw/justinthelaw/blob/486d274d900c60f0f896ec4ac8765de4f47516b4/docs/reviews/roux-sprite/sprite-scale.png) shows that revision’s asset cels, not browser screenshots.
 - The preview recorded the actual canvases and used a separate save prefix. There was no game-state injection or automated gameplay. The distribution is 139 files / 2,859,670 bytes.
 
 ## Previous coastal title and sprite review, 2026-12-11
