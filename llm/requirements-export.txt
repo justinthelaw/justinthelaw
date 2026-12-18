@@ -1,4 +1,4 @@
-huggingface-hub>=2.6.0
+huggingface-hub>=2.8.0
 onnx>=1.23.2
 onnxruntime>=1.32.0
 onnxscript>=0.7.2
