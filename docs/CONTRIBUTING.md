@@ -21,12 +21,29 @@ Run commands from the repository root:
 
 - Playwright uses a fresh production preview on port 3000.
 - Build before standalone `npm run test` and stop any competing server.
-- UI tests stub external profile, avatar, and resume requests. Review screenshots use the configured portfolio description or a live GitHub bio if enabled.
-- Disclose paused animations or stubbed resume iframes.
+- UI tests stub third-party requests. Disclose stubbed résumé embeds or paused
+  animations in review evidence.
 
-- Games are validated statically using the isolated authoring package. Do not
-  execute game modules, test source inside `games/`, or automate playthroughs.
-  Follow package-specific checks for changes under `llm/` or `tools/`.
+PRs must pass `pre-commit` (including changed-file private-key and added-file
+size checks) and `test`. The latter requires website validation plus the
+relevant [game](../tools/AGENTS.md) and [Profile-QA](../llm/AGENTS.md) checks.
+Keep game validation static; manual play is separate.
+
+## Check the deployed résumé
+
+Open the [portfolio](https://justinthelaw.github.io/justinthelaw/) in a fresh
+signed-out browser profile after relevant changes. Record each result separately:
+
+1. **Embedded preview:** actual PDF pages render on the site. Drive returning an
+   HTML page or the iframe firing a load event does not prove this.
+2. **Open PDF:** the Drive link opens the expected résumé without sign-in.
+3. **Direct download:** the Drive download returns the expected PDF, not a
+   sign-in or confirmation page. A successful download does not prove the embed works.
+
+Run `python .github/scripts/check_live_resume.py` for the unauthenticated
+link/iframe configuration and PDF-response check. It sends no account cookies
+and saves no résumé. Still inspect the browser render and document content
+manually. Keep third-party availability out of required PR CI.
 
 ## Pull requests
 

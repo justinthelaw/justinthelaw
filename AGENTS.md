@@ -4,6 +4,12 @@ This repository contains a static Next.js portfolio, browser-local chatbot,
 arcade games, and a local language-model pipeline.
 Use package manifests and lockfiles for exact dependency versions.
 
+## Start here
+
+- [Contributing](docs/CONTRIBUTING.md): local and CI checks, review, and release verification.
+- [Development](docs/DEVELOPMENT.md): setup and toolchain.
+- Read the [area instructions](#work-by-area) before editing.
+
 ## Boundaries
 
 - Preserve unrelated work. Merging, deploying, and changing
@@ -45,10 +51,8 @@ Read the applicable nested instructions before editing that area.
 
 ## Validation and documentation
 
-- Run `npm run flight-check` after changes: clean, lint, static build, and Playwright.
-- Also run checks required by affected nested instructions.
-- Report the commands, outcomes, and any environmental blocker; never imply a skipped check passed.
-- See [Contributing](docs/CONTRIBUTING.md) for hooks and review.
+- Run the [contributor validation](docs/CONTRIBUTING.md#validation) and checks required by affected areas.
+- Report commands, outcomes, and blockers; never imply a skipped check passed.
 
 - Keep instructions near the code they govern. Put human setup, configuration,
   and architecture guidance in `docs/`; use purpose-named documents for plans
@@ -71,6 +75,14 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## PR validation
 
-- Watch CI on the latest PR commit and fix root causes until green. Retry only likely transient failures, with a reasonable limit. Reduce runtime and flakiness without dropping meaningful behavioral coverage. Do not skip or weaken checks.
-- Run Codex Code Review on the latest commit. Fix valid P0/P1 findings and rerun review until none remain. For an invalid finding, reply with the evidence and rationale, then resolve the thread.
-- After authorization to merge, use a signed squash commit on `main`. PR commits may be unsigned; verify the squash signature and post-merge CI.
+- Iterate on the exact current PR head until required CI is green and Codex
+  Code Review has completed or approved that SHA with no outstanding actionable
+  findings. A new head needs fresh evidence from both.
+- Fix root causes with surgical commits that preserve functionality and runtime
+  performance. Retry only likely transient failures; do not mask, skip, or
+  weaken real checks or add complexity that does not address the cause.
+- For an incorrect or out-of-scope Codex comment, reply on the PR with evidence
+  and rationale, then resolve the thread or document why no change is needed.
+  Never silently ignore a valid finding.
+- After authorization to merge, use a signed squash commit on `main`. PR
+  commits may be unsigned; verify the squash signature and post-merge CI.

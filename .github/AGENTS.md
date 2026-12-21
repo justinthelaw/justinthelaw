@@ -4,7 +4,7 @@ Use the [repository documentation style](../AGENTS.md#documentation-style).
 
 | Workflow | Responsibility |
 | --- | --- |
-| `workflows/app.test.yml` | PR website build, lint, Playwright, preview artifacts |
+| `workflows/app.test.yml` | PR website checks, specialized-check routing, required `test` verdict |
 | `workflows/deploy.yml` | Static Pages build/test and authorized deployment |
 | `workflows/game-static.yml` | Isolated game source/type/asset checks |
 | `workflows/llm.test.yml` | Profile-QA locks, unit tests, dependency smoke checks and audits |
@@ -18,8 +18,11 @@ Use the [repository documentation style](../AGENTS.md#documentation-style).
 - Website tests use freshly built `out/`. Game-only changes must still trigger
   Pages builds; game validation remains static and isolated in
   `tools/pokemon-dungeon/` with its own lockfile and `npm run check`.
-- Keep `llm/` path filters, lock commands, namespaced imports, and scheduled
-  validation consistent with [the pipeline instructions](../llm/AGENTS.md).
+- Preserve the required `test` and `pre-commit` job names. The former must
+  fail if scope detection, website checks, or an affected specialized check
+  fails or does not run. Update the routing test when changing its inputs.
+- Keep Profile-QA lock commands and scheduled validation consistent with the
+  [pipeline instructions](../llm/AGENTS.md).
 - Use stable upstream pre-commit tags; keep local hooks and CI aligned.
   Run applicable YAML, actionlint, and pre-commit validation after changes.
 - Changing workflow files does not authorize deployment, merging, or issue/PR

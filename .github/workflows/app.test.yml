@@ -13,7 +13,65 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  scope:
+    runs-on: ubuntu-latest
+    outputs:
+      game: ${{ steps.scope.outputs.game }}
+      profile: ${{ steps.scope.outputs.profile }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Test changed-path routing
+        run: |
+          bash .github/scripts/test-specialized-checks.sh
+          python -B .github/scripts/test_live_resume.py
+      - name: Classify changes
+        id: scope
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: bash .github/scripts/specialized-checks.sh "$BASE_SHA" HEAD >> "$GITHUB_OUTPUT"
+
+  game:
+    needs: scope
+    if: needs.scope.outputs.game == 'true'
+    uses: ./.github/workflows/game-static.yml
+
+  profile:
+    needs: scope
+    if: needs.scope.outputs.profile == 'true'
+    uses: ./.github/workflows/llm.test.yml
+
+  # Preserve the literal GitHub branch-protection context.
   test:
+    needs: [scope, website, game, profile]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require the website and every affected check
+        env:
+          SCOPE: ${{ needs.scope.result }}
+          WEBSITE: ${{ needs.website.result }}
+          GAME_NEEDED: ${{ needs.scope.outputs.game }}
+          GAME: ${{ needs.game.result }}
+          PROFILE_NEEDED: ${{ needs.scope.outputs.profile }}
+          PROFILE: ${{ needs.profile.result }}
+        run: |
+          expected_result() {
+            case "$1:$2" in
+              true:success | false:skipped) return 0 ;;
+              *) echo "::error::$3: requested=$1, result=$2"; return 1 ;;
+            esac
+          }
+          if [[ "$SCOPE" != success || "$WEBSITE" != success ]]; then
+            echo "::error::Scope: $SCOPE; website: $WEBSITE"
+            exit 1
+          fi
+          expected_result "$GAME_NEEDED" "$GAME" "Game Static Checks"
+          expected_result "$PROFILE_NEEDED" "$PROFILE" "Profile-QA Tests"
+
+  website:
     timeout-minutes: 20
     runs-on: ubuntu-latest
     steps:

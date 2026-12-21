@@ -9,12 +9,21 @@ updates:
       - dependency-name: "@types/node"
         update-types:
           - "version-update:semver-major"
-      # typescript-eslint 8.71 supports TypeScript versions below 6.1 only.
+      # The root typescript-eslint peer range sets the TypeScript 6 ceiling.
       - dependency-name: "typescript"
         update-types:
           - "version-update:semver-major"
     groups:
       npm-dependencies:
+        patterns:
+          - "*"
+
+  - package-ecosystem: npm
+    directory: "/tools/pokemon-dungeon"
+    schedule:
+      interval: weekly
+    groups:
+      arcade-authoring:
         patterns:
           - "*"
 
@@ -40,10 +49,6 @@ updates:
     directory: "/"
     schedule:
       interval: weekly
-    ignore:
-      # Preserve newer packaging tag v0.11.0.1-1; allow future ShellCheck tags.
-      - dependency-name: "https://github.com/shellcheck-py/shellcheck-py"
-        versions: ["0.11.0.1"]
     groups:
       pre-commit-hooks:
         patterns:

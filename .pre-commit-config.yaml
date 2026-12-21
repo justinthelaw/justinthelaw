@@ -11,6 +11,12 @@ repos:
         args: ["--maxkb=1024"]
         stages: [pre-push]
 
+      - id: check-added-large-files
+        alias: ci-added-large-files
+        name: Large Files Check (CI diff)
+        args: ["--maxkb=1024", "--enforce-all"]
+        stages: [manual]
+
       - id: detect-private-key
         name: Private Key Check
         stages: [pre-push]

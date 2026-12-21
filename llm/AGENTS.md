@@ -39,7 +39,9 @@ uv pip sync --python llm/.venv-export --require-hashes llm/requirements-export.l
 python -m pytest llm/tests
 ```
 
-- After manifest changes, regenerate and commit both relevant hash locks:
+- Regenerate each affected hash lock after a manifest change; commit it with
+  the manifest. Resolve against the pinned Python and CI uv; retain existing
+  pins unless the change needs an upgrade.
 
 ```bash
 uv pip compile --python-version 3.14 --generate-hashes \
@@ -48,10 +50,16 @@ uv pip compile --python-version 3.14 --generate-hashes \
   --output-file llm/requirements-export.lock llm/requirements-export.txt
 ```
 
-- Keep Accelerate >=1.15 to exclude PYSEC-2026-3804.
-- CI checks lock consistency, recreates/audits both dependency graphs without exceptions, runs the full suite in training and native-export contracts in export.
-- Lightweight tests cover data, schemas, splits, evidence, privacy, GPU checks, and lineage.
-- Offline tiny-T5 tests verify numerical outputs, initial/cached decoding, dynamic shapes, cache names, quantization, and embedded weights; no downloaded model or GPU training is needed.
+- If the lock check fails, inspect the manifest/lock diff, recompile the
+  affected lock using the commands above, then recreate it with `uv pip sync
+  --require-hashes` using the intended virtual environment. If resolution fails,
+  report the conflicting requirement or package-index error; don't bypass
+  hashes, loosen a pin, or update the other environment to get green.
+- Keep Accelerate >=1.15 to exclude PYSEC-2026-3804. Dependency setup and audits
+  use package indexes; tests set `HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1` in CI.
+- The training suite and export contract use local fixtures. Tiny-T5 tests
+  cover numerical outputs, cached decoding, shapes, cache names, quantization,
+  and embedded weights without downloading model weights or training on a GPU.
 
 ## Pipeline Commands
 
