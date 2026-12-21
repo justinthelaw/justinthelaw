@@ -12,6 +12,7 @@ architecture, contribution, and support.
 | `CUSTOMIZATION.md` | Configuration fields and user-visible behavior |
 | `DIAGRAMS.md` | Runtime and build/training boundaries |
 | `CONTRIBUTING.md` | Hooks, validation evidence, review expectations |
+| `RELEASE.md` | Authorized Pages deployment, recovery, and model publication |
 | `SECURITY.md`, `SUPPORT.md`, `CODE_OF_CONDUCT.md` | Human reporting and community policies |
 
 - Read the relevant code/configuration before changing behavioral claims.

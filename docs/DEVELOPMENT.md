@@ -25,23 +25,25 @@ with ONNX Runtime Web; website CI uses the same installation setting.
 | `npm run dev` | Local Next.js development |
 | `npm run build` | Static export to `out/`, then game export |
 | `npm start` | Serve existing `out/`; build first |
-| `npm run flight-check` | Required clean, lint, build, and Playwright checks |
 | `npm run clean` | Remove disposable website build/test output |
 
-- For a standalone browser test run, run `npm run build` followed by `npm run test`.
-- Playwright starts a fresh production preview on port 3000 and never reuses a running server.
-- Stop any competing server first.
-- See [Contributing](CONTRIBUTING.md) for hooks and review evidence.
+- See [contributor validation](CONTRIBUTING.md#validation) for the full flight
+  check, standalone browser tests, and pre-commit hooks.
 
-## Other packages
+## Find the right code
+
+Start with the smallest failing user path, such as Home → Arcade → Play.
+Use the [local website](#local-website) for UI changes or the built preview
+for Pages-only issues. Reproduce the failure before editing, then add or run
+the nearest focused check from [contributor validation](CONTRIBUTING.md#validation).
 
 | Area | Entry point |
 | --- | --- |
-| Website architecture | [Diagrams](DIAGRAMS.md) |
-| Site configuration | [Customization](CUSTOMIZATION.md) |
-| Arcade controls | [Player guide](../games/PLAYER-GUIDE.md) |
-| Game authoring/static checks | [Tool instructions](../tools/pokemon-dungeon/AGENTS.md) |
-| Local model pipeline | [LLM instructions](../llm/AGENTS.md) |
+| Website UI | [Pages](../src/pages), [component conventions](../src/AGENTS.md#structure-and-conventions), [site settings](CUSTOMIZATION.md) |
+| Arcade | [Website host](../src/AGENTS.md#arcade-layout-and-loading), [game source](../games), [controls](../games/PLAYER-GUIDE.md), [static authoring checks](../tools/pokemon-dungeon/AGENTS.md) |
+| Profile-QA | [Public facts](../src/config/public-profile.json), [browser inference](../src/AGENTS.md#profile-and-browser-inference), [training/export](../llm/AGENTS.md) |
+| Tests | [Website specs and fixtures](../tests), [pipeline tests](../llm/tests) |
+| Design and docs | [Architecture diagrams](DIAGRAMS.md), [documentation map](AGENTS.md), [repo area map](../AGENTS.md#work-by-area) |
 
 - The Python pipeline lives directly in `llm/`; run its modules from the repository
   root as `python -m llm.persona.<module>`. Follow its instructions for isolated
@@ -61,7 +63,7 @@ evidence.
 | Python and GPU | Preserve the CPython version supported by ONNX Runtime wheels and leave CUDA libraries under the supported PyTorch graph. |
 | Action bundles | Check [setup-python's own lockfile](https://github.com/actions/setup-python/blob/6d4fd22b20465ccc0f7354476588e8df7c9ca0e0/package-lock.json) for the [decompression](https://github.com/advisories/GHSA-xjj6-f33q-929c) and [EventSource](https://github.com/advisories/GHSA-4qv8-2p9j-2685) undici patches. The website's npm lock cannot update the action bundle. |
 
-- Regenerate both Python hash locks with the [pipeline commands](../llm/AGENTS.md).
+- Regenerate any affected Python hash locks with the [pipeline commands](../llm/AGENTS.md).
   Check reproducibility and run both audits before updating their pins.
 - Set `ORT_DISABLE_TELEMETRY=1` before starting POSIX Python for local dependency
   smoke checks and tests, matching Ubuntu CI. Windows ETW does not honor the flag.

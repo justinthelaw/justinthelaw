@@ -4,13 +4,7 @@ permissions:
   contents: read
 
 on:
-  pull_request:
-    branches:
-      - main
-    paths:
-      - ".github/workflows/llm.test.yml"
-      - "llm/**"
-      - "src/config/public-profile.json"
+  workflow_call:
   schedule:
     - cron: "23 7 * * 1"
   workflow_dispatch:
@@ -18,6 +12,11 @@ on:
 concurrency:
   group: profile-qa-${{ github.ref }}
   cancel-in-progress: true
+
+# The test processes must use local data/models; dependency setup still uses package indexes.
+env:
+  HF_HUB_OFFLINE: "1"
+  TRANSFORMERS_OFFLINE: "1"
 
 jobs:
   lock-consistency:
@@ -30,7 +29,7 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.14"
+          python-version-file: .python-version
 
       - name: Install uv
         run: python -m pip install uv==0.14.0
@@ -57,7 +56,7 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.14"
+          python-version-file: .python-version
 
       - name: Install Test Runner
         run: python -m pip install pytest==9.2.0
@@ -78,7 +77,7 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.14"
+          python-version-file: .python-version
 
       - name: Install uv
         run: python -m pip install uv==0.14.0
@@ -131,7 +130,7 @@ jobs:
       - name: Setup Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          python-version: "3.14"
+          python-version-file: .python-version
 
       - name: Install uv
         run: python -m pip install uv==0.14.0
@@ -165,9 +164,6 @@ jobs:
         run: uv pip install --python llm/.venv-export pytest==9.2.0
 
       - name: Verify Native Exporter Contract Offline
-        env:
-          HF_HUB_OFFLINE: "1"
-          TRANSFORMERS_OFFLINE: "1"
         run: |
           PYTHONPATH=. llm/.venv-export/bin/python \
             -m pytest llm/tests/test_native_export.py

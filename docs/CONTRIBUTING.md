@@ -2,7 +2,8 @@
 
 Keep changes focused, preserve unrelated work, and follow the applicable
 [nested instructions](../AGENTS.md#work-by-area). See [Development](DEVELOPMENT.md)
-for the pinned toolchain and local setup.
+for the pinned toolchain and local setup. For an authorized deployment or
+recovery, use the [maintainer release runbook](RELEASE.md).
 
 ## Validation
 
@@ -21,12 +22,13 @@ Run commands from the repository root:
 
 - Playwright uses a fresh production preview on port 3000.
 - Build before standalone `npm run test` and stop any competing server.
-- UI tests stub external profile, avatar, and resume requests. Review screenshots use the configured portfolio description or a live GitHub bio if enabled.
-- Disclose paused animations or stubbed resume iframes.
+- UI tests stub third-party requests. Disclose stubbed résumé embeds or paused
+  animations in review evidence.
 
-- Games are validated statically using the isolated authoring package. Do not
-  execute game modules, test source inside `games/`, or automate playthroughs.
-  Follow package-specific checks for changes under `llm/` or `tools/`.
+PRs must pass `pre-commit` (including changed-file private-key and added-file
+size checks) and `test`. The latter requires website validation plus the
+relevant [game](../tools/AGENTS.md) and [Profile-QA](../llm/AGENTS.md) checks.
+Keep game validation static; manual play is separate.
 
 ## Pull requests
 

@@ -4,13 +4,8 @@ permissions:
   contents: read
 
 on:
-  pull_request:
-    branches: [main]
-    paths:
-      - "games/pokemon-dungeon-reimagined/**"
-      - "tools/pokemon-dungeon/**"
-      - ".github/workflows/game-static.yml"
-      - ".nvmrc"
+  workflow_call:
+  workflow_dispatch:
 
 concurrency:
   group: game-static-${{ github.ref }}

@@ -95,15 +95,13 @@ flowchart TD
   copy --> output["out/"]
   output --> preview["npm start"]
   output --> actions["Pages Actions artifact"]
-  output --> manual["Manual gh-pages publish"]
   actions --> pages["GitHub Pages"]
-  manual --> pages
 ```
 
 - Production paths derive from the configured repository; user/organization site repositories use the domain root.
 - `trailingSlash: true` exports routes such as `out/arcade/index.html`.
 - Preview serves an existing build and infers its prefix.
-- Publishing requires authorization; building alone does not deploy.
+- Building alone does not deploy. See the [release runbook](RELEASE.md) for deployment and recovery.
 
 ## Local model pipeline
 
