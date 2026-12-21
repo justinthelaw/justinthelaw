@@ -23,7 +23,7 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
-      - name: Test changed-path routing
+      - name: Test changed-path routing and résumé probe helpers
         run: |
           bash .github/scripts/test-specialized-checks.sh
           python -B .github/scripts/test_live_resume.py

@@ -25,13 +25,10 @@ with ONNX Runtime Web; website CI uses the same installation setting.
 | `npm run dev` | Local Next.js development |
 | `npm run build` | Static export to `out/`, then game export |
 | `npm start` | Serve existing `out/`; build first |
-| `npm run flight-check` | Required clean, lint, build, and Playwright checks |
 | `npm run clean` | Remove disposable website build/test output |
 
-- For a standalone browser test run, run `npm run build` followed by `npm run test`.
-- Playwright starts a fresh production preview on port 3000 and never reuses a running server.
-- Stop any competing server first.
-- See [Contributing](CONTRIBUTING.md) for hooks and review evidence.
+- See [contributor validation](CONTRIBUTING.md#validation) for the full flight
+  check, standalone browser tests, and pre-commit hooks.
 
 ## Other packages
 
@@ -61,7 +58,7 @@ evidence.
 | Python and GPU | Preserve the CPython version supported by ONNX Runtime wheels and leave CUDA libraries under the supported PyTorch graph. |
 | Action bundles | Check [setup-python's own lockfile](https://github.com/actions/setup-python/blob/6d4fd22b20465ccc0f7354476588e8df7c9ca0e0/package-lock.json) for the [decompression](https://github.com/advisories/GHSA-xjj6-f33q-929c) and [EventSource](https://github.com/advisories/GHSA-4qv8-2p9j-2685) undici patches. The website's npm lock cannot update the action bundle. |
 
-- Regenerate both Python hash locks with the [pipeline commands](../llm/AGENTS.md).
+- Regenerate any affected Python hash locks with the [pipeline commands](../llm/AGENTS.md).
   Check reproducibility and run both audits before updating their pins.
 - Set `ORT_DISABLE_TELEMETRY=1` before starting POSIX Python for local dependency
   smoke checks and tests, matching Ubuntu CI. Windows ETW does not honor the flag.
