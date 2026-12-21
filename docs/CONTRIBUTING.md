@@ -2,7 +2,8 @@
 
 Keep changes focused, preserve unrelated work, and follow the applicable
 [nested instructions](../AGENTS.md#work-by-area). See [Development](DEVELOPMENT.md)
-for the pinned toolchain and local setup.
+for the pinned toolchain and local setup. For an authorized deployment or
+recovery, use the [maintainer release runbook](RELEASE.md).
 
 ## Validation
 
@@ -28,22 +29,6 @@ PRs must pass `pre-commit` (including changed-file private-key and added-file
 size checks) and `test`. The latter requires website validation plus the
 relevant [game](../tools/AGENTS.md) and [Profile-QA](../llm/AGENTS.md) checks.
 Keep game validation static; manual play is separate.
-
-## Check the deployed résumé
-
-Open the [portfolio](https://justinthelaw.github.io/justinthelaw/) in a fresh
-signed-out browser profile after relevant changes. Record each result separately:
-
-1. **Embedded preview:** actual PDF pages render on the site. Drive returning an
-   HTML page or the iframe firing a load event does not prove this.
-2. **Open PDF:** the Drive link opens the expected résumé without sign-in.
-3. **Direct download:** the Drive download returns the expected PDF, not a
-   sign-in or confirmation page. A successful download does not prove the embed works.
-
-Run `python .github/scripts/check_live_resume.py` for the unauthenticated
-link/iframe configuration and PDF-response check. It sends no account cookies
-and saves no résumé. Still inspect the browser render and document content
-manually. Keep third-party availability out of required PR CI.
 
 ## Pull requests
 

@@ -91,14 +91,8 @@ python -m llm.persona.prepare_hf_artifacts \
 - For targeted continuation, pass `--adapter-model-id` to `llm.persona.train_lora`
   with a disjoint `--output-dir`; an example continuation uses `--max-steps 160`,
   `--learning-rate 7e-5`, and `--lr-scheduler-type constant_with_warmup`.
-  Publishing requires explicit authorization; then use:
-
-```bash
-python -m llm.persona.publish --repo-id justinthelaw/teapot-profile-qa-browser-1024 \
-  --artifact-dir llm/hf/model
-python -m llm.persona.publish --repo-type dataset \
-  --repo-id justinthelaw/profile-qa-synthetic-public-v1 --artifact-dir llm/hf/dataset
-```
+  Use the [authorized publication runbook](../docs/RELEASE.md#publish-profile-qa-artifacts)
+  to publish a verified artifact.
 
 ## Artifact Safeguards
 
