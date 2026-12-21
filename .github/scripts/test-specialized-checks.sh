@@ -14,7 +14,7 @@ base="$(git rev-parse HEAD)"
 check() {
   local path="$1" expected="$2" actual
   mkdir -p "$(dirname "$path")"
-  printf 'fixture\n' > "$path"
+  printf 'fixture\n' >"$path"
   git add -- "$path"
   git commit -qm fixture
   actual="$(bash "$script" "$base" HEAD)"
