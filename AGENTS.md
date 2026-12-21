@@ -75,6 +75,8 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## PR validation
 
+Use the [shared maintainer playbook](https://github.com/justinthelaw/law-config/blob/main/docs/setup-ai.md#fix-and-release-a-change) for the cross-repository workflow.
+
 - Iterate on the exact current PR head until required CI is green and Codex
   Code Review has completed or approved that SHA with no outstanding actionable
   findings. A new head needs fresh evidence from both.
