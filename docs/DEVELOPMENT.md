@@ -30,15 +30,20 @@ with ONNX Runtime Web; website CI uses the same installation setting.
 - See [contributor validation](CONTRIBUTING.md#validation) for the full flight
   check, standalone browser tests, and pre-commit hooks.
 
-## Other packages
+## Find the right code
+
+Start with the smallest failing user path, such as Home → Arcade → Play.
+Use the [local website](#local-website) for UI changes or the built preview
+for Pages-only issues. Reproduce the failure before editing, then add or run
+the nearest focused check from [contributor validation](CONTRIBUTING.md#validation).
 
 | Area | Entry point |
 | --- | --- |
-| Website architecture | [Diagrams](DIAGRAMS.md) |
-| Site configuration | [Customization](CUSTOMIZATION.md) |
-| Arcade controls | [Player guide](../games/PLAYER-GUIDE.md) |
-| Game authoring/static checks | [Tool instructions](../tools/pokemon-dungeon/AGENTS.md) |
-| Local model pipeline | [LLM instructions](../llm/AGENTS.md) |
+| Website UI | [Pages](../src/pages), [component conventions](../src/AGENTS.md#structure-and-conventions), [site settings](CUSTOMIZATION.md) |
+| Arcade | [Website host](../src/AGENTS.md#arcade-layout-and-loading), [game source](../games), [controls](../games/PLAYER-GUIDE.md), [static authoring checks](../tools/pokemon-dungeon/AGENTS.md) |
+| Profile-QA | [Public facts](../src/config/public-profile.json), [browser inference](../src/AGENTS.md#profile-and-browser-inference), [training/export](../llm/AGENTS.md) |
+| Tests | [Website specs and fixtures](../tests), [pipeline tests](../llm/tests) |
+| Design and docs | [Architecture diagrams](DIAGRAMS.md), [documentation map](AGENTS.md), [repo area map](../AGENTS.md#work-by-area) |
 
 - The Python pipeline lives directly in `llm/`; run its modules from the repository
   root as `python -m llm.persona.<module>`. Follow its instructions for isolated
