@@ -7,8 +7,9 @@ local checks and PRs, start with [Contributing](CONTRIBUTING.md).
 
 1. Follow the [PR gate](../AGENTS.md#pr-validation) and confirm the signed squash
    commit on `main`. The [Deploy workflow](../.github/workflows/deploy.yml)
-   builds and deploys on matching pushes to `main`. Documentation-only changes
-   do not deploy. Use manual **Run workflow** on `main` only when an authorized
+   builds and deploys on matching pushes to `main`. Check its path filters:
+   changes confined to `docs/` do not deploy, but Markdown changes under
+   `games/` match. Use manual **Run workflow** on `main` only when an authorized
    deployment is needed and no matching push will trigger it.
 2. In [Deploy runs](https://github.com/justinthelaw/justinthelaw/actions/workflows/deploy.yml),
    open the run for the exact squash SHA. Check the build, lint, Playwright,

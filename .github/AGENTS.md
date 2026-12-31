@@ -15,6 +15,7 @@ Use the [repository documentation style](../AGENTS.md#documentation-style).
   `engine-strict`; keep Node types on the runtime's major version.
 - Pin third-party actions to reviewed commit SHAs with version comments. Keep
   permissions minimal and preserve concurrency cancellation and artifact limits.
+  For bundled action dependency fixes, use the [current dependency decisions](../docs/DEVELOPMENT.md#dependency-decisions).
 - Website tests use freshly built `out/`. Game-only changes must still trigger
   Pages builds; game validation remains static and isolated in
   `tools/pokemon-dungeon/` with its own lockfile and `npm run check`.

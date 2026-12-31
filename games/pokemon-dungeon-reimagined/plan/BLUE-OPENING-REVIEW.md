@@ -104,7 +104,7 @@ tests finished with 427 passing and 68 Firefox cases blocked by
 WebKit and mobile browser cases passed. Full local flight-check therefore did
 not pass; Firefox remains unverified in this environment. No game/native modules
 were executed, no automated playthrough ran, and no manual gameplay acceptance
-is claimed. The [before/after review images](../../../docs/reviews/roux-menu/evidence.md)
+is claimed. The [before/after review images](https://github.com/justinthelaw/justinthelaw/blob/63462dff65169883b629e7de8e80f0208812495a/docs/reviews/roux-menu/evidence.md)
 are explicitly labeled static asset compositions.
 
 ## Story maintenance and Roux animation, 2026-10-20
@@ -238,7 +238,7 @@ for source-qualified admission and limitations.
 | Review of `6dc8466` | Exact-head response recorded no new findings; thread status is historical, not rechecked here |
 | Pages artifact `58929350e955171a10fe1f6bb6337bcb94b329cf` | 151 declared files, project-site paths and iframe integration verified; predates checkpoint 40 |
 
-The [dependency checkpoint](../../../docs/dependency-upgrades/2026-10-12-pokemon-checkpoint.md)
+The [dependency checkpoint](https://github.com/justinthelaw/justinthelaw/blob/666d2a959c1a49e46af507d48acc58e2b8ac0cb4/docs/dependency-upgrades/2026-10-12-pokemon-checkpoint.md)
 records the installation adjustment. No policy, hook or test was disabled.
 These earlier results are not fresh tests of this documentation revision.
 Automated checks did not execute game/native modules or perform playthroughs.
